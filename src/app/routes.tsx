@@ -1,3 +1,4 @@
+import React from "react";
 import { Navigate, createBrowserRouter } from "react-router";
 import { MainLayout } from "@/widgets/main-layout";
 import { Overview } from "@/pages/overview";
@@ -10,6 +11,7 @@ import { Contacts, AddContactPage, EditContactPage } from "@/pages/contacts";
 import { About } from "@/pages/about";
 import { PrivacyPolicy } from "@/pages/privacy-policy";
 import { NotFound } from "@/pages/not-found";
+import { PlaceInterestDeposit } from "@/pages/place-interest-deposit";
 import {
   SettingsApiKeys,
   SettingsGeneral,
@@ -26,6 +28,7 @@ export const router = createBrowserRouter([
       { path: "create-transfer", Component: CreateTransfer },
       { path: "deposit", Component: CreateDeposit },
       { path: "withdraw", Component: CreateWithdrawal },
+      { path: "place", Component: PlaceInterestDeposit },
       { path: "transfer-success/:id", Component: TransferSuccess },
       { path: "transactions", Component: TransactionsPage },
       { path: "contacts", Component: Contacts },

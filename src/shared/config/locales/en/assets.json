@@ -12,7 +12,8 @@
     "selectAddress": "Private address",
     "assetsCount": "{{count}} assets",
     "networkStellar": "Stellar",
-    "sendAsset": "Send {{asset}}"
+    "sendAsset": "Send {{asset}}",
+    "rate": "Ставка {{percent}}%"
   },
   "faucet": {
     "mint": "Mint",

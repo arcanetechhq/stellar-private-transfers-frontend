@@ -1,0 +1,15 @@
+{
+  "title": "Place",
+  "tokenLabel": "Token",
+  "venueLabel": "Venue",
+  "venueBlend": "Blend",
+  "poolLabel": "Pool",
+  "poolSelected": "Selected",
+  "amountLabel": "Amount",
+  "feeLabel": "Public withdrawal fee",
+  "debit": "Private balance decreases by {{amount}} plus the public withdrawal fee {{fee}}.",
+  "place": "Place",
+  "depositsTitle": "Interest Deposits",
+  "underlying": "{{amount}} {{asset}}",
+  "emptyDeposits": "No Interest Deposit yet."
+}
