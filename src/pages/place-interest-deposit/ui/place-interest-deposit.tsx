@@ -31,7 +31,7 @@ export function PlaceInterestDeposit() {
         <input
           data-testid="placement-amount"
           value={model.amount}
-          disabled={Boolean(model.deposit)}
+          disabled={Boolean(model.deposit) || model.placing}
           onChange={(event) => {
             model.setAmount(event.target.value);
           }}
@@ -53,11 +53,20 @@ export function PlaceInterestDeposit() {
       <button
         type="button"
         data-testid="place-one-interest-deposit"
-        disabled={Boolean(model.deposit) || model.amount.trim().length === 0}
-        onClick={model.place}
+        disabled={
+          Boolean(model.deposit) ||
+          model.placing ||
+          model.amount.trim().length === 0
+        }
+        onClick={() => {
+          void model.place();
+        }}
       >
         {translate("place")}
       </button>
+      {model.failure ? (
+        <p data-testid="placement-error">{model.failure}</p>
+      ) : undefined}
       {model.deposit ? (
         <p data-testid="interest-deposit" data-underlying={model.deposit.underlying}>
           {translate("underlying", { amount: model.deposit.underlying, asset: ticker })}

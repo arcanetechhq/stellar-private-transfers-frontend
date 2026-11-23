@@ -1,8 +1,18 @@
+import { normalizeSorobanContractId } from "@/shared/stellar/normalize-soroban-contract-id";
+
 export type BlendPair = {
   assetId: string;
   blendPool: string;
   reserve: string;
 };
+
+export function blendAdapterContractId(): string {
+  return normalizeSorobanContractId(readRequiredEnvironment(readAdapterEnvironment()));
+}
+
+export function blendRelayAccount(): string {
+  return readRequiredEnvironment(readRelayEnvironment());
+}
 
 type AnnualPercents = Record<string, string>;
 
@@ -55,6 +65,22 @@ function isBlendPair(value: unknown): value is BlendPair {
     typeof pair.blendPool === "string" &&
     typeof pair.reserve === "string"
   );
+}
+
+function readAdapterEnvironment(): string | undefined {
+  return import.meta.env.VITE_BLEND_ADAPTER as string | undefined;
+}
+
+function readRelayEnvironment(): string | undefined {
+  return import.meta.env.VITE_RELAYER_PUBLIC_KEY as string | undefined;
+}
+
+function readRequiredEnvironment(raw: string | undefined): string {
+  const trimmed = raw?.trim();
+  if (!trimmed) {
+    throw new Error("Blend placement is not configured.");
+  }
+  return trimmed;
 }
 
 function readEnvironmentJson(raw: string | undefined): unknown {
