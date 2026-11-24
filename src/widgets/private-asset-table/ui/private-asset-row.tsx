@@ -8,12 +8,14 @@ import {
   formatAggregatedBalance,
   formatUsdAmount,
 } from "../lib/format-asset-balance-amount";
+import { privateAssetRowAmount } from "../lib/private-asset-row-holding";
 
 type PrivateAssetRowProperties = {
   row: AggregatedPrivateAssetRow;
   assetName: string;
   logoUrl?: string | null;
   usdAmount: number;
+  interestDepositUnderlying?: number;
 };
 
 export function PrivateAssetRow({
@@ -21,11 +23,17 @@ export function PrivateAssetRow({
   assetName,
   logoUrl,
   usdAmount,
+  interestDepositUnderlying = 0,
 }: PrivateAssetRowProperties) {
   const navigate = useNavigate();
   const { t: translate } = useTranslation("assets");
   const ticker = row.assetId.toUpperCase();
   const percent = blendAnnualPercent(row.assetId);
+  const amount = privateAssetRowAmount({
+    assetId: row.assetId,
+    noteBalance: row.totalAmountDisplay,
+    interestDepositUnderlying,
+  });
 
   function handleSend() {
     navigate(`/create-transfer?assetId=${encodeURIComponent(row.assetId)}`);
@@ -44,7 +52,7 @@ export function PrivateAssetRow({
       }
       data-testid="private-asset-row"
       data-asset={ticker}
-      data-amount={String(row.totalAmountDisplay)}
+      data-amount={String(amount)}
     >
       <button
         type="button"
@@ -64,7 +72,7 @@ export function PrivateAssetRow({
         </span>
         <span className="asset-balance-row__amount">
           <span className="asset-balance-row__balance">
-            {formatAggregatedBalance(row.totalAmountDisplay)} {ticker}
+            {formatAggregatedBalance(amount)} {ticker}
           </span>
           <span className="asset-balance-row__fiat">
             ${formatUsdAmount(usdAmount)}
