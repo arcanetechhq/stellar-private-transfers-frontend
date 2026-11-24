@@ -1,6 +1,5 @@
 import { placementTransaction } from "@arcanetech/privacy-sdk-blend";
 import type { StellarPreparedOperation } from "@arcanetech/privacy-sdk-stellar";
-import { rpc } from "@stellar/stellar-sdk";
 import { createAppRelayPorts } from "@/features/submit-private-operation";
 import {
   blendAdapterContractId,
@@ -20,10 +19,15 @@ import { normalizeSorobanContractId } from "@/shared/stellar/normalize-soroban-c
 import { addInterestDeposit } from "@/entities/interest-deposit";
 import type { AppDispatch } from "@/store";
 import {
+  readInterestDepositRelayClock,
+  rejectDirectInterestDepositSubmission,
+} from "./interest-deposit-relay";
+import {
   contractBytes,
   hexBytes,
   nextPlacementAccount,
 } from "./placement-account";
+import { rememberInterestDeposit } from "./remember-interest-deposit";
 import { fromMinor } from "./placement-amount";
 import { readRecordedUnderlying } from "./read-recorded-underlying";
 
@@ -81,6 +85,12 @@ export async function runPlaceInterestDeposit(input: {
       underlying: Number(fromMinor(underlying)),
     }),
   );
+  await rememberInterestDeposit({
+    chainIndex: next.chainIndex,
+    account: next.account,
+    blendPool,
+    reserve,
+  });
   return {
     account: next.account,
     chainIndex: next.chainIndex,
@@ -129,7 +139,7 @@ async function signPlacement(input: {
 }): Promise<{ envelope: string }> {
   const artifacts = requiredArtifacts(input.prepared);
   const network = getDefaultStellarNetworkConfig();
-  const clock = await relayClock(network.sorobanRpcUrl);
+  const clock = await readInterestDepositRelayClock(network.sorobanRpcUrl);
   const placement = await placementTransaction({
     spendScalar: hexBytes(input.spendScalarHex),
     blendPoolContractId: contractBytes(input.blendPool),
@@ -193,7 +203,7 @@ async function submitPlacement(input: {
     placementEnvelope: input.envelope,
     ports: createAppRelayPorts({
       dispatch: input.dispatch,
-      submitDirect: rejectDirectSubmission,
+      submitDirect: rejectDirectInterestDepositSubmission,
     }),
     walletPublicKey: input.walletPublicKey,
     prepared: input.prepared,
@@ -205,27 +215,4 @@ async function submitPlacement(input: {
       senderPrivateAddress: input.senderPrivateAddress.trim(),
     },
   });
-}
-
-function rejectDirectSubmission(): Promise<{ txId: string }> {
-  return Promise.reject(
-    new Error("Interest Deposit placement is submitted by the relay."),
-  );
-}
-
-async function relayClock(sorobanRpcUrl: string): Promise<{
-  ledger: number;
-  sourceSequence: string;
-}> {
-  const server = new rpc.Server(sorobanRpcUrl, {
-    allowHttp: sorobanRpcUrl.startsWith("http://"),
-  });
-  const [latest, account] = await Promise.all([
-    server.getLatestLedger(),
-    server.getAccount(blendRelayAccount()),
-  ]);
-  return {
-    ledger: latest.sequence,
-    sourceSequence: account.sequenceNumber(),
-  };
 }

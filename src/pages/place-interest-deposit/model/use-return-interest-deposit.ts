@@ -2,15 +2,17 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { addInterestDeposit } from "@/entities/interest-deposit";
 import { selectWalletPublicKey } from "@/entities/wallet";
-import { useWalletPrivateAddress } from "@/features/register-private-address/wallet-private-address-context";
+import { useWalletPrivateAddress } from "@/features/register-private-address";
 import {
   blendRelayAccount,
   type BlendPair,
 } from "@/shared/config/blend-placement";
+import { listWalletScalarsForOwnerFromSdkState } from "@/shared/lib/privacy-sdk/wallet-scalar-sdk-state";
 import { useAppDispatch, useAppSelector, type AppDispatch } from "@/store";
 import type { ListedInterestDeposit } from "../lib/list-after-placement";
 import { fromMinor } from "../lib/placement-amount";
 import { runReturnInterestDeposit } from "../lib/run-return-interest-deposit";
+import { spendScalarOwningDeposit } from "../lib/spend-scalar-for-return";
 
 export function useReturnInterestDeposit(input: {
   assetId: string;
@@ -27,6 +29,12 @@ export function useReturnInterestDeposit(input: {
   const dispatch = useAppDispatch();
   const walletPublicKey = useAppSelector(selectWalletPublicKey);
   const { ensureWalletScalar } = useWalletPrivateAddress();
+  const storedScalars = useAppSelector((state) =>
+    listWalletScalarsForOwnerFromSdkState({
+      state,
+      owner: walletPublicKey ?? "",
+    }).map((entry) => entry.scalarHex),
+  );
   const address = recipient ?? input.privateAddress;
 
   async function send(deposit: ListedInterestDeposit) {
@@ -40,7 +48,16 @@ export function useReturnInterestDeposit(input: {
         await returnOne({
           dispatch,
           walletPublicKey: walletPublicKey ?? "",
-          spendScalarHex: await ensureWalletScalar(input.privateAddress),
+          spendScalarHex: await spendScalarOwningDeposit({
+            spendScalarHexes: [
+              await ensureWalletScalar(input.privateAddress),
+              ...storedScalars,
+            ],
+            account: deposit.account,
+            blendPool: input.selectedPool.blendPool,
+            reserve: input.selectedPool.reserve,
+            chainIndex: deposit.chainIndex,
+          }),
           assetId: input.assetId,
           deposit,
           privateAddress: address,

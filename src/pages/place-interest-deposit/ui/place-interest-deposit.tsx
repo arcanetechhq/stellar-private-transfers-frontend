@@ -23,6 +23,7 @@ export function PlaceInterestDeposit() {
       <PlacementFields model={model} translate={translate} ticker={ticker} />
       <InterestDepositList
         deposits={model.deposits}
+        returnAccounts={model.returnAccounts}
         emptyLabel={translate("emptyDeposits")}
         line={(deposit) =>
           translate("underlying", { amount: deposit.underlying, asset: ticker })
@@ -115,6 +116,7 @@ function PlacementFields(input: {
 
 function InterestDepositList(input: {
   deposits: ListedInterestDeposit[];
+  returnAccounts: string[];
   emptyLabel: string;
   line: (deposit: ListedInterestDeposit) => string;
   address: string;
@@ -148,12 +150,11 @@ function InterestDepositList(input: {
           data-underlying={deposit.underlying}
           data-account={deposit.account}
           data-tx={deposit.txId}
-          data-signer={deposit.account}
-          data-fee-source={deposit.feeSource ?? ""}
           data-recipient={deposit.recipient ?? ""}
         >
           <p>{input.line(deposit)}</p>
-          {deposit.underlying === "0" ? undefined : (
+          {deposit.underlying === "0" ||
+          !input.returnAccounts.includes(deposit.account) ? undefined : (
             <button
               type="button"
               data-testid="return-interest-deposit"

@@ -1,6 +1,6 @@
 import {
-  depositsForPool,
   mergeListedDeposits,
+  placementPageListing,
   type ListedInterestDeposit,
 } from "../lib/listed-deposits";
 import { selectedPlacementPool } from "./selected-placement-pool";
@@ -34,13 +34,23 @@ describe("placement pool", () => {
 });
 
 describe("Interest Deposits on the placement page", () => {
-  it("lists the pool the holder selected and keeps the other pool", () => {
+  it("lists every Interest Deposit and returns only the selected pool", () => {
     const first = listed("G-ONE", FIRST.blendPool);
     const second = listed("G-TWO", SECOND.blendPool);
     const added = listed("G-THREE", SECOND.blendPool);
 
-    expect(depositsForPool([first, second])).toEqual([]);
-    expect(depositsForPool([first, second], SECOND.blendPool)).toEqual([second]);
+    expect(
+      placementPageListing({
+        deposits: [first, second],
+        selectedPool: SECOND.blendPool,
+      }),
+    ).toEqual({
+      listed: [first, second],
+      returnAccounts: ["G-TWO"],
+    });
+    expect(
+      placementPageListing({ deposits: [first, second] }).returnAccounts,
+    ).toEqual([]);
     expect(mergeListedDeposits([first, second], [second, added])).toEqual([
       first,
       second,

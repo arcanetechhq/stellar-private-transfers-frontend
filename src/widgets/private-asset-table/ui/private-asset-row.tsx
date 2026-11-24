@@ -2,7 +2,11 @@ import React from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import type { AggregatedPrivateAssetRow } from "@/entities/coin";
-import { blendAnnualPercent } from "@/shared/config/blend-placement";
+import {
+  blendAnnualPercent,
+  blendPairsForAsset,
+} from "@/shared/config/blend-placement";
+import { blendRateForEnabledPair } from "@/shared/config/blend-rate";
 import { AssetRowIcon } from "@/shared/ui/asset-row-icon";
 import {
   formatAggregatedBalance,
@@ -30,7 +34,10 @@ export function PrivateAssetRow({
   const navigate = useNavigate();
   const { t: translate } = useTranslation("assets");
   const ticker = row.assetId.toUpperCase();
-  const percent = blendAnnualPercent(row.assetId);
+  const percent = blendRateForEnabledPair({
+    annualPercent: blendAnnualPercent(row.assetId),
+    enabledPairCount: blendPairsForAsset(row.assetId).length,
+  });
   const view = privateAssetRowView({
     assetId: row.assetId,
     noteBalance: row.totalAmountDisplay,

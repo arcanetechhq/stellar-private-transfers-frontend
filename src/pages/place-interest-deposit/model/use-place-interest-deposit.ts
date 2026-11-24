@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { useGetAssetsQuery } from "@/entities/asset";
 import { selectWalletPublicKey } from "@/entities/wallet";
-import { useWalletPrivateAddress } from "@/features/register-private-address/wallet-private-address-context";
+import { useWalletPrivateAddress } from "@/features/register-private-address";
 import { useAppDispatch, useAppSelector, type AppDispatch } from "@/store";
 import {
   blendAnnualPercent,
@@ -12,8 +12,8 @@ import {
 import { useRequiredFeeDisplay } from "@/shared/lib/protocol-fee/use-required-fee-display";
 import { listAfterPlacement } from "../lib/list-after-placement";
 import {
-  depositsForPool,
   mergeListedDeposits,
+  placementPageListing,
   type ListedInterestDeposit,
 } from "../lib/listed-deposits";
 import { feeAmount, subtractDebit } from "../lib/placement-amount";
@@ -61,7 +61,6 @@ export function usePlaceInterestDeposit() {
       }),
     [quote.balance, amount, fee],
   );
-
   async function place() {
     await submitPlacement({
       selectedPool: pool.selectedPool,
@@ -96,6 +95,7 @@ export function usePlaceInterestDeposit() {
     liveBalance: quote.liveBalance,
     remaining,
     deposits: shown.deposits,
+    returnAccounts: shown.returnAccounts,
     placing,
     failure,
     place,
@@ -113,9 +113,14 @@ function useShownInterestDeposits(input: {
   ensureWalletScalar: (privateAddress?: string) => Promise<string>;
 }) {
   const restored = useRestoredInterestDeposits(input);
+  const listing = placementPageListing({
+    deposits: restored.deposits,
+    ...(input.blendPool ? { selectedPool: input.blendPool } : {}),
+  });
   return {
     recorded: restored.deposits,
-    deposits: depositsForPool(restored.deposits, input.blendPool),
+    deposits: listing.listed,
+    returnAccounts: listing.returnAccounts,
     replaceDeposits: (next: PlacedInterestDeposit[]) => {
       restored.replaceDeposits(mergeListedDeposits(restored.deposits, next));
     },

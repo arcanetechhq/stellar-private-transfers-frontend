@@ -19,6 +19,7 @@ import {
   type PrivacyPoolService,
   type StellarTransactEnvironment,
 } from "@arcanetech/privacy-sdk-stellar/transact";
+import { bindBlendInterestDeposits } from "@arcanetech/privacy-sdk-blend";
 import {
   buildStellarTransactEnvironment,
   readAuditPublicKeyHexFromEnvironment,
@@ -115,6 +116,7 @@ async function initializePrivacySdkClient(
   }
   attachPrivacyTransactRuntimeResolverProxies(engineTransactEnvironment);
   const created = createStellarPrivacyClientFromResolvedConfig(resolved.config);
+  bindBlendInterestDeposits(created.state.bridge);
   if (!isStellarPrivacyClient(created)) {
     throw new Error("Privacy SDK client rejected during initialization.");
   }

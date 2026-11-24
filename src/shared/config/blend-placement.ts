@@ -25,8 +25,12 @@ export function blendAnnualPercent(assetId: string): string | undefined {
   return percent.trim();
 }
 
+export function blendPairs(): BlendPair[] {
+  return readPairs();
+}
+
 export function blendPairsForAsset(assetId: string): BlendPair[] {
-  return readPairs().filter((pair) => pair.assetId === assetId);
+  return blendPairs().filter((pair) => pair.assetId === assetId);
 }
 
 function readAnnualPercents(): AnnualPercents {

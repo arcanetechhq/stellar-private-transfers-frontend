@@ -35,10 +35,7 @@ import {
   runWalletScopedRestore,
 } from "./wallet-scoped-restore.js";
 import { coinReducer } from "@/entities/coin";
-import {
-  interestDepositReducer,
-  saveInterestDeposits,
-} from "@/entities/interest-deposit";
+import { interestDepositReducer } from "@/entities/interest-deposit";
 import { coinSdkSyncMiddleware } from "@/entities/coin/model/coin-sdk-sync-middleware.js";
 
 const loadedContact = loadContactState();
@@ -132,18 +129,6 @@ store.subscribe(() => {
     return;
   }
   saveSeenTags(publicKey, state.coinDelivery.tagsByAssetId);
-});
-
-store.subscribe(() => {
-  if (isWalletScopedRestoreInFlight()) {
-    return;
-  }
-  const state = store.getState();
-  const publicKey = state.wallet.publicKey;
-  if (!publicKey) {
-    return;
-  }
-  saveInterestDeposits(publicKey, state.interestDeposit.items);
 });
 
 export type AppDispatch = typeof store.dispatch;

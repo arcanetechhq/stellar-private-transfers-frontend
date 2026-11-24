@@ -7,6 +7,7 @@ import { blendPairsForAsset } from "@/shared/config/blend-placement";
 import { listWalletScalarsForOwnerFromSdkState } from "@/shared/lib/privacy-sdk/wallet-scalar-sdk-state";
 import { useAppDispatch, useAppSelector } from "@/store";
 import type { ListedInterestDeposit } from "../lib/list-after-placement";
+import { rememberInterestDeposit } from "../lib/remember-interest-deposit";
 import {
   mergeRestoredInterestDeposits,
   restoreOpenedInterestDeposits,
@@ -65,6 +66,9 @@ export function useRestoredInterestDeposits(input: {
             }),
           ),
         );
+        for (const row of rows) {
+          void rememberInterestDeposit(row).catch(() => undefined);
+        }
       })
       .catch(() => {
         return;

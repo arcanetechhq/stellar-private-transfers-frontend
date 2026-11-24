@@ -12,8 +12,10 @@ import {
 } from "@/entities/private-address";
 import { getRequiredPrivacyPoolContractId } from "@/shared/stellar/stellar-network-environment";
 import { overviewPrivateAssetRows } from "./private-asset-row-holding";
+import { useInterestDepositOverviewScan } from "./use-interest-deposit-overview-scan";
 
 export function usePrivateAssetTableModel() {
+  useInterestDepositOverviewScan();
   const defaultNonce = useAppSelector(selectDefaultNonce);
   const selectedPrivateAddress = useAppSelector((state) =>
     selectPrivateAddressByNonce(defaultNonce ?? "")(

@@ -8,6 +8,18 @@ export type ListedInterestDeposit = {
   recipient?: string;
 };
 
+export function placementPageListing(input: {
+  deposits: ListedInterestDeposit[];
+  selectedPool?: string;
+}): { listed: ListedInterestDeposit[]; returnAccounts: string[] } {
+  return {
+    listed: input.deposits,
+    returnAccounts: depositsForPool(input.deposits, input.selectedPool).map(
+      (deposit) => deposit.account,
+    ),
+  };
+}
+
 export function depositsForPool(
   deposits: ListedInterestDeposit[],
   blendPool?: string,

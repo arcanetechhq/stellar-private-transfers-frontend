@@ -1,12 +1,12 @@
 import { returnTransaction } from "@arcanetech/privacy-sdk-blend";
 import type { StellarPreparedOperation } from "@arcanetech/privacy-sdk-stellar";
-import { rpc } from "@stellar/stellar-sdk";
 import { createAppRelayPorts } from "@/features/submit-private-operation";
 import {
   blendAdapterContractId,
   blendRelayAccount,
 } from "@/shared/config/blend-placement";
-import { prepareSdkDeposit } from "@/shared/lib/privacy-sdk/execute-sdk-deposit";
+import { mapPrivacySdkErrors } from "@/shared/lib/privacy-sdk/map-privacy-sdk-errors";
+import { getPrivacySdkClientOrThrow } from "@/shared/lib/privacy-sdk/transact-context";
 import { routePreparedTransact } from "@/shared/lib/protocol-relay";
 import { displayAmountToStroops } from "@/shared/lib/stellar/stroops";
 import {
@@ -15,8 +15,13 @@ import {
 } from "@/shared/stellar/stellar-network-environment";
 import { normalizeSorobanContractId } from "@/shared/stellar/normalize-soroban-contract-id";
 import type { AppDispatch } from "@/store";
+import {
+  readInterestDepositRelayClock,
+  rejectDirectInterestDepositSubmission,
+} from "./interest-deposit-relay";
 import { contractBytes, hexBytes } from "./placement-account";
 import { readRecordedUnderlying } from "./read-recorded-underlying";
+import { returnDepositIntent } from "./return-deposit-intent";
 
 const SIGNATURE_LEDGER_WINDOW = 100_000;
 const KYT_SIGNATURE_BYTES = 64;
@@ -58,17 +63,22 @@ export async function runReturnInterestDeposit(input: {
 }
 
 async function prepareReturnDeposit(input: {
-  walletPublicKey: string;
   privateAddress: string;
   assetId: string;
   amountDisplay: string;
 }): Promise<StellarPreparedOperation> {
-  const prepared = await prepareSdkDeposit({
-    walletPublicKey: input.walletPublicKey,
-    privateAddress: input.privateAddress.trim(),
-    assetId: input.assetId,
-    amountStroops: displayAmountToStroops(Number(input.amountDisplay)),
-  });
+  const client = getPrivacySdkClientOrThrow();
+  const prepared = await client.deposit(
+    returnDepositIntent({
+      adapterContractId: blendAdapterContractId(),
+      privateAddress: input.privateAddress.trim(),
+      assetId: input.assetId,
+      amountStroops: displayAmountToStroops(Number(input.amountDisplay)),
+    }),
+  );
+  if (prepared.status === "rejected") {
+    throw new Error(mapPrivacySdkErrors(prepared.errors));
+  }
   return prepared.prepared;
 }
 
@@ -82,7 +92,7 @@ async function signReturn(input: {
 }): Promise<string> {
   const artifacts = requiredArtifacts(input.prepared);
   const network = getDefaultStellarNetworkConfig();
-  const clock = await relayClock(network.sorobanRpcUrl);
+  const clock = await readInterestDepositRelayClock(network.sorobanRpcUrl);
   const signed = await returnTransaction({
     legs: [
       {
@@ -147,7 +157,7 @@ async function submitReturn(input: {
     placementEnvelope: input.envelope,
     ports: createAppRelayPorts({
       dispatch: input.dispatch,
-      submitDirect: rejectDirectSubmission,
+      submitDirect: rejectDirectInterestDepositSubmission,
     }),
     walletPublicKey: input.walletPublicKey,
     prepared: input.prepared,
@@ -159,27 +169,4 @@ async function submitReturn(input: {
       senderPrivateAddress: input.privateAddress.trim(),
     },
   });
-}
-
-function rejectDirectSubmission(): Promise<{ txId: string }> {
-  return Promise.reject(
-    new Error("Interest Deposit return is submitted by the relay."),
-  );
-}
-
-async function relayClock(sorobanRpcUrl: string): Promise<{
-  ledger: number;
-  sourceSequence: string;
-}> {
-  const server = new rpc.Server(sorobanRpcUrl, {
-    allowHttp: sorobanRpcUrl.startsWith("http://"),
-  });
-  const [latest, account] = await Promise.all([
-    server.getLatestLedger(),
-    server.getAccount(blendRelayAccount()),
-  ]);
-  return {
-    ledger: latest.sequence,
-    sourceSequence: account.sequenceNumber(),
-  };
 }
