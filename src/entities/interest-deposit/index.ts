@@ -4,6 +4,7 @@ export {
   replaceInterestDeposits,
   resetInterestDeposits,
   selectInterestDepositHoldings,
+  selectSavedInterestDeposits,
   type InterestDepositHolding,
   type InterestDepositState,
   type SavedInterestDeposit,

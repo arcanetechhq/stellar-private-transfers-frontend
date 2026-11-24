@@ -64,6 +64,10 @@ export const {
 
 export const interestDepositReducer = interestDepositSlice.reducer;
 
+export const selectSavedInterestDeposits = (state: {
+  interestDeposit: InterestDepositState;
+}): SavedInterestDeposit[] => state.interestDeposit.items;
+
 export const selectInterestDepositHoldings = createSelector(
   [
     (state: { interestDeposit: InterestDepositState }) =>

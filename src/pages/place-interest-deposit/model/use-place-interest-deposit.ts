@@ -17,6 +17,7 @@ import {
 import { feeAmount, subtractDebit } from "../lib/placement-amount";
 import { runPlaceInterestDeposit } from "../lib/run-place-interest-deposit";
 import { usePlacementBalance } from "./use-placement-balance";
+import { useRestoredInterestDeposits } from "./use-restored-interest-deposits";
 
 export type PlacedInterestDeposit = ListedInterestDeposit;
 
@@ -30,7 +31,6 @@ export function usePlaceInterestDeposit() {
   const asset = assets?.find((item) => item.assetId === assetId);
   const quote = usePlacementBalance(assetId);
   const [amount, setAmount] = useState("");
-  const [deposits, setDeposits] = useState<PlacedInterestDeposit[]>([]);
   const [placing, setPlacing] = useState(false);
   const [failure, setFailure] = useState<string | undefined>();
   const fee = useRequiredFeeDisplay({
@@ -43,6 +43,12 @@ export function usePlaceInterestDeposit() {
   const dispatch = useAppDispatch();
   const walletPublicKey = useAppSelector(selectWalletPublicKey);
   const { ensureWalletScalar } = useWalletPrivateAddress();
+  const restored = useRestoredInterestDeposits({
+    assetId,
+    walletPublicKey: walletPublicKey ?? "",
+    privateAddress: quote.privateAddress,
+    ensureWalletScalar,
+  });
   const remaining = useMemo(
     () =>
       subtractDebit({
@@ -58,7 +64,7 @@ export function usePlaceInterestDeposit() {
       selectedPool,
       amount,
       placing,
-      deposits,
+      deposits: restored.deposits,
       assetId,
       dispatch,
       walletPublicKey: walletPublicKey ?? "",
@@ -66,7 +72,7 @@ export function usePlaceInterestDeposit() {
       ensureScalar: () => ensureWalletScalar(quote.privateAddress),
       captureBalance: quote.captureBalance,
       releaseBalance: quote.releaseBalance,
-      setDeposits,
+      setDeposits: restored.replaceDeposits,
       setPlacing,
       setFailure,
       failedLabel: translate("placeFailed"),
@@ -84,12 +90,12 @@ export function usePlaceInterestDeposit() {
     balance: quote.balance,
     liveBalance: quote.liveBalance,
     remaining,
-    deposits,
+    deposits: restored.deposits,
     placing,
     failure,
     place,
     privateAddress: quote.privateAddress,
-    replaceDeposits: setDeposits,
+    replaceDeposits: restored.replaceDeposits,
     releaseBalance: quote.releaseBalance,
   };
 }

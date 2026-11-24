@@ -44,6 +44,20 @@ export async function readPositionShares(input: {
   );
 }
 
+export async function readReserveExchangeRate(input: {
+  sourceAccount: string;
+  blendPool: string;
+  reserve: string;
+}): Promise<bigint> {
+  const reserveState = await simulateMethod({
+    sourceAccount: input.sourceAccount,
+    contractId: input.blendPool,
+    method: "get_reserve",
+    args: addressArguments([input.reserve]),
+  });
+  return exchangeRate(reserveState);
+}
+
 export async function readRecordedUnderlying(input: {
   sourceAccount: string;
   position: string;
@@ -51,13 +65,7 @@ export async function readRecordedUnderlying(input: {
   reserve: string;
 }): Promise<bigint> {
   const shares = await readPositionShares(input);
-  const reserveState = await simulateMethod({
-    sourceAccount: input.sourceAccount,
-    contractId: input.blendPool,
-    method: "get_reserve",
-    args: addressArguments([input.reserve]),
-  });
-  return underlyingFromShares(shares, exchangeRate(reserveState));
+  return underlyingFromShares(shares, await readReserveExchangeRate(input));
 }
 
 async function simulateMethod(input: {
