@@ -13,33 +13,56 @@ import { getDefaultStellarNetworkConfig } from "@/shared/stellar/stellar-network
 const SIMULATION_FEE = "100";
 const SIMULATION_TIMEOUT_SECONDS = 30;
 
+export async function readPositionShares(input: {
+  sourceAccount: string;
+  position: string;
+  blendPool: string;
+  reserve: string;
+}): Promise<bigint> {
+  return asBigint(
+    await simulateMethod({
+      sourceAccount: input.sourceAccount,
+      contractId: blendAdapterContractId(),
+      method: "shares",
+      args: addressArguments([input.position, input.blendPool, input.reserve]),
+    }),
+  );
+}
+
 export async function readRecordedUnderlying(input: {
   sourceAccount: string;
   position: string;
   blendPool: string;
   reserve: string;
 }): Promise<bigint> {
-  const network = getDefaultStellarNetworkConfig();
-  const server = new rpc.Server(network.sorobanRpcUrl, {
-    allowHttp: network.sorobanRpcUrl.startsWith("http://"),
-  });
-  const shares = await simulateNative({
-    server,
-    networkPassphrase: network.networkPassphrase,
-    sourceAccount: input.sourceAccount,
-    contractId: blendAdapterContractId(),
-    method: "shares",
-    args: addressArguments([input.position, input.blendPool, input.reserve]),
-  });
-  const reserveState = await simulateNative({
-    server,
-    networkPassphrase: network.networkPassphrase,
+  const shares = await readPositionShares(input);
+  const reserveState = await simulateMethod({
     sourceAccount: input.sourceAccount,
     contractId: input.blendPool,
     method: "get_reserve",
     args: addressArguments([input.reserve]),
   });
-  return underlyingFromShares(asBigint(shares), exchangeRate(reserveState));
+  return underlyingFromShares(shares, exchangeRate(reserveState));
+}
+
+async function simulateMethod(input: {
+  sourceAccount: string;
+  contractId: string;
+  method: string;
+  args: xdr.ScVal[];
+}): Promise<unknown> {
+  const network = getDefaultStellarNetworkConfig();
+  const server = new rpc.Server(network.sorobanRpcUrl, {
+    allowHttp: network.sorobanRpcUrl.startsWith("http://"),
+  });
+  return simulateNative({
+    server,
+    networkPassphrase: network.networkPassphrase,
+    sourceAccount: input.sourceAccount,
+    contractId: input.contractId,
+    method: input.method,
+    args: input.args,
+  });
 }
 
 async function simulateNative(input: {

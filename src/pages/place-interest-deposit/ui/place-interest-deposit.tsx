@@ -1,5 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import type { ListedInterestDeposit } from "../lib/list-after-placement";
 import { usePlaceInterestDeposit } from "../model/use-place-interest-deposit";
 
 export function PlaceInterestDeposit() {
@@ -31,7 +32,7 @@ export function PlaceInterestDeposit() {
         <input
           data-testid="placement-amount"
           value={model.amount}
-          disabled={Boolean(model.deposit) || model.placing}
+          disabled={model.placing}
           onChange={(event) => {
             model.setAmount(event.target.value);
           }}
@@ -46,18 +47,14 @@ export function PlaceInterestDeposit() {
         data-after={model.remaining ?? ""}
       >
         {translate("debit", {
-          amount: model.deposit?.underlying ?? model.amount,
+          amount: model.amount,
           fee: model.fee,
         })}
       </p>
       <button
         type="button"
         data-testid="place-one-interest-deposit"
-        disabled={
-          Boolean(model.deposit) ||
-          model.placing ||
-          model.amount.trim().length === 0
-        }
+        disabled={model.placing || model.amount.trim().length === 0}
         onClick={() => {
           void model.place();
         }}
@@ -67,13 +64,39 @@ export function PlaceInterestDeposit() {
       {model.failure ? (
         <p data-testid="placement-error">{model.failure}</p>
       ) : undefined}
-      {model.deposit ? (
-        <p data-testid="interest-deposit" data-underlying={model.deposit.underlying}>
-          {translate("underlying", { amount: model.deposit.underlying, asset: ticker })}
-        </p>
-      ) : (
-        <p>{translate("emptyDeposits")}</p>
-      )}
+      <InterestDepositList
+        deposits={model.deposits}
+        emptyLabel={translate("emptyDeposits")}
+        line={(deposit) =>
+          translate("underlying", { amount: deposit.underlying, asset: ticker })
+        }
+      />
     </section>
+  );
+}
+
+function InterestDepositList(input: {
+  deposits: ListedInterestDeposit[];
+  emptyLabel: string;
+  line: (deposit: ListedInterestDeposit) => string;
+}) {
+  if (input.deposits.length === 0) {
+    return <p>{input.emptyLabel}</p>;
+  }
+  return (
+    <>
+      {input.deposits.map((deposit) => (
+        <p
+          key={deposit.account}
+          data-testid="interest-deposit"
+          data-underlying={deposit.underlying}
+          data-account={deposit.account}
+          data-tx={deposit.txId}
+          data-signer={deposit.account}
+        >
+          {input.line(deposit)}
+        </p>
+      ))}
+    </>
   );
 }
