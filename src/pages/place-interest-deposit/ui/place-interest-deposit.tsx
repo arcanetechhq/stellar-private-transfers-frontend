@@ -2,14 +2,55 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import type { ListedInterestDeposit } from "../lib/list-after-placement";
 import { usePlaceInterestDeposit } from "../model/use-place-interest-deposit";
+import { useReturnInterestDeposit } from "../model/use-return-interest-deposit";
 
 export function PlaceInterestDeposit() {
   const { t: translate } = useTranslation("placement");
   const model = usePlaceInterestDeposit();
+  const returning = useReturnInterestDeposit({
+    assetId: model.assetId,
+    selectedPool: model.selectedPool,
+    deposits: model.deposits,
+    privateAddress: model.privateAddress,
+    replaceDeposits: model.replaceDeposits,
+    releaseBalance: model.releaseBalance,
+  });
   const ticker = model.assetId.toUpperCase();
 
   return (
     <section data-testid="place-interest-deposit">
+      <PlacementFields model={model} translate={translate} ticker={ticker} />
+      <InterestDepositList
+        deposits={model.deposits}
+        emptyLabel={translate("emptyDeposits")}
+        line={(deposit) =>
+          translate("underlying", { amount: deposit.underlying, asset: ticker })
+        }
+        address={returning.address}
+        mainAddress={returning.mainAddress}
+        addressLabel={translate("returnAddress")}
+        returnLabel={translate("return")}
+        returning={returning.returning}
+        onAddress={returning.setRecipient}
+        onReturn={(deposit) => {
+          void returning.send(deposit);
+        }}
+      />
+      {returning.failure ? (
+        <p data-testid="return-error">{returning.failure}</p>
+      ) : undefined}
+    </section>
+  );
+}
+
+function PlacementFields(input: {
+  model: ReturnType<typeof usePlaceInterestDeposit>;
+  translate: (key: string, values?: Record<string, string>) => string;
+  ticker: string;
+}) {
+  const { model, translate, ticker } = input;
+  return (
+    <>
       <h1>{translate("title")}</h1>
       <p data-testid="placement-token" data-asset={ticker}>
         {translate("tokenLabel")}: {ticker}
@@ -45,6 +86,7 @@ export function PlaceInterestDeposit() {
         data-testid="placement-balance"
         data-before={model.balance}
         data-after={model.remaining ?? ""}
+        data-live={model.liveBalance}
       >
         {translate("debit", {
           amount: model.amount,
@@ -64,14 +106,7 @@ export function PlaceInterestDeposit() {
       {model.failure ? (
         <p data-testid="placement-error">{model.failure}</p>
       ) : undefined}
-      <InterestDepositList
-        deposits={model.deposits}
-        emptyLabel={translate("emptyDeposits")}
-        line={(deposit) =>
-          translate("underlying", { amount: deposit.underlying, asset: ticker })
-        }
-      />
-    </section>
+    </>
   );
 }
 
@@ -79,23 +114,56 @@ function InterestDepositList(input: {
   deposits: ListedInterestDeposit[];
   emptyLabel: string;
   line: (deposit: ListedInterestDeposit) => string;
+  address: string;
+  mainAddress: string;
+  addressLabel: string;
+  returnLabel: string;
+  returning: boolean;
+  onAddress: (address: string) => void;
+  onReturn: (deposit: ListedInterestDeposit) => void;
 }) {
   if (input.deposits.length === 0) {
     return <p>{input.emptyLabel}</p>;
   }
   return (
     <>
+      <label>
+        {input.addressLabel}
+        <input
+          data-testid="return-private-address"
+          data-main={input.mainAddress}
+          value={input.address}
+          onChange={(event) => {
+            input.onAddress(event.target.value);
+          }}
+        />
+      </label>
       {input.deposits.map((deposit) => (
-        <p
+        <div
           key={deposit.account}
           data-testid="interest-deposit"
           data-underlying={deposit.underlying}
           data-account={deposit.account}
           data-tx={deposit.txId}
           data-signer={deposit.account}
+          data-fee-source={deposit.feeSource ?? ""}
+          data-recipient={deposit.recipient ?? ""}
         >
-          {input.line(deposit)}
-        </p>
+          <p>{input.line(deposit)}</p>
+          {deposit.underlying === "0" ? undefined : (
+            <button
+              type="button"
+              data-testid="return-interest-deposit"
+              data-amount={deposit.underlying}
+              disabled={input.returning}
+              onClick={() => {
+                input.onReturn(deposit);
+              }}
+            >
+              {input.returnLabel}
+            </button>
+          )}
+        </div>
       ))}
     </>
   );

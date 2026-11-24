@@ -54,36 +54,23 @@ export function usePlaceInterestDeposit() {
   );
 
   async function place() {
-    if (!selectedPool || amount.trim().length === 0 || placing) {
-      return;
-    }
-    setPlacing(true);
-    setFailure(undefined);
-    quote.captureBalance();
-    try {
-      setDeposits(
-        await placeIntoSelectedPool({
-          dispatch,
-          walletPublicKey: walletPublicKey ?? "",
-          senderPrivateAddress: quote.privateAddress,
-          spendScalarHex: await ensureWalletScalar(quote.privateAddress),
-          assetId,
-          amountDisplay: amount.trim(),
-          blendPool: selectedPool.blendPool,
-          reserve: selectedPool.reserve,
-          existing: deposits,
-        }),
-      );
-    } catch (error: unknown) {
-      quote.releaseBalance();
-      setFailure(
-        error instanceof Error && error.message.trim().length > 0
-          ? error.message
-          : translate("placeFailed"),
-      );
-    } finally {
-      setPlacing(false);
-    }
+    await submitPlacement({
+      selectedPool,
+      amount,
+      placing,
+      deposits,
+      assetId,
+      dispatch,
+      walletPublicKey: walletPublicKey ?? "",
+      privateAddress: quote.privateAddress,
+      ensureScalar: () => ensureWalletScalar(quote.privateAddress),
+      captureBalance: quote.captureBalance,
+      releaseBalance: quote.releaseBalance,
+      setDeposits,
+      setPlacing,
+      setFailure,
+      failedLabel: translate("placeFailed"),
+    });
   }
 
   return {
@@ -95,12 +82,65 @@ export function usePlaceInterestDeposit() {
     setAmount,
     fee,
     balance: quote.balance,
+    liveBalance: quote.liveBalance,
     remaining,
     deposits,
     placing,
     failure,
     place,
+    privateAddress: quote.privateAddress,
+    replaceDeposits: setDeposits,
+    releaseBalance: quote.releaseBalance,
   };
+}
+
+async function submitPlacement(input: {
+  selectedPool: { blendPool: string; reserve: string } | undefined;
+  amount: string;
+  placing: boolean;
+  deposits: PlacedInterestDeposit[];
+  assetId: string;
+  dispatch: AppDispatch;
+  walletPublicKey: string;
+  privateAddress: string;
+  ensureScalar: () => Promise<string>;
+  captureBalance: () => void;
+  releaseBalance: () => void;
+  setDeposits: (deposits: PlacedInterestDeposit[]) => void;
+  setPlacing: (placing: boolean) => void;
+  setFailure: (failure: string | undefined) => void;
+  failedLabel: string;
+}): Promise<void> {
+  if (!input.selectedPool || input.amount.trim().length === 0 || input.placing) {
+    return;
+  }
+  input.setPlacing(true);
+  input.setFailure(undefined);
+  input.captureBalance();
+  try {
+    input.setDeposits(
+      await placeIntoSelectedPool({
+        dispatch: input.dispatch,
+        walletPublicKey: input.walletPublicKey,
+        senderPrivateAddress: input.privateAddress,
+        spendScalarHex: await input.ensureScalar(),
+        assetId: input.assetId,
+        amountDisplay: input.amount.trim(),
+        blendPool: input.selectedPool.blendPool,
+        reserve: input.selectedPool.reserve,
+        existing: input.deposits,
+      }),
+    );
+  } catch (error: unknown) {
+    input.releaseBalance();
+    input.setFailure(
+      error instanceof Error && error.message.trim().length > 0
+        ? error.message
+        : input.failedLabel,
+    );
+  } finally {
+    input.setPlacing(false);
+  }
 }
 
 async function placeIntoSelectedPool(input: {

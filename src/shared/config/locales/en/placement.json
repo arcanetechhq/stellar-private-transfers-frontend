@@ -12,5 +12,8 @@
   "depositsTitle": "Interest Deposits",
   "underlying": "{{amount}} {{asset}}",
   "emptyDeposits": "No Interest Deposit yet.",
-  "placeFailed": "The placement could not be submitted."
+  "placeFailed": "The placement could not be submitted.",
+  "return": "Return",
+  "returnAddress": "Private address",
+  "returnFailed": "The return could not be submitted."
 }

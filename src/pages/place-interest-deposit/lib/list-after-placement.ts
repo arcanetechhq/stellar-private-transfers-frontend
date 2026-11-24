@@ -4,13 +4,16 @@ import { readRecordedUnderlying } from "./read-recorded-underlying";
 
 export type ListedInterestDeposit = {
   account: string;
+  chainIndex: number;
   underlying: string;
   txId: string;
+  feeSource?: string;
+  recipient?: string;
 };
 
 export async function listAfterPlacement(input: {
   existing: ListedInterestDeposit[];
-  placed: { account: string; underlying: bigint; txId: string };
+  placed: { account: string; chainIndex: number; underlying: bigint; txId: string };
   blendPool: string;
   reserve: string;
 }): Promise<ListedInterestDeposit[]> {
@@ -27,6 +30,7 @@ export async function listAfterPlacement(input: {
     ...earlier,
     {
       account: input.placed.account,
+      chainIndex: input.placed.chainIndex,
       underlying: fromMinor(input.placed.underlying),
       txId: input.placed.txId,
     },

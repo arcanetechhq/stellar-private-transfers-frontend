@@ -6,10 +6,12 @@ import { inspectPreparedRelayPackage } from "./inspect-prepared-relay-package.js
 import { submitAndAwaitPrivateOperation } from "./await-relay-settlement.js";
 import { throwIfRelayUnsuccessful } from "./protocol-relay-client-error.js";
 import { registerDirectSubmitter } from "./direct-submitter-registry.js";
-import type {
-  ProtocolRelayPorts,
-  RelayPackageJson,
-  SafeDisplayMetadata,
+import {
+  SUBMISSION_PATH,
+  type ProtocolRelayPorts,
+  type RelayPackageJson,
+  type SafeDisplayMetadata,
+  type SubmissionPath,
 } from "./types.js";
 
 function attachPlacementEnvelope(
@@ -60,11 +62,10 @@ export async function routePreparedTransact(input: {
     operation: {
       id: operationId,
       walletPublicKey: input.walletPublicKey,
-      submissionPath: requiredSubmissionMethod(
+      submissionPath: submissionPathForEnvelope({
+        envelope: input.placementEnvelope,
         prepared,
-        prepared.transactArtifacts?.zkConfigNonce ??
-          resolveZkConfigNonceFromEnvironment(),
-      ),
+      }),
       display: input.display,
       snapshot: {
         consumedRecordIds: prepared.consumedRecords.map((record) => record.id),
@@ -76,4 +77,18 @@ export async function routePreparedTransact(input: {
     },
   });
   return throwIfRelayUnsuccessful(result);
+}
+
+export function submissionPathForEnvelope(input: {
+  envelope?: string;
+  prepared: StellarPreparedOperation;
+}): SubmissionPath {
+  if (input.envelope) {
+    return SUBMISSION_PATH.relay;
+  }
+  return requiredSubmissionMethod(
+    input.prepared,
+    input.prepared.transactArtifacts?.zkConfigNonce ??
+      resolveZkConfigNonceFromEnvironment(),
+  );
 }

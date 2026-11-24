@@ -3,7 +3,7 @@ import { StrKey } from "@stellar/stellar-sdk";
 import { Buffer } from "buffer";
 import { blendRelayAccount } from "@/shared/config/blend-placement";
 import { normalizeSorobanContractId } from "@/shared/stellar/normalize-soroban-contract-id";
-import { readPositionShares } from "./read-recorded-underlying";
+import { readPositionRecorded } from "./read-recorded-underlying";
 
 export async function nextPlacementAccount(input: {
   spendScalarHex: string;
@@ -14,8 +14,8 @@ export async function nextPlacementAccount(input: {
     spendScalar: hexBytes(input.spendScalarHex),
     blendPoolContractId: contractBytes(input.blendPool),
     tokenContractId: contractBytes(input.reserve),
-    sharesOf: (account) =>
-      readPositionShares({
+    recorded: (account) =>
+      readPositionRecorded({
         sourceAccount: blendRelayAccount(),
         position: account,
         blendPool: input.blendPool,

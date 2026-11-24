@@ -13,6 +13,21 @@ import { getDefaultStellarNetworkConfig } from "@/shared/stellar/stellar-network
 const SIMULATION_FEE = "100";
 const SIMULATION_TIMEOUT_SECONDS = 30;
 
+export async function readPositionRecorded(input: {
+  sourceAccount: string;
+  position: string;
+  blendPool: string;
+  reserve: string;
+}): Promise<boolean> {
+  const recorded = await simulateMethod({
+    sourceAccount: input.sourceAccount,
+    contractId: blendAdapterContractId(),
+    method: "recorded",
+    args: addressArguments([input.position, input.blendPool, input.reserve]),
+  });
+  return recorded === true;
+}
+
 export async function readPositionShares(input: {
   sourceAccount: string;
   position: string;

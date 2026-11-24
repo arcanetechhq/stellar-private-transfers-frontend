@@ -38,7 +38,7 @@ export async function runPlaceInterestDeposit(input: {
   amountDisplay: string;
   blendPool: string;
   reserve: string;
-}): Promise<{ account: string; underlying: bigint; txId: string }> {
+}): Promise<{ account: string; chainIndex: number; underlying: bigint; txId: string }> {
   if (input.walletPublicKey.trim().length === 0) {
     throw new Error("Connect a wallet before placing.");
   }
@@ -65,6 +65,7 @@ export async function runPlaceInterestDeposit(input: {
   });
   return {
     account: next.account,
+    chainIndex: next.chainIndex,
     txId: submitted.txId,
     underlying: await readRecordedUnderlying({
       sourceAccount: blendRelayAccount(),

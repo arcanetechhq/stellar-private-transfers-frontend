@@ -11,6 +11,7 @@ import {
 
 export function usePlacementBalance(assetId: string): {
   balance: string;
+  liveBalance: string;
   privateAddress: string;
   captureBalance: () => void;
   releaseBalance: () => void;
@@ -19,6 +20,7 @@ export function usePlacementBalance(assetId: string): {
   const [balanceBefore, setBalanceBefore] = useState<string | undefined>();
   return {
     balance: balanceBefore ?? live.balance,
+    liveBalance: live.balance,
     privateAddress: live.privateAddress,
     captureBalance: () => {
       setBalanceBefore(live.balance);
