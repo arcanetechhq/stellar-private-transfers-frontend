@@ -1,5 +1,5 @@
 import React from "react";
-import type { AggregatedPrivateAssetRow } from "@/entities/coin";
+import type { OverviewPrivateAssetRow } from "../lib/private-asset-row-holding";
 import { PrivateAssetRow } from "./private-asset-row";
 import {
   PendingAssetClaimRow,
@@ -29,7 +29,7 @@ type PendingClaimControls = {
 type PrivateAssetTableBodyProperties = {
   translateAssets: TranslateAssets;
   noncesLength: number;
-  aggregates: AggregatedPrivateAssetRow[];
+  aggregates: OverviewPrivateAssetRow[];
   assetMetaById: Map<string, AssetMeta>;
   assetUsdPriceById: Map<string, number>;
   pendingAssetClaims?: PrivateAssetPendingClaimItem[];
@@ -55,11 +55,11 @@ function collectPendingAssetIds(
 }
 
 function filterAggregatesForPending(parameters: {
-  aggregates: AggregatedPrivateAssetRow[];
+  aggregates: OverviewPrivateAssetRow[];
   pendingAssetIds: Set<string>;
-}): AggregatedPrivateAssetRow[] {
+}): OverviewPrivateAssetRow[] {
   return parameters.aggregates.filter((row) => {
-    if (row.totalAmountDisplay > 0) {
+    if (row.hasRemainingInterestDeposit || row.totalAmountDisplay > 0) {
       return true;
     }
     return !parameters.pendingAssetIds.has(row.assetId);
@@ -86,7 +86,7 @@ function buildPendingRowModel(parameters: {
 }
 
 function renderAssetRows(parameters: {
-  aggregates: AggregatedPrivateAssetRow[];
+  aggregates: OverviewPrivateAssetRow[];
   assetMetaById: Map<string, AssetMeta>;
   assetUsdPriceById: Map<string, number>;
 }) {
@@ -102,6 +102,8 @@ function renderAssetRows(parameters: {
         assetName={meta?.name ?? row.assetId}
         logoUrl={meta?.logoUrl ?? undefined}
         usdAmount={usdAmount}
+        interestDepositUnderlying={row.interestDepositUnderlying}
+        hasRemainingInterestDeposit={row.hasRemainingInterestDeposit}
       />
     );
   });

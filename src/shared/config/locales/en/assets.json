@@ -13,6 +13,7 @@
     "assetsCount": "{{count}} assets",
     "networkStellar": "Stellar",
     "sendAsset": "Send {{asset}}",
+    "openPlacement": "Open placement for {{asset}}",
     "rate": "Ставка {{percent}}%"
   },
   "faucet": {

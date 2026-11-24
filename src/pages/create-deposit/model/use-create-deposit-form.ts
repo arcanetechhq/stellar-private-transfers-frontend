@@ -2,10 +2,7 @@ import { useState, useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { useAppSelector } from "@/store";
 import { selectWalletPublicKey } from "@/entities/wallet";
-import {
-  useAssetsWithTrustlines,
-  type AssetWithTrustline,
-} from "@/entities/asset";
+import { type AssetWithTrustline } from "@/entities/asset";
 import { useWalletPrivateAddress } from "@/features/register-private-address";
 import { getRequiredPrivacyPoolContractId } from "@/shared/stellar/stellar-network-environment";
 import { NETWORK_FEE } from "./create-deposit";
@@ -17,6 +14,15 @@ import { resolveSelectedDepositAsset } from "./resolve-selected-deposit-asset";
 import { computeDepositCanSubmit } from "./compute-deposit-can-submit";
 import { computeReceivedAmount } from "./compute-received-amount";
 import { useDepositFormHandlers } from "./use-deposit-form-handlers";
+import { useDepositPickerAssets } from "./use-deposit-picker-assets";
+
+function depositPoolReady(): boolean {
+  try {
+    return Boolean(getRequiredPrivacyPoolContractId());
+  } catch {
+    return false;
+  }
+}
 
 export interface UseCreateDepositFormOptions {
   isSubmitting: boolean;
@@ -30,7 +36,10 @@ export function useCreateDepositForm({
   const publicKey = useAppSelector(selectWalletPublicKey);
   const { privateAddressStpl1, defaultNonce, actionsEnabled } =
     useWalletPrivateAddress();
-  const { assets } = useAssetsWithTrustlines(publicKey);
+  const pickerAssets = useDepositPickerAssets(
+    publicKey,
+    privateAddressStpl1 || undefined,
+  );
 
   const [showTokenPicker, setShowTokenPicker] = useState(false);
   const [selectedToken, setSelectedToken] = useState<
@@ -42,7 +51,7 @@ export function useCreateDepositForm({
 
   const selectedAsset = resolveSelectedDepositAsset({
     selectedToken,
-    assets,
+    assets: pickerAssets,
     assetIdFromUrl,
   });
 
@@ -71,13 +80,6 @@ export function useCreateDepositForm({
   const receivedAmount = useMemo(() => computeReceivedAmount(amount), [amount]);
 
   const numericAmount = Number.parseFloat(amount);
-  const hasPoolContract = (() => {
-    try {
-      return Boolean(getRequiredPrivacyPoolContractId());
-    } catch {
-      return false;
-    }
-  })();
   const hasPrivateAddressScalar = true;
   const hasPrivateAddress = true;
 
@@ -85,14 +87,14 @@ export function useCreateDepositForm({
     selectedAsset,
     amount,
     spendableBalanceStroops,
-    hasPoolContract,
+    hasPoolContract: depositPoolReady(),
     hasPrivateAddress,
     hasPrivateAddressScalar,
     isSubmitting,
   });
 
   return {
-    assets,
+    assets: pickerAssets,
     showTokenPicker,
     setShowTokenPicker,
     selectedToken: selectedAsset,

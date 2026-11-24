@@ -17,12 +17,14 @@ import {
   getRequiredPrivacyPoolContractId,
 } from "@/shared/stellar/stellar-network-environment";
 import { normalizeSorobanContractId } from "@/shared/stellar/normalize-soroban-contract-id";
+import { addInterestDeposit } from "@/entities/interest-deposit";
 import type { AppDispatch } from "@/store";
 import {
   contractBytes,
   hexBytes,
   nextPlacementAccount,
 } from "./placement-account";
+import { fromMinor } from "./placement-amount";
 import { readRecordedUnderlying } from "./read-recorded-underlying";
 
 const SIGNATURE_LEDGER_WINDOW = 100_000;
@@ -63,16 +65,27 @@ export async function runPlaceInterestDeposit(input: {
     prepared,
     envelope: placement.envelope,
   });
+  const underlying = await readRecordedUnderlying({
+    sourceAccount: blendRelayAccount(),
+    position: next.account,
+    blendPool,
+    reserve,
+  });
+  input.dispatch(
+    addInterestDeposit({
+      assetId: input.assetId,
+      chainIndex: next.chainIndex,
+      account: next.account,
+      blendPool,
+      reserve,
+      underlying: Number(fromMinor(underlying)),
+    }),
+  );
   return {
     account: next.account,
     chainIndex: next.chainIndex,
     txId: submitted.txId,
-    underlying: await readRecordedUnderlying({
-      sourceAccount: blendRelayAccount(),
-      position: next.account,
-      blendPool,
-      reserve,
-    }),
+    underlying,
   };
 }
 
@@ -117,7 +130,7 @@ async function signPlacement(input: {
   const artifacts = requiredArtifacts(input.prepared);
   const network = getDefaultStellarNetworkConfig();
   const clock = await relayClock(network.sorobanRpcUrl);
-  return placementTransaction({
+  const placement = await placementTransaction({
     spendScalar: hexBytes(input.spendScalarHex),
     blendPoolContractId: contractBytes(input.blendPool),
     tokenContractId: contractBytes(input.reserve),
@@ -140,6 +153,7 @@ async function signPlacement(input: {
     exchangeRate: UNRECORDED_SHARES,
     chainIndex: input.chainIndex,
   });
+  return { envelope: placement.envelope };
 }
 
 function requiredArtifacts(prepared: StellarPreparedOperation): {

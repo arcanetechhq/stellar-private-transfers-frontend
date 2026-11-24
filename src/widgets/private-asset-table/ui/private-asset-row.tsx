@@ -8,12 +8,15 @@ import {
   formatAggregatedBalance,
   formatUsdAmount,
 } from "../lib/format-asset-balance-amount";
+import { privateAssetRowView } from "../lib/private-asset-row-holding";
 
 type PrivateAssetRowProperties = {
   row: AggregatedPrivateAssetRow;
   assetName: string;
   logoUrl?: string | null;
   usdAmount: number;
+  interestDepositUnderlying?: number;
+  hasRemainingInterestDeposit?: boolean;
 };
 
 export function PrivateAssetRow({
@@ -21,14 +24,25 @@ export function PrivateAssetRow({
   assetName,
   logoUrl,
   usdAmount,
+  interestDepositUnderlying = 0,
+  hasRemainingInterestDeposit = false,
 }: PrivateAssetRowProperties) {
   const navigate = useNavigate();
   const { t: translate } = useTranslation("assets");
   const ticker = row.assetId.toUpperCase();
   const percent = blendAnnualPercent(row.assetId);
+  const view = privateAssetRowView({
+    assetId: row.assetId,
+    noteBalance: row.totalAmountDisplay,
+    interestDepositUnderlying,
+    hasRemainingInterestDeposit,
+  });
+  const openLabel = view.opensPlacement
+    ? "privateAssets.openPlacement"
+    : "privateAssets.sendAsset";
 
-  function handleSend() {
-    navigate(`/create-transfer?assetId=${encodeURIComponent(row.assetId)}`);
+  function handleOpen() {
+    navigate(view.openPath);
   }
 
   function handleRate() {
@@ -44,13 +58,14 @@ export function PrivateAssetRow({
       }
       data-testid="private-asset-row"
       data-asset={ticker}
-      data-amount={String(row.totalAmountDisplay)}
+      data-amount={String(view.amount)}
     >
       <button
         type="button"
         className="asset-balance-row__open"
-        aria-label={translate("privateAssets.sendAsset", { asset: ticker })}
-        onClick={handleSend}
+        aria-label={translate(openLabel, { asset: ticker })}
+        data-open={view.openPath}
+        onClick={handleOpen}
       >
         <AssetRowIcon ticker={ticker} logoUrl={logoUrl} />
         <span className="asset-balance-row__identity">
@@ -64,7 +79,7 @@ export function PrivateAssetRow({
         </span>
         <span className="asset-balance-row__amount">
           <span className="asset-balance-row__balance">
-            {formatAggregatedBalance(row.totalAmountDisplay)} {ticker}
+            {formatAggregatedBalance(view.amount)} {ticker}
           </span>
           <span className="asset-balance-row__fiat">
             ${formatUsdAmount(usdAmount)}

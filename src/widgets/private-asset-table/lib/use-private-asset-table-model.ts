@@ -5,11 +5,13 @@ import {
   selectFirstPrivateAddressWithFinalizedCoins,
   selectFinalizedAggregatesForPrivateAddress,
 } from "@/entities/coin";
+import { selectInterestDepositHoldings } from "@/entities/interest-deposit";
 import {
   selectDefaultNonce,
   selectPrivateAddressByNonce,
 } from "@/entities/private-address";
 import { getRequiredPrivacyPoolContractId } from "@/shared/stellar/stellar-network-environment";
+import { overviewPrivateAssetRows } from "./private-asset-row-holding";
 
 export function usePrivateAssetTableModel() {
   const defaultNonce = useAppSelector(selectDefaultNonce);
@@ -36,28 +38,16 @@ export function usePrivateAssetTableModel() {
     ? fallbackAggregates
     : selectedAggregates;
   const { data: assetCatalog } = useGetAssetsQuery();
+  const interestDeposits = useAppSelector(selectInterestDepositHoldings);
 
   const aggregatesWithZeroAssets = useMemo(() => {
-    const poolContract = getRequiredPrivacyPoolContractId();
-    const byAssetId = new Map(
-      aggregates.map((aggregate) => [aggregate.assetId, aggregate]),
-    );
-    if (assetCatalog) {
-      for (const asset of assetCatalog) {
-        if (byAssetId.has(asset.assetId)) {
-          continue;
-        }
-        byAssetId.set(asset.assetId, {
-          assetId: asset.assetId,
-          poolContract,
-          totalAmountDisplay: 0,
-        });
-      }
-    }
-    return [...byAssetId.values()].toSorted((left, right) =>
-      left.assetId.localeCompare(right.assetId),
-    );
-  }, [aggregates, assetCatalog]);
+    return overviewPrivateAssetRows({
+      aggregates,
+      catalogAssetIds: assetCatalog?.map((asset) => asset.assetId) ?? [],
+      poolContract: getRequiredPrivacyPoolContractId(),
+      interestDeposits,
+    });
+  }, [aggregates, assetCatalog, interestDeposits]);
 
   const assetMetaById = useMemo(() => {
     const map = new Map<string, { name: string; logoUrl: string | null }>();

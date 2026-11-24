@@ -8,6 +8,8 @@ import {
   selectFinalizedAggregatesForPrivateAddress,
   withZeroAmountPrivateAssetRows,
 } from "@/entities/coin";
+import { selectInterestDepositHoldings } from "@/entities/interest-deposit";
+import { assetsForPoolPickers } from "@/widgets/private-asset-table";
 import { useWithdrawalSender } from "./use-withdrawal-sender";
 import { useSelectedPrivateToken } from "./use-selected-private-token";
 
@@ -20,12 +22,18 @@ export function useWithdrawalPrivateAssets(assetIdFromUrl: string | null) {
     ),
   );
   const { data: assetCatalog } = useGetAssetsQuery();
+  const interestDeposits = useAppSelector(selectInterestDepositHoldings);
   const aggregatesWithZeroAssets = useMemo(() => {
     return withZeroAmountPrivateAssetRows(aggregates, assetCatalog);
   }, [aggregates, assetCatalog]);
   const privateAssets = useMemo(
-    () => buildPrivateTransferAssets(aggregatesWithZeroAssets, assetCatalog),
-    [aggregatesWithZeroAssets, assetCatalog],
+    () =>
+      assetsForPoolPickers({
+        assets: buildPrivateTransferAssets(aggregatesWithZeroAssets, assetCatalog),
+        aggregates,
+        interestDeposits,
+      }),
+    [aggregates, aggregatesWithZeroAssets, assetCatalog, interestDeposits],
   );
   const tokenUi = useSelectedPrivateToken(privateAssets, assetIdFromUrl);
   return { withdrawalSender, privateAssets, tokenUi };
