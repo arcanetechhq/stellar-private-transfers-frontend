@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { addInterestDeposit } from "@/entities/interest-deposit";
 import { selectWalletPublicKey } from "@/entities/wallet";
 import { useWalletPrivateAddress } from "@/features/register-private-address/wallet-private-address-context";
 import {
@@ -93,11 +94,22 @@ async function returnOne(input: {
     blendPool: input.blendPool,
     reserve: input.reserve,
   });
+  const underlying = fromMinor(returned.underlying);
+  input.dispatch(
+    addInterestDeposit({
+      assetId: input.assetId,
+      chainIndex: input.deposit.chainIndex,
+      account: input.deposit.account,
+      blendPool: input.blendPool,
+      reserve: input.reserve,
+      underlying: Number(underlying),
+    }),
+  );
   return input.deposits.map((deposit) =>
     returnedDeposit({
       deposit,
       account: input.deposit.account,
-      underlying: fromMinor(returned.underlying),
+      underlying,
       txId: returned.txId,
       recipient: input.privateAddress,
     }),
