@@ -17,8 +17,10 @@ import {
   getRequiredPrivacyPoolContractId,
 } from "@/shared/stellar/stellar-network-environment";
 import { normalizeSorobanContractId } from "@/shared/stellar/normalize-soroban-contract-id";
+import { addInterestDeposit } from "@/entities/interest-deposit";
 import type { AppDispatch } from "@/store";
 import { contractBytes, derivePlacementAccount, hexBytes } from "./placement-account";
+import { fromMinor } from "./placement-amount";
 import { readRecordedUnderlying } from "./read-recorded-underlying";
 
 const SIGNATURE_LEDGER_WINDOW = 100_000;
@@ -52,13 +54,29 @@ export async function runPlaceInterestDeposit(input: {
     reserve,
     prepared,
   });
-  await submitPlacement({ ...input, account, prepared, envelope: placement.envelope });
-  return readRecordedUnderlying({
+  await submitPlacement({
+    ...input,
+    account: placement.account,
+    prepared,
+    envelope: placement.envelope,
+  });
+  const underlying = await readRecordedUnderlying({
     sourceAccount: blendRelayAccount(),
-    position: account,
+    position: placement.account,
     blendPool,
     reserve,
   });
+  input.dispatch(
+    addInterestDeposit({
+      assetId: input.assetId,
+      chainIndex: placement.chainIndex,
+      account: placement.account,
+      blendPool,
+      reserve,
+      underlying: Number(fromMinor(underlying)),
+    }),
+  );
+  return underlying;
 }
 
 async function prepareWithdrawal(input: {
@@ -97,11 +115,11 @@ async function signPlacement(input: {
   reserve: string;
   amountDisplay: string;
   prepared: StellarPreparedOperation;
-}): Promise<{ envelope: string }> {
+}): Promise<{ envelope: string; chainIndex: number; account: string }> {
   const artifacts = requiredArtifacts(input.prepared);
   const network = getDefaultStellarNetworkConfig();
   const clock = await relayClock(network.sorobanRpcUrl);
-  return placementTransaction({
+  const placement = await placementTransaction({
     spendScalar: hexBytes(input.spendScalarHex),
     blendPoolContractId: contractBytes(input.blendPool),
     tokenContractId: contractBytes(input.reserve),
@@ -123,6 +141,11 @@ async function signPlacement(input: {
     recordedShares: UNRECORDED_SHARES,
     exchangeRate: UNRECORDED_SHARES,
   });
+  return {
+    envelope: placement.envelope,
+    chainIndex: placement.chainIndex,
+    account: placement.account,
+  };
 }
 
 function requiredArtifacts(prepared: StellarPreparedOperation): {

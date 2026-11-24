@@ -1,5 +1,10 @@
 import { resetCoinState } from "@/entities/coin/model/coin-slice.js";
 import {
+  loadInterestDeposits,
+  replaceInterestDeposits,
+  resetInterestDeposits,
+} from "@/entities/interest-deposit";
+import {
   hydrateSeenTags,
   loadSeenTags,
   resetSeenTags,
@@ -26,6 +31,9 @@ export function restoreWalletLocalSlices(
   publicKey: string,
 ): void {
   dispatch(resetCoinState());
+  dispatch(
+    replaceInterestDeposits(loadInterestDeposits(publicKey) ?? []),
+  );
   dispatch(replaceTransactionItems(loadTransactionState(publicKey) ?? []));
 }
 
@@ -33,5 +41,6 @@ export function resetWalletScopedState(dispatch: AppDispatch): void {
   dispatch(resetTransactionsForWalletChange());
   dispatch(resetSeenTags());
   dispatch(resetCoinState());
+  dispatch(resetInterestDeposits());
   dispatch(hydrateReduxPrivacySdkState({}) as unknown as DispatchAction);
 }

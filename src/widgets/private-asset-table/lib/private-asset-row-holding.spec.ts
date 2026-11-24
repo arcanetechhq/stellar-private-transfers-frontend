@@ -1,4 +1,5 @@
 import {
+  overviewPrivateAssetRows,
   privateAssetRowAmount,
   privateAssetRowPath,
 } from "./private-asset-row-holding";
@@ -38,5 +39,49 @@ describe("private asset row action", () => {
         hasRemainingInterestDeposit: true,
       }),
     ).toBe(`/place?assetId=${USDC}`);
+  });
+});
+
+const POOL = "CPOOL";
+
+describe("private asset overview", () => {
+  it("keeps a zero private balance when an Interest Deposit remains without adding its underlying", () => {
+    expect(
+      overviewPrivateAssetRows({
+        aggregates: [],
+        catalogAssetIds: [],
+        poolContract: POOL,
+        interestDeposits: [
+          { assetId: USDC, underlying: INTEREST_DEPOSIT_UNDERLYING },
+        ],
+      }),
+    ).toEqual([
+      {
+        assetId: USDC,
+        poolContract: POOL,
+        totalAmountDisplay: 0,
+        hasRemainingInterestDeposit: true,
+        interestDepositUnderlying: INTEREST_DEPOSIT_UNDERLYING,
+      },
+    ]);
+  });
+
+  it("still lists a catalog asset that has no notes and no Interest Deposit", () => {
+    expect(
+      overviewPrivateAssetRows({
+        aggregates: [],
+        catalogAssetIds: ["xlm"],
+        poolContract: POOL,
+        interestDeposits: [],
+      }),
+    ).toEqual([
+      {
+        assetId: "xlm",
+        poolContract: POOL,
+        totalAmountDisplay: 0,
+        hasRemainingInterestDeposit: false,
+        interestDepositUnderlying: 0,
+      },
+    ]);
   });
 });
