@@ -1,25 +1,27 @@
-import {
-  deriveInterestDepositSeed,
-  interestDepositAccount,
-} from "@arcanetech/privacy-sdk-blend";
+import { nextInterestDeposit } from "@arcanetech/privacy-sdk-blend";
 import { StrKey } from "@stellar/stellar-sdk";
 import { Buffer } from "buffer";
+import { blendRelayAccount } from "@/shared/config/blend-placement";
 import { normalizeSorobanContractId } from "@/shared/stellar/normalize-soroban-contract-id";
+import { readPositionShares } from "./read-recorded-underlying";
 
-const CHAIN_INDEX_0 = 0;
-
-export async function derivePlacementAccount(input: {
+export async function nextPlacementAccount(input: {
   spendScalarHex: string;
   blendPool: string;
   reserve: string;
-}): Promise<string> {
-  const seed = await deriveInterestDepositSeed({
+}): Promise<{ chainIndex: number; account: string }> {
+  return nextInterestDeposit({
     spendScalar: hexBytes(input.spendScalarHex),
     blendPoolContractId: contractBytes(input.blendPool),
     tokenContractId: contractBytes(input.reserve),
-    chainIndex: CHAIN_INDEX_0,
+    sharesOf: (account) =>
+      readPositionShares({
+        sourceAccount: blendRelayAccount(),
+        position: account,
+        blendPool: input.blendPool,
+        reserve: input.reserve,
+      }),
   });
-  return interestDepositAccount(seed);
 }
 
 export function contractBytes(contractId: string): Uint8Array {

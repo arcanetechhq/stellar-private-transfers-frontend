@@ -18,7 +18,11 @@ import {
 } from "@/shared/stellar/stellar-network-environment";
 import { normalizeSorobanContractId } from "@/shared/stellar/normalize-soroban-contract-id";
 import type { AppDispatch } from "@/store";
-import { contractBytes, derivePlacementAccount, hexBytes } from "./placement-account";
+import {
+  contractBytes,
+  hexBytes,
+  nextPlacementAccount,
+} from "./placement-account";
 import { readRecordedUnderlying } from "./read-recorded-underlying";
 
 const SIGNATURE_LEDGER_WINDOW = 100_000;
@@ -34,31 +38,41 @@ export async function runPlaceInterestDeposit(input: {
   amountDisplay: string;
   blendPool: string;
   reserve: string;
-}): Promise<bigint> {
+}): Promise<{ account: string; underlying: bigint; txId: string }> {
   if (input.walletPublicKey.trim().length === 0) {
     throw new Error("Connect a wallet before placing.");
   }
   const blendPool = normalizeSorobanContractId(input.blendPool);
   const reserve = normalizeSorobanContractId(input.reserve);
-  const account = await derivePlacementAccount({
+  const next = await nextPlacementAccount({
     spendScalarHex: input.spendScalarHex,
     blendPool,
     reserve,
   });
-  const prepared = await prepareWithdrawal({ ...input, account });
+  const prepared = await prepareWithdrawal({ ...input, account: next.account });
   const placement = await signPlacement({
     ...input,
     blendPool,
     reserve,
     prepared,
+    chainIndex: next.chainIndex,
   });
-  await submitPlacement({ ...input, account, prepared, envelope: placement.envelope });
-  return readRecordedUnderlying({
-    sourceAccount: blendRelayAccount(),
-    position: account,
-    blendPool,
-    reserve,
+  const submitted = await submitPlacement({
+    ...input,
+    account: next.account,
+    prepared,
+    envelope: placement.envelope,
   });
+  return {
+    account: next.account,
+    txId: submitted.txId,
+    underlying: await readRecordedUnderlying({
+      sourceAccount: blendRelayAccount(),
+      position: next.account,
+      blendPool,
+      reserve,
+    }),
+  };
 }
 
 async function prepareWithdrawal(input: {
@@ -97,6 +111,7 @@ async function signPlacement(input: {
   reserve: string;
   amountDisplay: string;
   prepared: StellarPreparedOperation;
+  chainIndex: number;
 }): Promise<{ envelope: string }> {
   const artifacts = requiredArtifacts(input.prepared);
   const network = getDefaultStellarNetworkConfig();
@@ -122,6 +137,7 @@ async function signPlacement(input: {
     applicationIdHints: artifacts.applicationIdsPlaintext,
     recordedShares: UNRECORDED_SHARES,
     exchangeRate: UNRECORDED_SHARES,
+    chainIndex: input.chainIndex,
   });
 }
 
@@ -157,8 +173,8 @@ async function submitPlacement(input: {
   account: string;
   prepared: StellarPreparedOperation;
   envelope: string;
-}): Promise<void> {
-  await routePreparedTransact({
+}): Promise<{ txId: string }> {
+  return routePreparedTransact({
     placementEnvelope: input.envelope,
     ports: createAppRelayPorts({
       dispatch: input.dispatch,
