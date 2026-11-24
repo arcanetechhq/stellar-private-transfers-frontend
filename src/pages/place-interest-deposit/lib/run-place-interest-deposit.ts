@@ -46,14 +46,13 @@ export async function runPlaceInterestDeposit(input: {
     reserve,
   });
   const prepared = await prepareWithdrawal({ ...input, account });
-  await signPlacement({
+  const placement = await signPlacement({
     ...input,
     blendPool,
     reserve,
-    account,
     prepared,
   });
-  await submitWithdrawal({ ...input, account, prepared });
+  await submitPlacement({ ...input, account, prepared, envelope: placement.envelope });
   return readRecordedUnderlying({
     sourceAccount: blendRelayAccount(),
     position: account,
@@ -98,11 +97,11 @@ async function signPlacement(input: {
   reserve: string;
   amountDisplay: string;
   prepared: StellarPreparedOperation;
-}): Promise<void> {
+}): Promise<{ envelope: string }> {
   const artifacts = requiredArtifacts(input.prepared);
   const network = getDefaultStellarNetworkConfig();
-  const ledger = await latestLedger(network.sorobanRpcUrl);
-  await placementTransaction({
+  const clock = await relayClock(network.sorobanRpcUrl);
+  return placementTransaction({
     spendScalar: hexBytes(input.spendScalarHex),
     blendPoolContractId: contractBytes(input.blendPool),
     tokenContractId: contractBytes(input.reserve),
@@ -116,8 +115,9 @@ async function signPlacement(input: {
     poolContractId: getRequiredPrivacyPoolContractId(),
     relayAccount: blendRelayAccount(),
     networkPassphrase: network.networkPassphrase,
-    signatureExpirationLedger: ledger + SIGNATURE_LEDGER_WINDOW,
-    kytExpirationLedger: ledger + SIGNATURE_LEDGER_WINDOW,
+    sourceSequence: clock.sourceSequence,
+    signatureExpirationLedger: clock.ledger + SIGNATURE_LEDGER_WINDOW,
+    kytExpirationLedger: clock.ledger + SIGNATURE_LEDGER_WINDOW,
     kytSignature: new Uint8Array(KYT_SIGNATURE_BYTES),
     applicationIdHints: artifacts.applicationIdsPlaintext,
     recordedShares: UNRECORDED_SHARES,
@@ -148,7 +148,7 @@ function requiredArtifacts(prepared: StellarPreparedOperation): {
   };
 }
 
-async function submitWithdrawal(input: {
+async function submitPlacement(input: {
   dispatch: AppDispatch;
   walletPublicKey: string;
   senderPrivateAddress: string;
@@ -156,8 +156,10 @@ async function submitWithdrawal(input: {
   amountDisplay: string;
   account: string;
   prepared: StellarPreparedOperation;
+  envelope: string;
 }): Promise<void> {
   await routePreparedTransact({
+    placementEnvelope: input.envelope,
     ports: createAppRelayPorts({
       dispatch: input.dispatch,
       submitDirect: rejectDirectSubmission,
@@ -180,10 +182,19 @@ function rejectDirectSubmission(): Promise<{ txId: string }> {
   );
 }
 
-async function latestLedger(sorobanRpcUrl: string): Promise<number> {
+async function relayClock(sorobanRpcUrl: string): Promise<{
+  ledger: number;
+  sourceSequence: string;
+}> {
   const server = new rpc.Server(sorobanRpcUrl, {
     allowHttp: sorobanRpcUrl.startsWith("http://"),
   });
-  const latest = await server.getLatestLedger();
-  return latest.sequence;
+  const [latest, account] = await Promise.all([
+    server.getLatestLedger(),
+    server.getAccount(blendRelayAccount()),
+  ]);
+  return {
+    ledger: latest.sequence,
+    sourceSequence: account.sequenceNumber(),
+  };
 }

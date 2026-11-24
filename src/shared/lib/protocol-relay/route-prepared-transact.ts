@@ -8,8 +8,19 @@ import { throwIfRelayUnsuccessful } from "./protocol-relay-client-error.js";
 import { registerDirectSubmitter } from "./direct-submitter-registry.js";
 import type {
   ProtocolRelayPorts,
+  RelayPackageJson,
   SafeDisplayMetadata,
 } from "./types.js";
+
+function attachPlacementEnvelope(
+  relayPackage: RelayPackageJson,
+  envelope: string | undefined,
+): RelayPackageJson {
+  if (!envelope) {
+    return relayPackage;
+  }
+  return Object.assign(relayPackage, { placementEnvelope: envelope });
+}
 
 function preparedForSubmission(
   prepared: StellarPreparedOperation,
@@ -34,9 +45,13 @@ export async function routePreparedTransact(input: {
   prepared: StellarPreparedOperation;
   display: SafeDisplayMetadata;
   escrowSend?: boolean;
+  placementEnvelope?: string;
 }): Promise<{ txId: string; coinDeliveryWarning?: string }> {
   const prepared = preparedForSubmission(input.prepared, input.escrowSend);
-  const relayPackage = inspectPreparedRelayPackage(prepared);
+  const relayPackage = attachPlacementEnvelope(
+    inspectPreparedRelayPackage(prepared),
+    input.placementEnvelope,
+  );
   const outbox = deliveryOutboxFromRecords(prepared.outputRecords);
   const operationId = crypto.randomUUID();
   registerDirectSubmitter(operationId, input.ports.submitDirect);
