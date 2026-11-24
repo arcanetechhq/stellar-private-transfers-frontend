@@ -29,6 +29,7 @@ import {
 } from "./placement-account";
 import { rememberInterestDeposit } from "./remember-interest-deposit";
 import { fromMinor } from "./placement-amount";
+import { openInterestDepositTrustline } from "./open-interest-deposit-trustline";
 import { readRecordedUnderlying } from "./read-recorded-underlying";
 
 const SIGNATURE_LEDGER_WINDOW = 100_000;
@@ -41,6 +42,7 @@ export async function runPlaceInterestDeposit(input: {
   senderPrivateAddress: string;
   spendScalarHex: string;
   assetId: string;
+  issuer: string;
   amountDisplay: string;
   blendPool: string;
   reserve: string;
@@ -63,9 +65,10 @@ export async function runPlaceInterestDeposit(input: {
     prepared,
     chainIndex: next.chainIndex,
   });
-  const submitted = await submitPlacement({
+  const submitted = await submitPlacementRecovering({
     ...input,
     account: next.account,
+    chainIndex: next.chainIndex,
     prepared,
     envelope: placement.envelope,
   });
@@ -187,6 +190,43 @@ function requiredArtifacts(prepared: StellarPreparedOperation): {
     proofHex: artifacts.proofHex,
     applicationIdsPlaintext: artifacts.applicationIdsPlaintext,
   };
+}
+
+async function submitPlacementRecovering(input: {
+  dispatch: AppDispatch;
+  walletPublicKey: string;
+  senderPrivateAddress: string;
+  spendScalarHex: string;
+  assetId: string;
+  issuer: string;
+  amountDisplay: string;
+  account: string;
+  chainIndex: number;
+  blendPool: string;
+  reserve: string;
+  prepared: StellarPreparedOperation;
+  envelope: string;
+}): Promise<{ txId: string }> {
+  try {
+    return await submitPlacement(input);
+  } catch (error) {
+    if (!isSimulationFailure(error)) {
+      throw error;
+    }
+    await openInterestDepositTrustline({
+      spendScalarHex: input.spendScalarHex,
+      blendPool: input.blendPool,
+      reserve: input.reserve,
+      chainIndex: input.chainIndex,
+      assetCode: input.assetId,
+      issuer: input.issuer,
+    });
+    return submitPlacement(input);
+  }
+}
+
+function isSimulationFailure(error: unknown): boolean {
+  return error instanceof Error && error.message.includes("simulation_failed");
 }
 
 async function submitPlacement(input: {

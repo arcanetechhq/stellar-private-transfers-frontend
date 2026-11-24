@@ -68,6 +68,7 @@ export function usePlaceInterestDeposit() {
       placing,
       deposits: shown.recorded,
       assetId,
+      issuer: asset?.issuerAddress ?? "",
       dispatch,
       walletPublicKey: walletPublicKey ?? "",
       privateAddress: quote.privateAddress,
@@ -143,6 +144,7 @@ async function submitPlacement(input: {
   placing: boolean;
   deposits: PlacedInterestDeposit[];
   assetId: string;
+  issuer: string;
   dispatch: AppDispatch;
   walletPublicKey: string;
   privateAddress: string;
@@ -168,6 +170,7 @@ async function submitPlacement(input: {
         senderPrivateAddress: input.privateAddress,
         spendScalarHex: await input.ensureScalar(),
         assetId: input.assetId,
+        issuer: input.issuer,
         amountDisplay: input.amount.trim(),
         blendPool: input.selectedPool.blendPool,
         reserve: input.selectedPool.reserve,
@@ -192,6 +195,7 @@ async function placeIntoSelectedPool(input: {
   senderPrivateAddress: string;
   spendScalarHex: string;
   assetId: string;
+  issuer: string;
   amountDisplay: string;
   blendPool: string;
   reserve: string;
