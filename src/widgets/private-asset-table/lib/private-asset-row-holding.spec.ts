@@ -1,4 +1,5 @@
 import {
+  assetsForPoolPickers,
   overviewPrivateAssetRows,
   privateAssetRowAmount,
   privateAssetRowPath,
@@ -83,5 +84,28 @@ describe("private asset overview", () => {
         interestDepositUnderlying: 0,
       },
     ]);
+  });
+});
+
+const EURC = "eurc";
+const RATE_PERCENT = "5";
+
+describe("deposit, transfer, and private-pool withdraw pickers", () => {
+  it("omits the rate and a zero private balance that still has an Interest Deposit", () => {
+    expect(
+      assetsForPoolPickers({
+        assets: [
+          { assetId: USDC, balance: "1", annualPercent: RATE_PERCENT },
+          { assetId: EURC, balance: "0", annualPercent: RATE_PERCENT },
+        ],
+        aggregates: [
+          { assetId: USDC, totalAmountDisplay: NOTE_BALANCE },
+        ],
+        interestDeposits: [
+          { assetId: USDC, underlying: INTEREST_DEPOSIT_UNDERLYING },
+          { assetId: EURC, underlying: INTEREST_DEPOSIT_UNDERLYING },
+        ],
+      }),
+    ).toEqual([{ assetId: USDC, balance: "1" }]);
   });
 });

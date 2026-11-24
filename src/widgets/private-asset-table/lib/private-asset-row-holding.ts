@@ -139,3 +139,46 @@ export function overviewPrivateAssetRows(input: {
     left.assetId.localeCompare(right.assetId),
   );
 }
+
+function noteBalanceFor(
+  aggregates: Array<{ assetId: string; totalAmountDisplay: number }>,
+  assetId: string,
+): number {
+  const match = aggregates.find((row) => row.assetId === assetId);
+  return match?.totalAmountDisplay ?? 0;
+}
+
+function hiddenFromPoolPickers(input: {
+  aggregates: Array<{ assetId: string; totalAmountDisplay: number }>;
+  interestDeposits: Array<{ assetId: string }>;
+}): Set<string> {
+  const hidden = new Set<string>();
+  for (const deposit of input.interestDeposits) {
+    if (noteBalanceFor(input.aggregates, deposit.assetId) <= 0) {
+      hidden.add(deposit.assetId);
+    }
+  }
+  return hidden;
+}
+
+function withoutRate<T extends { assetId: string }>(asset: T): T {
+  const next: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(asset)) {
+    if (key === "annualPercent" || key === "rate") {
+      continue;
+    }
+    next[key] = value;
+  }
+  return next as T;
+}
+
+export function assetsForPoolPickers<T extends { assetId: string }>(input: {
+  assets: T[];
+  aggregates: Array<{ assetId: string; totalAmountDisplay: number }>;
+  interestDeposits: Array<{ assetId: string }>;
+}): T[] {
+  const hidden = hiddenFromPoolPickers(input);
+  return input.assets
+    .filter((asset) => !hidden.has(asset.assetId))
+    .map((asset) => withoutRate(asset));
+}
