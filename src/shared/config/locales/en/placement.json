@@ -4,6 +4,7 @@
   "venueLabel": "Venue",
   "venueBlend": "Blend",
   "poolLabel": "Pool",
+  "choosePool": "Choose a pool",
   "poolSelected": "Selected",
   "amountLabel": "Amount",
   "feeLabel": "Public withdrawal fee",

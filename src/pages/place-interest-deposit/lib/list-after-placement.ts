@@ -1,15 +1,9 @@
 import { blendRelayAccount } from "@/shared/config/blend-placement";
 import { fromMinor } from "./placement-amount";
 import { readRecordedUnderlying } from "./read-recorded-underlying";
+import type { ListedInterestDeposit } from "./listed-deposits";
 
-export type ListedInterestDeposit = {
-  account: string;
-  chainIndex: number;
-  underlying: string;
-  txId: string;
-  feeSource?: string;
-  recipient?: string;
-};
+export type { ListedInterestDeposit } from "./listed-deposits";
 
 export async function listAfterPlacement(input: {
   existing: ListedInterestDeposit[];
@@ -33,6 +27,7 @@ export async function listAfterPlacement(input: {
       chainIndex: input.placed.chainIndex,
       underlying: fromMinor(input.placed.underlying),
       txId: input.placed.txId,
+      blendPool: input.blendPool,
     },
   ];
 }

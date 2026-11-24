@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { ListedInterestDeposit } from "../lib/list-after-placement";
 import { usePlaceInterestDeposit } from "../model/use-place-interest-deposit";
 import { useReturnInterestDeposit } from "../model/use-return-interest-deposit";
+import { PlacementPoolField } from "./placement-pool-field";
 
 export function PlaceInterestDeposit() {
   const { t: translate } = useTranslation("placement");
@@ -59,15 +60,13 @@ function PlacementFields(input: {
         {model.percent}%
       </p>
       <p data-testid="blend-venue">{translate("venueBlend")}</p>
-      {model.selectedPool ? (
-        <p
-          data-testid="blend-pool"
-          data-pool={model.selectedPool.blendPool}
-          data-selected="true"
-        >
-          {translate("poolLabel")}: {model.selectedPool.blendPool}
-        </p>
-      ) : undefined}
+      <PlacementPoolField
+        pairs={model.pairs}
+        selectedPool={model.selectedPool}
+        poolLabel={translate("poolLabel")}
+        chooseLabel={translate("choosePool")}
+        onChoose={model.choosePool}
+      />
       <label>
         {translate("amountLabel")}
         <input
@@ -96,7 +95,11 @@ function PlacementFields(input: {
       <button
         type="button"
         data-testid="place-one-interest-deposit"
-        disabled={model.placing || model.amount.trim().length === 0}
+        disabled={
+          model.placing ||
+          !model.selectedPool ||
+          model.amount.trim().length === 0
+        }
         onClick={() => {
           void model.place();
         }}

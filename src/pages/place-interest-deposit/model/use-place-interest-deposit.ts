@@ -10,10 +10,13 @@ import {
   blendPairsForAsset,
 } from "@/shared/config/blend-placement";
 import { useRequiredFeeDisplay } from "@/shared/lib/protocol-fee/use-required-fee-display";
+import { listAfterPlacement } from "../lib/list-after-placement";
 import {
-  listAfterPlacement,
+  depositsForPool,
+  mergeListedDeposits,
   type ListedInterestDeposit,
-} from "../lib/list-after-placement";
+} from "../lib/listed-deposits";
+import { selectedPlacementPool } from "./selected-placement-pool";
 import { feeAmount, subtractDebit } from "../lib/placement-amount";
 import { runPlaceInterestDeposit } from "../lib/run-place-interest-deposit";
 import { usePlacementBalance } from "./use-placement-balance";
@@ -24,13 +27,13 @@ export function usePlaceInterestDeposit() {
   const { t: translate } = useTranslation("placement");
   const [parameters] = useSearchParams();
   const assetId = parameters.get("assetId") ?? "";
-  const pairs = blendPairsForAsset(assetId);
-  const selectedPool = pairs.length === 1 ? pairs[0] : undefined;
+  const pool = useChosenPlacementPool(assetId);
   const { data: assets } = useGetAssetsQuery();
   const asset = assets?.find((item) => item.assetId === assetId);
   const quote = usePlacementBalance(assetId);
   const [amount, setAmount] = useState("");
-  const [deposits, setDeposits] = useState<PlacedInterestDeposit[]>([]);
+  const [recorded, setRecorded] = useState<PlacedInterestDeposit[]>([]);
+  const deposits = depositsForPool(recorded, pool.selectedPool?.blendPool);
   const [placing, setPlacing] = useState(false);
   const [failure, setFailure] = useState<string | undefined>();
   const fee = useRequiredFeeDisplay({
@@ -55,10 +58,10 @@ export function usePlaceInterestDeposit() {
 
   async function place() {
     await submitPlacement({
-      selectedPool,
+      selectedPool: pool.selectedPool,
       amount,
       placing,
-      deposits,
+      deposits: recorded,
       assetId,
       dispatch,
       walletPublicKey: walletPublicKey ?? "",
@@ -66,7 +69,9 @@ export function usePlaceInterestDeposit() {
       ensureScalar: () => ensureWalletScalar(quote.privateAddress),
       captureBalance: quote.captureBalance,
       releaseBalance: quote.releaseBalance,
-      setDeposits,
+      setDeposits: (next) => {
+        setRecorded((current) => mergeListedDeposits(current, next));
+      },
       setPlacing,
       setFailure,
       failedLabel: translate("placeFailed"),
@@ -77,7 +82,9 @@ export function usePlaceInterestDeposit() {
     assetId,
     percent: blendAnnualPercent(assetId) ?? "",
     venue: "Blend" as const,
-    selectedPool,
+    pairs: pool.pairs,
+    selectedPool: pool.selectedPool,
+    choosePool: pool.choosePool,
     amount,
     setAmount,
     fee,
@@ -89,8 +96,20 @@ export function usePlaceInterestDeposit() {
     failure,
     place,
     privateAddress: quote.privateAddress,
-    replaceDeposits: setDeposits,
+    replaceDeposits: (next: PlacedInterestDeposit[]) => {
+      setRecorded((current) => mergeListedDeposits(current, next));
+    },
     releaseBalance: quote.releaseBalance,
+  };
+}
+
+function useChosenPlacementPool(assetId: string) {
+  const pairs = blendPairsForAsset(assetId);
+  const [chosenPool, setChosenPool] = useState<string | undefined>();
+  return {
+    pairs,
+    selectedPool: selectedPlacementPool(pairs, chosenPool),
+    choosePool: setChosenPool,
   };
 }
 
@@ -156,7 +175,9 @@ async function placeIntoSelectedPool(input: {
 }): Promise<PlacedInterestDeposit[]> {
   const placed = await runPlaceInterestDeposit(input);
   return listAfterPlacement({
-    existing: input.existing,
+    existing: input.existing.filter(
+      (deposit) => deposit.blendPool === input.blendPool,
+    ),
     placed,
     blendPool: input.blendPool,
     reserve: input.reserve,
