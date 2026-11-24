@@ -1,4 +1,7 @@
-import { privateAssetRowAmount } from "./private-asset-row-holding";
+import {
+  privateAssetRowAmount,
+  privateAssetRowPath,
+} from "./private-asset-row-holding";
 
 const USDC = "usdc";
 const NOTE_BALANCE = 1;
@@ -13,5 +16,17 @@ describe("private asset row amount", () => {
         interestDepositUnderlying: INTEREST_DEPOSIT_UNDERLYING,
       }),
     ).toBe(NOTE_BALANCE);
+  });
+});
+
+describe("private asset row action", () => {
+  it("opens transfer while the private balance is above zero", () => {
+    expect(
+      privateAssetRowPath({
+        assetId: USDC,
+        noteBalance: NOTE_BALANCE,
+        hasRemainingInterestDeposit: true,
+      }),
+    ).toBe(`/create-transfer?assetId=${USDC}`);
   });
 });

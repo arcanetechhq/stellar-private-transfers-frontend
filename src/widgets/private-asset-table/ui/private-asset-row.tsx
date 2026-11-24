@@ -8,7 +8,10 @@ import {
   formatAggregatedBalance,
   formatUsdAmount,
 } from "../lib/format-asset-balance-amount";
-import { privateAssetRowAmount } from "../lib/private-asset-row-holding";
+import {
+  privateAssetRowAmount,
+  privateAssetRowPath,
+} from "../lib/private-asset-row-holding";
 
 type PrivateAssetRowProperties = {
   row: AggregatedPrivateAssetRow;
@@ -16,6 +19,7 @@ type PrivateAssetRowProperties = {
   logoUrl?: string | null;
   usdAmount: number;
   interestDepositUnderlying?: number;
+  hasRemainingInterestDeposit?: boolean;
 };
 
 export function PrivateAssetRow({
@@ -24,6 +28,7 @@ export function PrivateAssetRow({
   logoUrl,
   usdAmount,
   interestDepositUnderlying = 0,
+  hasRemainingInterestDeposit = false,
 }: PrivateAssetRowProperties) {
   const navigate = useNavigate();
   const { t: translate } = useTranslation("assets");
@@ -34,9 +39,14 @@ export function PrivateAssetRow({
     noteBalance: row.totalAmountDisplay,
     interestDepositUnderlying,
   });
+  const openPath = privateAssetRowPath({
+    assetId: row.assetId,
+    noteBalance: amount,
+    hasRemainingInterestDeposit,
+  });
 
-  function handleSend() {
-    navigate(`/create-transfer?assetId=${encodeURIComponent(row.assetId)}`);
+  function handleOpen() {
+    navigate(openPath);
   }
 
   function handleRate() {
@@ -58,7 +68,8 @@ export function PrivateAssetRow({
         type="button"
         className="asset-balance-row__open"
         aria-label={translate("privateAssets.sendAsset", { asset: ticker })}
-        onClick={handleSend}
+        data-open={openPath}
+        onClick={handleOpen}
       >
         <AssetRowIcon ticker={ticker} logoUrl={logoUrl} />
         <span className="asset-balance-row__identity">
