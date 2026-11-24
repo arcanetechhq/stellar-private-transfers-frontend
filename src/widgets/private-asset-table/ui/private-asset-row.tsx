@@ -8,10 +8,7 @@ import {
   formatAggregatedBalance,
   formatUsdAmount,
 } from "../lib/format-asset-balance-amount";
-import {
-  privateAssetRowAmount,
-  privateAssetRowPath,
-} from "../lib/private-asset-row-holding";
+import { privateAssetRowView } from "../lib/private-asset-row-holding";
 
 type PrivateAssetRowProperties = {
   row: AggregatedPrivateAssetRow;
@@ -34,19 +31,18 @@ export function PrivateAssetRow({
   const { t: translate } = useTranslation("assets");
   const ticker = row.assetId.toUpperCase();
   const percent = blendAnnualPercent(row.assetId);
-  const amount = privateAssetRowAmount({
+  const view = privateAssetRowView({
     assetId: row.assetId,
     noteBalance: row.totalAmountDisplay,
     interestDepositUnderlying,
-  });
-  const openPath = privateAssetRowPath({
-    assetId: row.assetId,
-    noteBalance: amount,
     hasRemainingInterestDeposit,
   });
+  const openLabel = view.opensPlacement
+    ? "privateAssets.openPlacement"
+    : "privateAssets.sendAsset";
 
   function handleOpen() {
-    navigate(openPath);
+    navigate(view.openPath);
   }
 
   function handleRate() {
@@ -62,13 +58,13 @@ export function PrivateAssetRow({
       }
       data-testid="private-asset-row"
       data-asset={ticker}
-      data-amount={String(amount)}
+      data-amount={String(view.amount)}
     >
       <button
         type="button"
         className="asset-balance-row__open"
-        aria-label={translate("privateAssets.sendAsset", { asset: ticker })}
-        data-open={openPath}
+        aria-label={translate(openLabel, { asset: ticker })}
+        data-open={view.openPath}
         onClick={handleOpen}
       >
         <AssetRowIcon ticker={ticker} logoUrl={logoUrl} />
@@ -83,7 +79,7 @@ export function PrivateAssetRow({
         </span>
         <span className="asset-balance-row__amount">
           <span className="asset-balance-row__balance">
-            {formatAggregatedBalance(amount)} {ticker}
+            {formatAggregatedBalance(view.amount)} {ticker}
           </span>
           <span className="asset-balance-row__fiat">
             ${formatUsdAmount(usdAmount)}

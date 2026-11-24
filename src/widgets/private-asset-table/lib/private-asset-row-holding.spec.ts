@@ -29,4 +29,14 @@ describe("private asset row action", () => {
       }),
     ).toBe(`/create-transfer?assetId=${USDC}`);
   });
+
+  it("opens the placement page when the private balance is zero and an Interest Deposit remains", () => {
+    expect(
+      privateAssetRowPath({
+        assetId: USDC,
+        noteBalance: 0,
+        hasRemainingInterestDeposit: true,
+      }),
+    ).toBe(`/place?assetId=${USDC}`);
+  });
 });
