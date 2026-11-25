@@ -1,6 +1,6 @@
 import { owningSpendScalar } from "@arcanetech/privacy-sdk-blend";
 import { Buffer } from "buffer";
-import { contractBytes, hexBytes } from "./placement-account";
+import { contractBytes, hexBytes } from "@/entities/interest-deposit";
 
 export async function spendScalarOwningDeposit(input: {
   spendScalarHexes: string[];

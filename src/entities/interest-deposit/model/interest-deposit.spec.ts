@@ -1,6 +1,7 @@
 import {
   addInterestDeposit,
   interestDepositReducer,
+  replaceInterestDeposits,
   selectInterestDepositHoldings,
 } from "./interest-deposit";
 
@@ -28,5 +29,63 @@ describe("saved Interest Deposits", () => {
     expect(selectInterestDepositHoldings({ interestDeposit: state })).toEqual([
       { assetId: USDC, underlying: UNDERLYING },
     ]);
+  });
+
+  it("keeps the placement transaction when a later update omits it", () => {
+    const placed = interestDepositReducer(
+      undefined,
+      addInterestDeposit({
+        assetId: USDC,
+        chainIndex: CHAIN_INDEX,
+        account: ACCOUNT,
+        blendPool: BLEND_POOL,
+        reserve: RESERVE,
+        underlying: UNDERLYING,
+        txId: "tx-1",
+      }),
+    );
+    const refreshed = interestDepositReducer(
+      placed,
+      addInterestDeposit({
+        assetId: USDC,
+        chainIndex: CHAIN_INDEX,
+        account: ACCOUNT,
+        blendPool: BLEND_POOL,
+        reserve: RESERVE,
+        underlying: UNDERLYING + 1,
+      }),
+    );
+    expect(refreshed.items[0]?.txId).toBe("tx-1");
+    expect(refreshed.items[0]?.underlying).toBe(UNDERLYING + 1);
+  });
+
+  it("keeps the placement transaction when a scan replaces the record", () => {
+    const placed = interestDepositReducer(
+      undefined,
+      addInterestDeposit({
+        assetId: USDC,
+        chainIndex: CHAIN_INDEX,
+        account: ACCOUNT,
+        blendPool: BLEND_POOL,
+        reserve: RESERVE,
+        underlying: UNDERLYING,
+        txId: "tx-1",
+      }),
+    );
+    const replaced = interestDepositReducer(
+      placed,
+      replaceInterestDeposits([
+        {
+          assetId: USDC,
+          chainIndex: CHAIN_INDEX,
+          account: ACCOUNT,
+          blendPool: BLEND_POOL,
+          reserve: RESERVE,
+          underlying: UNDERLYING + 1,
+        },
+      ]),
+    );
+    expect(replaced.items[0]?.txId).toBe("tx-1");
+    expect(replaced.items[0]?.underlying).toBe(UNDERLYING + 1);
   });
 });

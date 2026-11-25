@@ -1,0 +1,37 @@
+.accrue-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 72%, white) 0%,
+    var(--accent) 36%,
+    color-mix(in srgb, var(--accent-strong) 72%, black) 100%
+  );
+  box-shadow: var(--shadow-card);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.accrue-button:hover {
+  filter: brightness(1.08);
+}
+
+.accrue-button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.accrue-button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}

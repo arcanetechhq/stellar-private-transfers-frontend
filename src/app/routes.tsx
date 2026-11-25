@@ -11,7 +11,9 @@ import { Contacts, AddContactPage, EditContactPage } from "@/pages/contacts";
 import { About } from "@/pages/about";
 import { PrivacyPolicy } from "@/pages/privacy-policy";
 import { NotFound } from "@/pages/not-found";
-import { PlaceInterestDeposit } from "@/pages/place-interest-deposit";
+import { PlaceProtocols } from "@/pages/place";
+import { PlaceBlend } from "@/pages/place-blend";
+import { PlacePositions } from "@/pages/place-positions";
 import {
   SettingsApiKeys,
   SettingsGeneral,
@@ -28,7 +30,9 @@ export const router = createBrowserRouter([
       { path: "create-transfer", Component: CreateTransfer },
       { path: "deposit", Component: CreateDeposit },
       { path: "withdraw", Component: CreateWithdrawal },
-      { path: "place", Component: PlaceInterestDeposit },
+      { path: "place", Component: PlaceProtocols },
+      { path: "place/blend", Component: PlaceBlend },
+      { path: "place/positions", Component: PlacePositions },
       { path: "transfer-success/:id", Component: TransferSuccess },
       { path: "transactions", Component: TransactionsPage },
       { path: "contacts", Component: Contacts },

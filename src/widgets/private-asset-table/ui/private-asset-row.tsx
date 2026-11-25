@@ -7,6 +7,7 @@ import {
   blendPairsForAsset,
 } from "@/shared/config/blend-placement";
 import { blendRateForEnabledPair } from "@/shared/config/blend-rate";
+import { AccrueButton } from "@/shared/ui/accrue-button";
 import { AssetRowIcon } from "@/shared/ui/asset-row-icon";
 import {
   formatAggregatedBalance,
@@ -58,11 +59,7 @@ export function PrivateAssetRow({
 
   return (
     <div
-      className={
-        percent
-          ? "asset-balance-row asset-balance-row--rated"
-          : "asset-balance-row"
-      }
+      className="asset-balance-row"
       data-testid="private-asset-row"
       data-asset={ticker}
       data-amount={String(view.amount)}
@@ -94,15 +91,13 @@ export function PrivateAssetRow({
         </span>
       </button>
       {percent ? (
-        <button
-          type="button"
-          className="blend-rate"
+        <AccrueButton
+          className="asset-balance-row__accrue"
+          label={translate("privateAssets.rate", { percent })}
+          percent={percent}
           data-testid="blend-rate"
-          data-percent={percent}
           onClick={handleRate}
-        >
-          {translate("privateAssets.rate", { percent })}
-        </button>
+        />
       ) : undefined}
     </div>
   );

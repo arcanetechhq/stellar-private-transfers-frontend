@@ -14,7 +14,7 @@
     "networkStellar": "Stellar",
     "sendAsset": "Send {{asset}}",
     "openPlacement": "Open placement for {{asset}}",
-    "rate": "Ставка {{percent}}%"
+    "rate": "Accrue {{percent}}%"
   },
   "faucet": {
     "mint": "Mint",

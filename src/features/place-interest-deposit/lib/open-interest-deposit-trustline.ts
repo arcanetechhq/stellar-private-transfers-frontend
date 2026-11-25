@@ -9,7 +9,7 @@ import {
 } from "@stellar/stellar-sdk";
 import { Buffer } from "buffer";
 import { getDefaultStellarNetworkConfig } from "@/shared/stellar/stellar-network-environment";
-import { contractBytes, hexBytes } from "./placement-account";
+import { contractBytes, hexBytes } from "@/entities/interest-deposit";
 
 const TRUSTLINE_FEE = "100";
 const TRUSTLINE_TIMEOUT_SECONDS = 180;

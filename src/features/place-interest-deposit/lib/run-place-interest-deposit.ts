@@ -16,21 +16,21 @@ import {
   getRequiredPrivacyPoolContractId,
 } from "@/shared/stellar/stellar-network-environment";
 import { normalizeSorobanContractId } from "@/shared/stellar/normalize-soroban-contract-id";
-import { addInterestDeposit } from "@/entities/interest-deposit";
+import {
+  addInterestDeposit,
+  contractBytes,
+  fromMinor,
+  hexBytes,
+  nextPlacementAccount,
+  readRecordedUnderlying,
+  rememberInterestDeposit,
+} from "@/entities/interest-deposit";
 import type { AppDispatch } from "@/store";
 import {
   readInterestDepositRelayClock,
   rejectDirectInterestDepositSubmission,
 } from "./interest-deposit-relay";
-import {
-  contractBytes,
-  hexBytes,
-  nextPlacementAccount,
-} from "./placement-account";
-import { rememberInterestDeposit } from "./remember-interest-deposit";
-import { fromMinor } from "./placement-amount";
 import { openInterestDepositTrustline } from "./open-interest-deposit-trustline";
-import { readRecordedUnderlying } from "./read-recorded-underlying";
 
 const SIGNATURE_LEDGER_WINDOW = 100_000;
 const KYT_SIGNATURE_BYTES = 64;
@@ -86,6 +86,7 @@ export async function runPlaceInterestDeposit(input: {
       blendPool,
       reserve,
       underlying: Number(fromMinor(underlying)),
+      ...(submitted.txId ? { txId: submitted.txId } : {}),
     }),
   );
   await rememberInterestDeposit({

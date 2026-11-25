@@ -1,0 +1,21 @@
+.protocol-mark {
+  display: inline-grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.protocol-mark img {
+  display: block;
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+}

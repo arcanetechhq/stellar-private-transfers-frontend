@@ -1,5 +1,9 @@
 import { resetCoinState } from "@/entities/coin/model/coin-slice.js";
-import { resetInterestDeposits } from "@/entities/interest-deposit";
+import {
+  loadInterestDeposits,
+  replaceInterestDeposits,
+  resetInterestDeposits,
+} from "@/entities/interest-deposit";
 import {
   hydrateSeenTags,
   loadSeenTags,
@@ -27,7 +31,12 @@ export function restoreWalletLocalSlices(
   publicKey: string,
 ): void {
   dispatch(resetCoinState());
-  dispatch(resetInterestDeposits());
+  const interestDeposits = loadInterestDeposits(publicKey);
+  dispatch(
+    interestDeposits
+      ? replaceInterestDeposits(interestDeposits)
+      : resetInterestDeposits(),
+  );
   dispatch(replaceTransactionItems(loadTransactionState(publicKey) ?? []));
 }
 

@@ -1,20 +1,28 @@
 {
   "title": "Place",
-  "tokenLabel": "Token",
-  "venueLabel": "Venue",
-  "venueBlend": "Blend",
-  "poolLabel": "Pool",
-  "choosePool": "Choose a pool",
-  "poolSelected": "Selected",
+  "positionsTitle": "Positions",
+  "positionsLink": "Positions",
+  "subtitle": "Choose a protocol to supply a private balance.",
+  "positionsSubtitle": "Yield positions grouped by protocol and instrument.",
+  "protocols": {
+    "blend": {
+      "name": "Blend",
+      "description": "Supply a private balance to a Blend reserve and accrue yield."
+    }
+  },
+  "selectAsset": "Asset",
   "amountLabel": "Amount",
   "feeLabel": "Public withdrawal fee",
   "debit": "Private balance decreases by {{amount}} plus the public withdrawal fee {{fee}}.",
   "place": "Place",
-  "depositsTitle": "Interest Deposits",
   "underlying": "{{amount}} {{asset}}",
-  "emptyDeposits": "No Interest Deposit yet.",
+  "emptyPositions": "No positions yet.",
   "placeFailed": "The placement could not be submitted.",
-  "return": "Return",
-  "returnAddress": "Private address",
+  "collect": "Collect",
+  "particularPositions": "Particular positions",
+  "filterProtocol": "Protocol",
+  "filterAsset": "Asset",
+  "filterAll": "All",
+  "searchInstrument": "Search instrument",
   "returnFailed": "The return could not be submitted."
 }

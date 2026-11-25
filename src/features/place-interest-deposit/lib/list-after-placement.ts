@@ -1,9 +1,9 @@
+import {
+  fromMinor,
+  readRecordedUnderlying,
+  type ListedInterestDeposit,
+} from "@/entities/interest-deposit";
 import { blendRelayAccount } from "@/shared/config/blend-placement";
-import { fromMinor } from "./placement-amount";
-import { readRecordedUnderlying } from "./read-recorded-underlying";
-import type { ListedInterestDeposit } from "./listed-deposits";
-
-export type { ListedInterestDeposit } from "./listed-deposits";
 
 export async function listAfterPlacement(input: {
   existing: ListedInterestDeposit[];

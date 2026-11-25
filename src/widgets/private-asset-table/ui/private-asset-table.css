@@ -88,23 +88,13 @@
   transition: background-color 160ms ease;
 }
 
-.asset-balance-row--rated {
-  grid-template-columns: 48px minmax(0, 1fr) minmax(112px, auto) auto;
-}
-
 .asset-balance-row__open {
   display: contents;
 }
 
-.blend-rate {
-  justify-self: end;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-4);
-  background: var(--surface-high);
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  padding: var(--space-2) var(--space-3);
+.asset-balance-row__accrue {
+  grid-column: 1 / -1;
+  width: 100%;
 }
 
 .asset-balance-row:hover {

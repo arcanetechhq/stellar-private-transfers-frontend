@@ -150,7 +150,7 @@ function noteBalanceFor(
 
 function hiddenFromPoolPickers(input: {
   aggregates: Array<{ assetId: string; totalAmountDisplay: number }>;
-  interestDeposits: Array<{ assetId: string }>;
+  interestDeposits: InterestDepositOnRow[];
 }): Set<string> {
   const hidden = new Set<string>();
   for (const deposit of input.interestDeposits) {
@@ -175,7 +175,7 @@ function withoutRate<T extends { assetId: string }>(asset: T): T {
 export function assetsForPoolPickers<T extends { assetId: string }>(input: {
   assets: T[];
   aggregates: Array<{ assetId: string; totalAmountDisplay: number }>;
-  interestDeposits: Array<{ assetId: string }>;
+  interestDeposits: InterestDepositOnRow[];
 }): T[] {
   const hidden = hiddenFromPoolPickers(input);
   return input.assets

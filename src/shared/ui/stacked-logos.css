@@ -1,0 +1,20 @@
+.stacked-logos {
+  display: inline-grid;
+  width: 74px;
+  height: 46px;
+  flex: 0 0 auto;
+}
+
+.stacked-logos__back,
+.stacked-logos__front {
+  grid-area: 1 / 1;
+}
+
+.stacked-logos__front {
+  transform: translate(32px, 4px);
+}
+
+.stacked-logos__front .asset-row-icon,
+.stacked-logos__back .protocol-mark {
+  box-shadow: var(--shadow-card);
+}

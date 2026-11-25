@@ -3,12 +3,13 @@ import {
   type InterestDepositBalanceQuery,
   type RestoredInterestDeposit,
 } from "@arcanetech/privacy-sdk-blend";
-import type { SavedInterestDeposit } from "@/entities/interest-deposit";
+import type { SavedInterestDeposit } from "../model/interest-deposit";
 import {
   blendRelayAccount,
   type BlendPair,
 } from "@/shared/config/blend-placement";
-import type { ListedInterestDeposit } from "./list-after-placement";
+import type { ListedInterestDeposit } from "./listed-deposits";
+import { preservePlacementMeta } from "./placement-meta";
 import { contractBytes, hexBytes } from "./placement-account";
 import { fromMinor } from "./placement-amount";
 import {
@@ -99,8 +100,12 @@ export function mergeRestoredInterestDeposits(input: {
   restored: RestoredListedDeposit[];
   assetId: string;
 }): SavedInterestDeposit[] {
-  const kept = input.saved.filter((item) => item.assetId !== input.assetId);
-  return [...kept, ...input.restored.map((deposit) => savedDeposit(deposit))];
+  const next = input.restored.map((deposit) => savedDeposit(deposit));
+  const kept =
+    input.assetId.length === 0
+      ? []
+      : input.saved.filter((item) => item.assetId !== input.assetId);
+  return preservePlacementMeta(input.saved, [...kept, ...next]);
 }
 
 async function prepareMarkets(

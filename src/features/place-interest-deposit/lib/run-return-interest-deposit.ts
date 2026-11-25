@@ -19,8 +19,11 @@ import {
   readInterestDepositRelayClock,
   rejectDirectInterestDepositSubmission,
 } from "./interest-deposit-relay";
-import { contractBytes, hexBytes } from "./placement-account";
-import { readRecordedUnderlying } from "./read-recorded-underlying";
+import {
+  contractBytes,
+  hexBytes,
+  readRecordedUnderlying,
+} from "@/entities/interest-deposit";
 import { returnDepositIntent } from "./return-deposit-intent";
 
 const SIGNATURE_LEDGER_WINDOW = 100_000;

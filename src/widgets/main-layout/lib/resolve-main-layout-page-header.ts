@@ -34,6 +34,24 @@ const ROUTE_RULES: RouteRule[] = [
     backTo: "/",
   },
   {
+    match: (pathname) => pathname === "/place/blend",
+    titleKey: "title",
+    titleNamespace: "placement",
+    backTo: "/place",
+  },
+  {
+    match: (pathname) => pathname === "/place/positions",
+    titleKey: "positionsTitle",
+    titleNamespace: "placement",
+    backTo: "/place",
+  },
+  {
+    match: (pathname) => pathname === "/place",
+    titleKey: "title",
+    titleNamespace: "placement",
+    backTo: "/",
+  },
+  {
     match: (pathname) => pathname.startsWith("/transfer-success/"),
     titleKey: "pageTitle",
     titleNamespace: "deposit",

@@ -19,10 +19,7 @@ import {
   saveTransactionState,
   transactionReducer,
 } from "@/entities/transaction";
-import {
-  coinDeliveryReducer,
-  saveSeenTags,
-} from "@/entities/coin-deliveries";
+import { coinDeliveryReducer, saveSeenTags } from "@/entities/coin-deliveries";
 import { privacySdkPersistMiddleware } from "@/entities/privacy-sdk-state/model/privacy-sdk-persist-middleware.js";
 import { privacySdkSyncMiddleware } from "@/entities/privacy-sdk-state/model/privacy-sdk-sync-middleware.js";
 import {
@@ -35,7 +32,10 @@ import {
   runWalletScopedRestore,
 } from "./wallet-scoped-restore.js";
 import { coinReducer } from "@/entities/coin";
-import { interestDepositReducer } from "@/entities/interest-deposit";
+import {
+  interestDepositReducer,
+  saveInterestDeposits,
+} from "@/entities/interest-deposit";
 import { coinSdkSyncMiddleware } from "@/entities/coin/model/coin-sdk-sync-middleware.js";
 
 const loadedContact = loadContactState();
@@ -116,6 +116,18 @@ store.subscribe(() => {
     return;
   }
   saveTransactionState(publicKey, state.transaction.items);
+});
+
+store.subscribe(() => {
+  if (isWalletScopedRestoreInFlight()) {
+    return;
+  }
+  const state = store.getState();
+  const publicKey = state.wallet.publicKey;
+  if (!publicKey) {
+    return;
+  }
+  saveInterestDeposits(publicKey, state.interestDeposit.items);
 });
 
 store.subscribe(() => {
