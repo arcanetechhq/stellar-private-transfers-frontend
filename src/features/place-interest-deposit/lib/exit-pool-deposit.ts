@@ -1,0 +1,107 @@
+import { depositTransaction } from "@arcanetech/privacy-sdk-xccy";
+import type { StellarPreparedOperation } from "@arcanetech/privacy-sdk-stellar";
+import { contractBytes, hexBytes } from "@/entities/interest-deposit";
+import { xccyAdapterContractId, xccyRelayAccount } from "@/shared/config/xccy-placement";
+import { mapPrivacySdkErrors } from "@/shared/lib/privacy-sdk/map-privacy-sdk-errors";
+import { getPrivacySdkClientOrThrow } from "@/shared/lib/privacy-sdk/transact-context";
+import { routePreparedTransact } from "@/shared/lib/protocol-relay";
+import {
+  getDefaultStellarNetworkConfig,
+  getRequiredPrivacyPoolContractId,
+} from "@/shared/stellar/stellar-network-environment";
+import { relayPorts, rowDisplay, type ExitContext } from "./exit-context";
+import { readInterestDepositRelayClock } from "./interest-deposit-relay";
+import { returnDepositIntent } from "./return-deposit-intent";
+import { marketIdBytes } from "./spend-scalar-for-xccy";
+
+const SIGNATURE_LEDGER_WINDOW = 100_000;
+const KYT_SIGNATURE_BYTES = 64;
+
+export async function depositCreditedPayout(input: {
+  context: ExitContext;
+  amount: bigint;
+}): Promise<string> {
+  const prepared = await prepareDeposit(input.context, input.amount);
+  const envelope = await signDeposit({ ...input, prepared });
+  const submitted = await routePreparedTransact({
+    placementEnvelope: envelope,
+    ports: relayPorts(input.context),
+    walletPublicKey: input.context.walletPublicKey,
+    prepared,
+    display: rowDisplay(input.context, "deposit"),
+  });
+  return submitted.txId;
+}
+
+async function prepareDeposit(
+  context: ExitContext,
+  amount: bigint,
+): Promise<StellarPreparedOperation> {
+  const client = getPrivacySdkClientOrThrow();
+  const prepared = await client.deposit(
+    returnDepositIntent({
+      adapterContractId: xccyAdapterContractId(),
+      privateAddress: context.privateAddress.trim(),
+      assetId: context.deposit.assetId,
+      amountStroops: amount,
+    }),
+  );
+  if (prepared.status === "rejected") {
+    throw new Error(mapPrivacySdkErrors(prepared.errors));
+  }
+  return prepared.prepared;
+}
+
+async function signDeposit(input: {
+  context: ExitContext;
+  amount: bigint;
+  prepared: StellarPreparedOperation;
+}): Promise<string> {
+  const artifacts = requiredArtifacts(input.prepared);
+  const network = getDefaultStellarNetworkConfig();
+  const clock = await readInterestDepositRelayClock(network.sorobanRpcUrl);
+  const signed = await depositTransaction({
+    spendScalar: hexBytes(input.context.spendScalarHex),
+    marketId: marketIdBytes(input.context.marketId),
+    tokenContractId: contractBytes(input.context.deposit.reserve),
+    chainIndex: input.context.deposit.chainIndex,
+    adapterContractId: xccyAdapterContractId(),
+    relayAccount: xccyRelayAccount(),
+    networkPassphrase: network.networkPassphrase,
+    sourceSequence: clock.sourceSequence,
+    signatureExpirationLedger: clock.ledger + SIGNATURE_LEDGER_WINDOW,
+    amount: input.amount,
+    publicSignals: artifacts.publicHex,
+    ciphertext: hexBytes(artifacts.ciphertextHex),
+    proof: hexBytes(artifacts.proofHex),
+    token: input.context.deposit.reserve,
+    poolContractId: getRequiredPrivacyPoolContractId(),
+    kytExpirationLedger: clock.ledger + SIGNATURE_LEDGER_WINDOW,
+    kytSignature: new Uint8Array(KYT_SIGNATURE_BYTES),
+    applicationIdHints: artifacts.applicationIdsPlaintext,
+  });
+  return signed.envelope;
+}
+
+function requiredArtifacts(prepared: StellarPreparedOperation): {
+  publicHex: string;
+  ciphertextHex: string;
+  proofHex: string;
+  applicationIdsPlaintext: string[];
+} {
+  const artifacts = prepared.transactArtifacts;
+  if (
+    !artifacts?.proofHex ||
+    !artifacts.publicHex ||
+    !artifacts.ciphertextHex ||
+    !artifacts.applicationIdsPlaintext
+  ) {
+    throw new Error("Private-pool deposit proof is missing.");
+  }
+  return {
+    publicHex: artifacts.publicHex,
+    ciphertextHex: artifacts.ciphertextHex,
+    proofHex: artifacts.proofHex,
+    applicationIdsPlaintext: artifacts.applicationIdsPlaintext,
+  };
+}

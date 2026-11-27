@@ -34,5 +34,6 @@
   "filterAsset": "Asset",
   "filterAll": "All",
   "searchInstrument": "Search instrument",
-  "returnFailed": "The return could not be submitted."
+  "returnFailed": "The return could not be submitted.",
+  "exitFailed": "The exit could not be submitted."
 }

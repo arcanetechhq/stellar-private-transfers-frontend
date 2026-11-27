@@ -6,6 +6,7 @@ import {
   scanOpenedInterestDeposits,
   selectSavedInterestDeposits,
 } from "@/entities/interest-deposit";
+import { keepXccyRows } from "../lib/keep-xccy-rows";
 import { selectWalletPublicKey } from "@/entities/wallet";
 import { listWalletScalarsForOwnerFromSdkState } from "@/shared/lib/privacy-sdk/wallet-scalar-sdk-state";
 import { useAppDispatch, useAppSelector } from "@/store";
@@ -44,7 +45,10 @@ export function useInterestDepositScan(input?: {
       if (cancelled || !rows) {
         return;
       }
-      const next = preservePlacementMeta(savedRef.current, rows);
+      const next = preservePlacementMeta(
+        savedRef.current,
+        keepXccyRows({ saved: savedRef.current, scanned: rows }),
+      );
       dispatch(replaceInterestDeposits(next));
       for (const row of next) {
         void rememberInterestDeposit(row).catch(() => undefined);

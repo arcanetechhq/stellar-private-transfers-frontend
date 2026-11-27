@@ -13,6 +13,9 @@ export type SavedInterestDeposit = {
   marketId?: string;
   lockedRate?: string;
   exitTime?: string;
+  creditedPayout?: string;
+  settleTx?: string;
+  depositTx?: string;
 };
 
 export type InterestDepositHolding = {
@@ -50,12 +53,27 @@ function mergedInterestDeposit(
     ...keptText({ key: "marketId", next: next.marketId, previous: previous.marketId }),
     ...keptText({ key: "lockedRate", next: next.lockedRate, previous: previous.lockedRate }),
     ...keptText({ key: "exitTime", next: next.exitTime, previous: previous.exitTime }),
+    ...keptText({
+      key: "creditedPayout",
+      next: next.creditedPayout,
+      previous: previous.creditedPayout,
+    }),
+    ...keptText({ key: "settleTx", next: next.settleTx, previous: previous.settleTx }),
+    ...keptText({ key: "depositTx", next: next.depositTx, previous: previous.depositTx }),
     ...keptProtocol(next.protocolId, previous.protocolId),
   };
 }
 
 function keptText(input: {
-  key: "txId" | "recipient" | "marketId" | "lockedRate" | "exitTime";
+  key:
+    | "txId"
+    | "recipient"
+    | "marketId"
+    | "lockedRate"
+    | "exitTime"
+    | "creditedPayout"
+    | "settleTx"
+    | "depositTx";
   next: string | undefined;
   previous: string | undefined;
 }): Partial<SavedInterestDeposit> {

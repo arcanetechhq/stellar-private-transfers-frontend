@@ -1,5 +1,6 @@
 import {
   belowDustFloor,
+  displayFromBaseUnits,
   DUST_BASE_UNITS,
   tokenBaseUnits,
 } from "./token-base-units";
@@ -17,5 +18,15 @@ describe("Interest Deposit dust floor", () => {
     if (below !== undefined) {
       expect(belowDustFloor(below)).toBe(true);
     }
+  });
+
+  it("shows a credited payout in the token's display units", () => {
+    expect(
+      displayFromBaseUnits({ baseUnits: 100_000_000n, decimals: STELLAR_DECIMALS }),
+    ).toBe("10");
+    expect(
+      displayFromBaseUnits({ baseUnits: 90_000_000n, decimals: STELLAR_DECIMALS }),
+    ).toBe("9");
+    expect(displayFromBaseUnits({ baseUnits: 0n, decimals: STELLAR_DECIMALS })).toBe("0");
   });
 });

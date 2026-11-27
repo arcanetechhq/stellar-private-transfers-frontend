@@ -27,6 +27,7 @@ export { formatProtocolRelayError } from "./format-protocol-relay-error.js";
 export { inspectPreparedRelayPackage } from "./inspect-prepared-relay-package.js";
 export { deliveryOutboxFromRecords, recordsFromDeliveryOutbox } from "./map-delivery-outbox.js";
 export { routePreparedTransact } from "./route-prepared-transact.js";
+export { routeSignedEnvelope } from "./route-signed-envelope.js";
 export { readDirectSubmitter } from "./direct-submitter-registry.js";
 export { RelayApiError, isRelayApiError } from "./relay-api-error.js";
 export {

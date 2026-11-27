@@ -12,11 +12,32 @@ function keptMeta(
   item: SavedInterestDeposit,
   saved: SavedInterestDeposit | undefined,
 ): SavedInterestDeposit {
-  const txId = item.txId || saved?.txId;
-  const recipient = item.recipient || saved?.recipient;
   return {
     ...item,
-    ...(txId ? { txId } : {}),
-    ...(recipient ? { recipient } : {}),
+    ...kept("txId", item.txId, saved?.txId),
+    ...kept("recipient", item.recipient, saved?.recipient),
+    ...kept("creditedPayout", item.creditedPayout, saved?.creditedPayout),
+    ...kept("settleTx", item.settleTx, saved?.settleTx),
+    ...kept("depositTx", item.depositTx, saved?.depositTx),
+    ...kept("lockedRate", item.lockedRate, saved?.lockedRate),
+    ...kept("exitTime", item.exitTime, saved?.exitTime),
+    ...kept("marketId", item.marketId, saved?.marketId),
   };
+}
+
+function kept(
+  key:
+    | "txId"
+    | "recipient"
+    | "creditedPayout"
+    | "settleTx"
+    | "depositTx"
+    | "lockedRate"
+    | "exitTime"
+    | "marketId",
+  next: string | undefined,
+  previous: string | undefined,
+): Partial<SavedInterestDeposit> {
+  const value = next || previous;
+  return value ? { [key]: value } : {};
 }

@@ -7,6 +7,7 @@ import {
   type InterestDepositGroup,
 } from "@/entities/interest-deposit";
 import {
+  useExitInterestDeposit,
   useInterestDepositScan,
   usePlacementBalance,
   useReturnInterestDeposit,
@@ -30,6 +31,9 @@ export function PlacePositions() {
     ensureWalletScalar,
   });
   const collecting = useReturnInterestDeposit({
+    privateAddress: balance.privateAddress,
+  });
+  const exiting = useExitInterestDeposit({
     privateAddress: balance.privateAddress,
   });
   const filters = usePositionFilters();
@@ -75,17 +79,26 @@ export function PlacePositions() {
           <PositionList
             groups={visible}
             emptyLabel={translate("emptyPositions")}
-            returning={collecting.returning}
+            returning={collecting.returning || exiting.exiting}
             onCollectGroup={(group) => {
               void collecting.sendAll(group.positions);
             }}
             onCollect={(position) => {
+              if (position.protocolId === "xccy") {
+                exiting.exit(position);
+                return;
+              }
               void collecting.send(position);
             }}
           />
           {collecting.failure ? (
             <p className="placement-error" data-testid="return-error">
               {collecting.failure}
+            </p>
+          ) : undefined}
+          {exiting.failure ? (
+            <p className="placement-error" data-testid="exit-error">
+              {exiting.failure}
             </p>
           ) : undefined}
         </div>
