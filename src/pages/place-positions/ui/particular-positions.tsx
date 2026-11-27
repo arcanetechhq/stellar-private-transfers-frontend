@@ -60,6 +60,7 @@ function PositionLine(input: {
       data-principal={xccy ? amount : undefined}
       data-locked-rate={input.position.lockedRate}
       data-exit-time={input.position.exitTime}
+      data-credited={input.position.creditedPayout}
       data-account={input.position.account}
       data-tx={input.position.txId ?? ""}
       data-recipient={input.position.recipient ?? ""}

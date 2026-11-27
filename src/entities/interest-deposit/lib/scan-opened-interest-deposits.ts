@@ -1,28 +1,38 @@
 import { blendPairs } from "@/shared/config/blend-placement";
+import { xccyMarkets } from "@/shared/config/xccy-placement";
 import type { SavedInterestDeposit } from "../model/interest-deposit";
 import {
   restoreOpenedInterestDeposits,
   type RestoredListedDeposit,
 } from "./restore-interest-deposit-list";
+import { restoreOpenedXccyInterestDeposits } from "./restore-xccy-interest-deposits";
 
 export async function scanOpenedInterestDeposits(input: {
   walletPublicKey: string;
   spendScalarHexes: string[];
 }): Promise<SavedInterestDeposit[] | undefined> {
   const pairs = blendPairs();
+  const markets = xccyMarkets();
   const spendScalarHexes = uniqueScalars(input.spendScalarHexes);
   if (
     input.walletPublicKey.trim().length === 0 ||
-    pairs.length === 0 ||
-    spendScalarHexes.length === 0
+    spendScalarHexes.length === 0 ||
+    (pairs.length === 0 && markets.length === 0)
   ) {
     return undefined;
   }
-  const restored = await restoreOpenedInterestDeposits({
+  const blend =
+    pairs.length === 0
+      ? []
+      : await restoreOpenedInterestDeposits({
+          spendScalarHexes,
+          pairs,
+        });
+  const xccy = await restoreOpenedXccyInterestDeposits({
     spendScalarHexes,
-    pairs,
+    markets,
   });
-  return restored.map(savedFromRestored);
+  return [...blend.map(savedFromRestored), ...xccy];
 }
 
 function savedFromRestored(deposit: RestoredListedDeposit): SavedInterestDeposit {
