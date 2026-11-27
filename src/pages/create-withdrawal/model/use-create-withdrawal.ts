@@ -51,11 +51,36 @@ function computeWithdrawalCanSubmit(input: WithdrawalCanSubmitInput): boolean {
   );
 }
 
+const PROTOCOL_FEE_PARTS = 100n;
+
+function protocolFeeStroops(amount: bigint): bigint {
+  if (amount <= ZERO_STROOPS) {
+    return ZERO_STROOPS;
+  }
+  const hundredths = (amount + PROTOCOL_FEE_PARTS - 1n) / PROTOCOL_FEE_PARTS;
+  return hundredths === ZERO_STROOPS ? 1n : hundredths;
+}
+
+function maxAmountInsideNotes(noteStroops: bigint): bigint {
+  if (noteStroops <= ZERO_STROOPS) {
+    return ZERO_STROOPS;
+  }
+  let amount = (noteStroops * PROTOCOL_FEE_PARTS) / (PROTOCOL_FEE_PARTS + 1n);
+  while (
+    amount > ZERO_STROOPS &&
+    amount + protocolFeeStroops(amount) > noteStroops
+  ) {
+    amount -= 1n;
+  }
+  return amount;
+}
+
 function maxWithdrawInput(maxNoteStroops: bigint): string | undefined {
-  if (maxNoteStroops <= ZERO_STROOPS) {
+  const covered = maxAmountInsideNotes(maxNoteStroops);
+  if (covered <= ZERO_STROOPS) {
     return undefined;
   }
-  return stroopsToAmountInputString(maxNoteStroops);
+  return stroopsToAmountInputString(covered);
 }
 
 function bindWithdrawMaxHandler(input: {
