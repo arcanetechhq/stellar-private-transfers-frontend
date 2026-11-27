@@ -19,6 +19,7 @@ type XccyForm = {
   amount: string;
   decimals: number;
   privateAddress: string;
+  issuer: string;
   selected: XccyMarketOffer | undefined;
   dust: boolean;
   placing: boolean;
@@ -88,6 +89,7 @@ function useXccyForm() {
       amount,
       decimals,
       privateAddress: quote.privateAddress,
+      issuer: asset?.issuerAddress ?? "",
       selected,
       dust,
       placing,
@@ -135,6 +137,7 @@ async function submitXccy(input: {
       senderPrivateAddress: form.privateAddress,
       spendScalarHex: await input.ensureWalletScalar(),
       assetId: form.assetId,
+      issuer: form.issuer,
       amountDisplay: form.amount,
       decimals: form.decimals,
       token: form.selected.token,

@@ -21,6 +21,7 @@ import {
   readInterestDepositRelayClock,
   rejectDirectInterestDepositSubmission,
 } from "./interest-deposit-relay";
+import { openXccyInterestDepositTrustline } from "./open-xccy-interest-deposit-trustline";
 import { belowDustFloor, tokenBaseUnits } from "./token-base-units";
 
 const SIGNATURE_LEDGER_WINDOW = 100_000;
@@ -32,6 +33,7 @@ export async function runPlaceXccyInterestDeposit(input: {
   senderPrivateAddress: string;
   spendScalarHex: string;
   assetId: string;
+  issuer: string;
   amountDisplay: string;
   decimals: number;
   token: string;
@@ -51,7 +53,13 @@ export async function runPlaceXccyInterestDeposit(input: {
     units,
     chainIndex: next.chainIndex,
   });
-  const submitted = await submitPlacement({ ...input, account, prepared, envelope });
+  const submitted = await submitPlacementRecovering({
+    ...input,
+    account,
+    chainIndex: next.chainIndex,
+    prepared,
+    envelope,
+  });
   const opened = await readInterestDeposit({
     sorobanRpcUrl: getDefaultStellarNetworkConfig().sorobanRpcUrl,
     networkPassphrase: getDefaultStellarNetworkConfig().networkPassphrase,
@@ -199,6 +207,43 @@ function requiredArtifacts(prepared: StellarPreparedOperation): {
     proofHex: artifacts.proofHex,
     applicationIdsPlaintext: artifacts.applicationIdsPlaintext,
   };
+}
+
+async function submitPlacementRecovering(input: {
+  dispatch: AppDispatch;
+  walletPublicKey: string;
+  senderPrivateAddress: string;
+  spendScalarHex: string;
+  assetId: string;
+  issuer: string;
+  amountDisplay: string;
+  account: string;
+  chainIndex: number;
+  token: string;
+  marketId: string;
+  prepared: StellarPreparedOperation;
+  envelope: string;
+}): Promise<{ txId: string }> {
+  try {
+    return await submitPlacement(input);
+  } catch (error) {
+    if (!isSimulationFailure(error)) {
+      throw error;
+    }
+    await openXccyInterestDepositTrustline({
+      spendScalarHex: input.spendScalarHex,
+      marketId: input.marketId,
+      token: input.token,
+      chainIndex: input.chainIndex,
+      assetCode: input.assetId,
+      issuer: input.issuer,
+    });
+    return submitPlacement(input);
+  }
+}
+
+function isSimulationFailure(error: unknown): boolean {
+  return error instanceof Error && error.message.includes("simulation_failed");
 }
 
 async function submitPlacement(input: {
