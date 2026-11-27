@@ -58,7 +58,7 @@ function useXccyForm() {
   const dust = isDust(units);
   const fee = useRequiredFeeDisplay({
     kind: "withdraw",
-    amount,
+    amount: amount.trim().length > 0 ? amount : "1",
     feeAsset: asset?.clientContract,
     decimals: asset?.decimals,
     ticker: assetId.toUpperCase(),
