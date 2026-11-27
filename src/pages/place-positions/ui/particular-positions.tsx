@@ -66,6 +66,7 @@ function PositionLine(input: {
       data-credited-payout={creditedDisplay(input.position)}
       data-locked-rate={input.position.lockedRate}
       data-exit-time={input.position.exitTime}
+      data-credited={input.position.creditedPayout}
       data-settle-tx={input.position.settleTx}
       data-deposit-tx={input.position.depositTx}
       data-account={input.position.account}

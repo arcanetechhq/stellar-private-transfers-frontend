@@ -1,8 +1,8 @@
 import {
-  deriveInterestDepositSeed,
-  interestDepositAccount,
+  nextInterestDeposit,
   placementTransaction,
   readInterestDeposit,
+  readInterestDepositRecorded,
 } from "@arcanetech/privacy-sdk-xccy";
 import type { StellarPreparedOperation } from "@arcanetech/privacy-sdk-stellar";
 import { Buffer } from "buffer";
@@ -23,7 +23,6 @@ import {
 } from "./interest-deposit-relay";
 import { belowDustFloor, tokenBaseUnits } from "./token-base-units";
 
-const CHAIN_INDEX = 0;
 const SIGNATURE_LEDGER_WINDOW = 100_000;
 const KYT_SIGNATURE_BYTES = 64;
 
@@ -43,9 +42,15 @@ export async function runPlaceXccyInterestDeposit(input: {
     throw new Error("Connect a wallet before placing.");
   }
   const units = placedUnits(input);
-  const account = await depositAccount(input);
+  const next = await nextDeposit(input);
+  const account = next.account;
   const prepared = await prepareWithdrawal({ ...input, account, units });
-  const envelope = await signPlacement({ ...input, prepared, units });
+  const envelope = await signPlacement({
+    ...input,
+    prepared,
+    units,
+    chainIndex: next.chainIndex,
+  });
   const submitted = await submitPlacement({ ...input, account, prepared, envelope });
   const opened = await readInterestDeposit({
     sorobanRpcUrl: getDefaultStellarNetworkConfig().sorobanRpcUrl,
@@ -58,7 +63,7 @@ export async function runPlaceXccyInterestDeposit(input: {
   input.dispatch(
     addInterestDeposit({
       assetId: input.assetId,
-      chainIndex: CHAIN_INDEX,
+      chainIndex: next.chainIndex,
       account,
       blendPool: input.marketId,
       reserve: input.token,
@@ -84,18 +89,27 @@ function placedUnits(input: { amountDisplay: string; decimals: number }): bigint
   return units;
 }
 
-async function depositAccount(input: {
+async function nextDeposit(input: {
   spendScalarHex: string;
   marketId: string;
   token: string;
-}): Promise<string> {
-  const seed = await deriveInterestDepositSeed({
+}): Promise<{ chainIndex: number; account: string }> {
+  const marketId = marketIdBytes(input.marketId);
+  const network = getDefaultStellarNetworkConfig();
+  return nextInterestDeposit({
     spendScalar: hexBytes(input.spendScalarHex),
-    marketId: marketIdBytes(input.marketId),
+    marketId,
     tokenContractId: contractBytes(input.token),
-    chainIndex: CHAIN_INDEX,
+    recorded: (account) =>
+      readInterestDepositRecorded({
+        sorobanRpcUrl: network.sorobanRpcUrl,
+        networkPassphrase: network.networkPassphrase,
+        sourceAccount: xccyRelayAccount(),
+        adapterContractId: xccyAdapterContractId(),
+        position: account,
+        marketId,
+      }),
   });
-  return interestDepositAccount(seed);
 }
 
 async function prepareWithdrawal(input: {
@@ -135,6 +149,7 @@ async function signPlacement(input: {
   sqrtPriceLimit: string;
   prepared: StellarPreparedOperation;
   units: bigint;
+  chainIndex: number;
 }): Promise<string> {
   const artifacts = requiredArtifacts(input.prepared);
   const network = getDefaultStellarNetworkConfig();
@@ -158,7 +173,7 @@ async function signPlacement(input: {
     kytExpirationLedger: clock.ledger + SIGNATURE_LEDGER_WINDOW,
     kytSignature: new Uint8Array(KYT_SIGNATURE_BYTES),
     applicationIdHints: artifacts.applicationIdsPlaintext,
-    chainIndex: CHAIN_INDEX,
+    chainIndex: input.chainIndex,
   });
   return placement.envelope;
 }
