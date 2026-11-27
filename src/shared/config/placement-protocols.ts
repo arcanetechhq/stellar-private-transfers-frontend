@@ -1,13 +1,18 @@
 export const BLEND_LOGO_URL = "/assets/protocols/blend.svg";
+export const XCCY_LOGO_URL = "/assets/protocols/xccy.svg";
 
-export type PlacementProtocolId = "blend";
+export type PlacementProtocolId = "blend" | "xccy";
 
 export type PlacementProtocol = {
   id: PlacementProtocolId;
+  logoUrl: string;
 };
 
 export function placementProtocols(): PlacementProtocol[] {
-  return [{ id: "blend" }];
+  return [
+    { id: "blend", logoUrl: BLEND_LOGO_URL },
+    { id: "xccy", logoUrl: XCCY_LOGO_URL },
+  ];
 }
 
 export function placementProtocolPath(

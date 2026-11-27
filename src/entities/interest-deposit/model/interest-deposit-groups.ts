@@ -1,7 +1,7 @@
 import type { SavedInterestDeposit } from "./interest-deposit";
 
 export type InterestDepositGroup = {
-  protocolId: "blend";
+  protocolId: "blend" | "xccy";
   assetId: string;
   instrument: string;
   amount: number;
@@ -13,11 +13,12 @@ export function groupInterestDeposits(
 ): InterestDepositGroup[] {
   const groups = new Map<string, InterestDepositGroup>();
   for (const item of items) {
-    const key = `blend:${item.assetId}`;
+    const protocolId = item.protocolId ?? "blend";
+    const key = `${protocolId}:${item.assetId}`;
     const existing = groups.get(key);
     if (!existing) {
       groups.set(key, {
-        protocolId: "blend",
+        protocolId,
         assetId: item.assetId,
         instrument: item.assetId.toUpperCase(),
         amount: item.underlying,

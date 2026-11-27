@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@arcanetech/privacy-sdk-blend": "file:../privacy-layer-sdk/packages/integrations/blend",
+    "@arcanetech/privacy-sdk-xccy": "file:../privacy-layer-sdk/packages/integrations/xccy",
     "@arcanetech/privacy-sdk-core": "0.5.0",
     "@arcanetech/privacy-sdk-data-layer": "^1.0.0",
     "@arcanetech/privacy-sdk-relay": "0.2.4",

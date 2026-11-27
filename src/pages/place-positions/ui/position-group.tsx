@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { InterestDepositGroup } from "@/entities/interest-deposit";
-import { BLEND_LOGO_URL } from "@/shared/config/placement-protocols";
+import { BLEND_LOGO_URL, XCCY_LOGO_URL } from "@/shared/config/placement-protocols";
 import { AssetRowIcon } from "@/shared/ui/asset-row-icon";
 import { ProtocolMark } from "@/shared/ui/protocol-mark";
 import { StackedLogos } from "@/shared/ui/stacked-logos";
@@ -34,13 +34,14 @@ export function PositionGroup({
       data-asset={group.assetId.toUpperCase()}
       data-asset-id={group.assetId}
       data-instrument={group.instrument}
+      data-amount={String(group.amount)}
     >
       <div className="placement-position__main">
         <StackedLogos
           back={
             <ProtocolMark
-              label={translate("protocols.blend.name")}
-              logoUrl={BLEND_LOGO_URL}
+              label={translate(`protocols.${group.protocolId}.name`)}
+              logoUrl={group.protocolId === "xccy" ? XCCY_LOGO_URL : BLEND_LOGO_URL}
             />
           }
           front={
@@ -65,7 +66,7 @@ export function PositionGroup({
           type="button"
           className="placement-action"
           data-testid="collect-interest-group"
-          disabled={returning || !open}
+          disabled={returning || !open || group.protocolId === "xccy"}
           onClick={() => {
             onCollectGroup(group);
           }}

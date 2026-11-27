@@ -5,9 +5,12 @@ import {
 } from "./interest-deposit-groups";
 import { preservePlacementMeta } from "../lib/placement-meta";
 
-const USDC = saved("usdc", "G-USDC", 10);
-const USDT = saved("usdt", "G-USDT", 4);
-const AGAIN = saved("usdc", "G-USDC-2", 1);
+const TEN = 10;
+const FOUR = 4;
+const ONE = 1;
+const USDC = saved({ assetId: "usdc", account: "G-USDC", underlying: TEN });
+const USDT = saved({ assetId: "usdt", account: "G-USDT", underlying: FOUR });
+const AGAIN = saved({ assetId: "usdc", account: "G-USDC-2", underlying: ONE });
 
 describe("interest deposit groups", () => {
   it("groups positions by protocol and reserve asset", () => {
@@ -16,14 +19,14 @@ describe("interest deposit groups", () => {
         protocolId: "blend",
         assetId: "usdc",
         instrument: "USDC",
-        amount: 11,
+        amount: TEN + ONE,
         positions: [USDC, AGAIN],
       },
       {
         protocolId: "blend",
         assetId: "usdt",
         instrument: "USDT",
-        amount: 4,
+        amount: FOUR,
         positions: [USDT],
       },
     ]);
@@ -53,6 +56,22 @@ describe("interest deposit groups", () => {
   });
 });
 
+describe("xccy Interest Deposit groups", () => {
+  it("sums the row amounts and does not collapse them into one rate", () => {
+    const seven = xccy({ account: "G-SEVEN", underlying: TEN, lockedRate: "0.05" });
+    const thirty = xccy({ account: "G-THIRTY", underlying: FOUR, lockedRate: "0.07" });
+    expect(groupInterestDeposits([seven, thirty])).toEqual([
+      {
+        protocolId: "xccy",
+        assetId: "usdc",
+        instrument: "USDC",
+        amount: TEN + FOUR,
+        positions: [seven, thirty],
+      },
+    ]);
+  });
+});
+
 describe("placement meta", () => {
   it("keeps the recorded transaction when a chain scan has none", () => {
     const previous = [{ ...USDC, txId: "tx-place", recipient: "stpl1" }];
@@ -63,17 +82,31 @@ describe("placement meta", () => {
   });
 });
 
-function saved(
-  assetId: string,
-  account: string,
-  underlying: number,
-): SavedInterestDeposit {
+function xccy(input: {
+  account: string;
+  underlying: number;
+  lockedRate: string;
+}): SavedInterestDeposit {
   return {
-    assetId,
+    ...saved({ assetId: "usdc", account: input.account, underlying: input.underlying }),
+    protocolId: "xccy",
+    marketId: input.account,
+    lockedRate: input.lockedRate,
+    exitTime: "1735689600",
+  };
+}
+
+function saved(input: {
+  assetId: string;
+  account: string;
+  underlying: number;
+}): SavedInterestDeposit {
+  return {
+    assetId: input.assetId,
     chainIndex: 0,
-    account,
+    account: input.account,
     blendPool: "CPOOL",
     reserve: "CTOKEN",
-    underlying,
+    underlying: input.underlying,
   };
 }

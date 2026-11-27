@@ -1,7 +1,6 @@
 import { Link, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import {
-  BLEND_LOGO_URL,
   placementProtocolPath,
   placementProtocols,
 } from "@/shared/config/placement-protocols";
@@ -26,12 +25,12 @@ export function PlaceProtocols() {
                 <li
                   key={protocol.id}
                   className="placement-protocol"
-                  data-testid="blend-venue"
+                  data-testid="placement-protocol"
                   data-protocol={protocol.id}
                 >
                   <ProtocolMark
                     label={translate(`protocols.${protocol.id}.name`)}
-                    logoUrl={BLEND_LOGO_URL}
+                    logoUrl={protocol.logoUrl}
                   />
                   <span className="placement-protocol__copy">
                     <span
@@ -46,7 +45,7 @@ export function PlaceProtocols() {
                   </span>
                   <Link
                     className="placement-action"
-                    data-testid="place-protocol-blend"
+                    data-testid={`place-protocol-${protocol.id}`}
                     to={placementProtocolPath(protocol.id, assetId)}
                   >
                     {translate("place")}

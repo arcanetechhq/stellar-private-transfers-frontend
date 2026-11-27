@@ -8,8 +8,18 @@
     "blend": {
       "name": "Blend",
       "description": "Supply a private balance to a Blend reserve and accrue yield."
+    },
+    "xccy": {
+      "name": "xccy",
+      "description": "Place a private balance into one Market and hold the Interest Deposit until the exit time."
     }
   },
+  "feeBuffer": "Fee buffer",
+  "quote": "Book quote",
+  "dust": "Amount must be at least 1000 base units.",
+  "exit": "Exit",
+  "lockedRate": "Locked rate",
+  "exitTime": "Exit time",
   "selectAsset": "Asset",
   "amountLabel": "Amount",
   "feeLabel": "Public withdrawal fee",

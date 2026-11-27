@@ -34,7 +34,7 @@ const ROUTE_RULES: RouteRule[] = [
     backTo: "/",
   },
   {
-    match: (pathname) => pathname === "/place/blend",
+    match: (pathname) => pathname === "/place/blend" || pathname === "/place/xccy",
     titleKey: "title",
     titleNamespace: "placement",
     backTo: "/place",

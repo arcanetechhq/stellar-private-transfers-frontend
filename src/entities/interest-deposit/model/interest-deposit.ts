@@ -9,6 +9,10 @@ export type SavedInterestDeposit = {
   underlying: number;
   txId?: string;
   recipient?: string;
+  protocolId?: "blend" | "xccy";
+  marketId?: string;
+  lockedRate?: string;
+  exitTime?: string;
 };
 
 export type InterestDepositHolding = {
@@ -25,15 +29,15 @@ const initialState: InterestDepositState = {
 };
 
 function interestDepositKey(record: SavedInterestDeposit): string {
-  return `${record.blendPool}:${record.reserve}:${String(record.chainIndex)}:${record.account}`;
+  const protocol = record.protocolId ?? "blend";
+  const market = record.marketId ?? record.blendPool;
+  return `${protocol}:${market}:${record.reserve}:${String(record.chainIndex)}:${record.account}`;
 }
 
 function mergedInterestDeposit(
   previous: SavedInterestDeposit,
   next: SavedInterestDeposit,
 ): SavedInterestDeposit {
-  const txId = next.txId || previous.txId;
-  const recipient = next.recipient || previous.recipient;
   return {
     assetId: next.assetId,
     chainIndex: next.chainIndex,
@@ -41,9 +45,30 @@ function mergedInterestDeposit(
     blendPool: next.blendPool,
     reserve: next.reserve,
     underlying: next.underlying,
-    ...(txId ? { txId } : {}),
-    ...(recipient ? { recipient } : {}),
+    ...keptText({ key: "txId", next: next.txId, previous: previous.txId }),
+    ...keptText({ key: "recipient", next: next.recipient, previous: previous.recipient }),
+    ...keptText({ key: "marketId", next: next.marketId, previous: previous.marketId }),
+    ...keptText({ key: "lockedRate", next: next.lockedRate, previous: previous.lockedRate }),
+    ...keptText({ key: "exitTime", next: next.exitTime, previous: previous.exitTime }),
+    ...keptProtocol(next.protocolId, previous.protocolId),
   };
+}
+
+function keptText(input: {
+  key: "txId" | "recipient" | "marketId" | "lockedRate" | "exitTime";
+  next: string | undefined;
+  previous: string | undefined;
+}): Partial<SavedInterestDeposit> {
+  const value = input.next || input.previous;
+  return value ? { [input.key]: value } : {};
+}
+
+function keptProtocol(
+  next: SavedInterestDeposit["protocolId"],
+  previous: SavedInterestDeposit["protocolId"],
+): Partial<SavedInterestDeposit> {
+  const protocolId = next ?? previous;
+  return protocolId ? { protocolId } : {};
 }
 
 const interestDepositSlice = createSlice({
@@ -71,7 +96,7 @@ const interestDepositSlice = createSlice({
       state,
       action: PayloadAction<SavedInterestDeposit[]>,
     ) => {
-      const previous = state.items.slice();
+      const previous = [...state.items];
       state.items = action.payload.map((item) => {
         const saved = previous.find((entry) => entry.account === item.account);
         return saved ? mergedInterestDeposit(saved, item) : item;

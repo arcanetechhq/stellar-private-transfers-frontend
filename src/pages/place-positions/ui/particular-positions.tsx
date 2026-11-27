@@ -49,12 +49,17 @@ function PositionLine(input: {
   collectLabel: string;
   onCollect: (position: SavedInterestDeposit) => void;
 }) {
+  const { t: translate } = useTranslation("placement");
   const amount = String(input.position.underlying);
+  const xccy = input.position.protocolId === "xccy";
   return (
     <div
       className="placement-particular"
       data-testid="interest-deposit"
       data-underlying={amount}
+      data-principal={xccy ? amount : undefined}
+      data-locked-rate={input.position.lockedRate}
+      data-exit-time={input.position.exitTime}
       data-account={input.position.account}
       data-tx={input.position.txId ?? ""}
       data-recipient={input.position.recipient ?? ""}
@@ -62,20 +67,72 @@ function PositionLine(input: {
       <span>
         {amount} {input.position.assetId.toUpperCase()}
       </span>
-      {input.position.underlying === 0 ? undefined : (
-        <button
-          type="button"
-          className="placement-action"
-          data-testid="return-interest-deposit"
-          data-amount={amount}
-          disabled={input.returning}
-          onClick={() => {
-            input.onCollect(input.position);
-          }}
-        >
-          {input.collectLabel}
-        </button>
-      )}
+      <XccyFacts position={input.position} />
+      <PositionAction
+        position={input.position}
+        amount={amount}
+        returning={input.returning}
+        collectLabel={input.collectLabel}
+        exitLabel={translate("exit")}
+        onCollect={input.onCollect}
+      />
     </div>
+  );
+}
+
+function XccyFacts(input: { position: SavedInterestDeposit }) {
+  const { t: translate } = useTranslation("placement");
+  if (input.position.protocolId !== "xccy") {
+    return;
+  }
+  return (
+    <>
+      <span data-testid="locked-rate">
+        {translate("lockedRate")} {input.position.lockedRate}
+      </span>
+      <span data-testid="exit-time">
+        {translate("exitTime")} {input.position.exitTime}
+      </span>
+    </>
+  );
+}
+
+function PositionAction(input: {
+  position: SavedInterestDeposit;
+  amount: string;
+  returning: boolean;
+  collectLabel: string;
+  exitLabel: string;
+  onCollect: (position: SavedInterestDeposit) => void;
+}) {
+  if (input.position.protocolId === "xccy") {
+    return (
+      <button
+        type="button"
+        className="placement-action"
+        data-testid="exit-interest-deposit"
+        data-exit="inactive"
+        disabled
+      >
+        {input.exitLabel}
+      </button>
+    );
+  }
+  if (input.position.underlying === 0) {
+    return;
+  }
+  return (
+    <button
+      type="button"
+      className="placement-action"
+      data-testid="return-interest-deposit"
+      data-amount={input.amount}
+      disabled={input.returning}
+      onClick={() => {
+        input.onCollect(input.position);
+      }}
+    >
+      {input.collectLabel}
+    </button>
   );
 }

@@ -1,0 +1,164 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate, useSearchParams } from "react-router";
+import { useGetAssetsQuery } from "@/entities/asset";
+import { selectWalletPublicKey } from "@/entities/wallet";
+import { useWalletPrivateAddress } from "@/features/register-private-address";
+import { useAppDispatch, useAppSelector } from "@/store";
+import { xccyMarkets, type XccyMarketOffer } from "@/shared/config/xccy-placement";
+import { useRequiredFeeDisplay } from "@/shared/lib/protocol-fee/use-required-fee-display";
+import { offeredMarkets } from "../lib/offered-markets";
+import { runPlaceXccyInterestDeposit } from "../lib/run-place-xccy-interest-deposit";
+import { belowDustFloor, tokenBaseUnits } from "../lib/token-base-units";
+import { usePlacementBalance } from "./use-placement-balance";
+
+const DEFAULT_DECIMALS = 7;
+
+type XccyForm = {
+  assetId: string;
+  amount: string;
+  decimals: number;
+  privateAddress: string;
+  selected: XccyMarketOffer | undefined;
+  dust: boolean;
+  placing: boolean;
+  setPlacing: (placing: boolean) => void;
+  setFailure: (failure: string | undefined) => void;
+};
+
+export function usePlaceXccyInterestDeposit() {
+  const form = useXccyForm();
+  const submit = useXccySubmit();
+  return {
+    ...form.view,
+    place: () => {
+      void submit(form.place);
+    },
+  };
+}
+
+function useXccyForm() {
+  const [parameters, setParameters] = useSearchParams();
+  const assetId = parameters.get("assetId") ?? "";
+  const { data: assets } = useGetAssetsQuery();
+  const asset = assets?.find((item) => item.assetId === assetId);
+  const quote = usePlacementBalance(assetId);
+  const [amount, setAmount] = useState("");
+  const [chosenMarket, setChosenMarket] = useState("");
+  const [placing, setPlacing] = useState(false);
+  const [failure, setFailure] = useState<string | undefined>();
+  const markets = offeredMarkets({
+    markets: xccyMarkets(),
+    assetId,
+    now: Date.now(),
+  });
+  const selected = markets.find((market) => market.marketId === chosenMarket) ?? markets[0];
+  const decimals = asset?.decimals ?? DEFAULT_DECIMALS;
+  const units = tokenBaseUnits({ amount, decimals });
+  const dust = isDust(units);
+  const fee = useRequiredFeeDisplay({
+    kind: "withdraw",
+    amount,
+    feeAsset: asset?.clientContract,
+    decimals: asset?.decimals,
+    ticker: assetId.toUpperCase(),
+  });
+
+  return {
+    view: {
+      assetId,
+      assets: assets ?? [],
+      setAssetId: (nextAssetId: string) => {
+        setAsset({ parameters, setParameters, nextAssetId });
+        setChosenMarket("");
+      },
+      markets,
+      selected,
+      chooseMarket: setChosenMarket,
+      amount,
+      setAmount,
+      fee,
+      balance: quote.balance,
+      dust,
+      placing,
+      failure,
+    },
+    place: {
+      assetId,
+      amount,
+      decimals,
+      privateAddress: quote.privateAddress,
+      selected,
+      dust,
+      placing,
+      setPlacing,
+      setFailure,
+    },
+  };
+}
+
+function useXccySubmit() {
+  const { t: translate } = useTranslation("placement");
+  const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const walletPublicKey = useAppSelector(selectWalletPublicKey);
+  const { ensureWalletScalar } = useWalletPrivateAddress();
+  return (form: XccyForm) =>
+    submitXccy({
+      form,
+      navigate,
+      dispatch,
+      walletPublicKey: walletPublicKey ?? "",
+      ensureWalletScalar,
+      failedMessage: translate("placeFailed"),
+    });
+}
+
+async function submitXccy(input: {
+  form: XccyForm;
+  navigate: (path: string) => void;
+  dispatch: ReturnType<typeof useAppDispatch>;
+  walletPublicKey: string;
+  ensureWalletScalar: () => Promise<string>;
+  failedMessage: string;
+}): Promise<void> {
+  const { form } = input;
+  if (!form.selected || form.placing || form.dust) {
+    return;
+  }
+  form.setPlacing(true);
+  form.setFailure(undefined);
+  try {
+    await runPlaceXccyInterestDeposit({
+      dispatch: input.dispatch,
+      walletPublicKey: input.walletPublicKey,
+      senderPrivateAddress: form.privateAddress,
+      spendScalarHex: await input.ensureWalletScalar(),
+      assetId: form.assetId,
+      amountDisplay: form.amount,
+      decimals: form.decimals,
+      token: form.selected.token,
+      marketId: form.selected.marketId,
+      sqrtPriceLimit: form.selected.quote,
+    });
+    input.navigate("/place/positions");
+  } catch {
+    form.setFailure(input.failedMessage);
+  } finally {
+    form.setPlacing(false);
+  }
+}
+
+function isDust(units: bigint | undefined): boolean {
+  return units !== undefined && belowDustFloor(units);
+}
+
+function setAsset(input: {
+  parameters: URLSearchParams;
+  setParameters: (next: URLSearchParams) => void;
+  nextAssetId: string;
+}) {
+  const next = new URLSearchParams(input.parameters);
+  next.set("assetId", input.nextAssetId);
+  input.setParameters(next);
+}

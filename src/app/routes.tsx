@@ -13,6 +13,7 @@ import { PrivacyPolicy } from "@/pages/privacy-policy";
 import { NotFound } from "@/pages/not-found";
 import { PlaceProtocols } from "@/pages/place";
 import { PlaceBlend } from "@/pages/place-blend";
+import { PlaceXccy } from "@/pages/place-xccy";
 import { PlacePositions } from "@/pages/place-positions";
 import {
   SettingsApiKeys,
@@ -32,6 +33,7 @@ export const router = createBrowserRouter([
       { path: "withdraw", Component: CreateWithdrawal },
       { path: "place", Component: PlaceProtocols },
       { path: "place/blend", Component: PlaceBlend },
+      { path: "place/xccy", Component: PlaceXccy },
       { path: "place/positions", Component: PlacePositions },
       { path: "transfer-success/:id", Component: TransferSuccess },
       { path: "transactions", Component: TransactionsPage },
