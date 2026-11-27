@@ -6,22 +6,17 @@ import {
 } from "@arcanetech/privacy-sdk-xccy";
 import type { StellarPreparedOperation } from "@arcanetech/privacy-sdk-stellar";
 import { Buffer } from "buffer";
-import { createAppRelayPorts } from "@/features/submit-private-operation";
 import { addInterestDeposit, contractBytes, hexBytes } from "@/entities/interest-deposit";
 import type { AppDispatch } from "@/store";
 import { mapPrivacySdkErrors } from "@/shared/lib/privacy-sdk/map-privacy-sdk-errors";
 import { getPrivacySdkClientOrThrow } from "@/shared/lib/privacy-sdk/transact-context";
-import { routePreparedTransact } from "@/shared/lib/protocol-relay";
 import {
   getDefaultStellarNetworkConfig,
   getRequiredPrivacyPoolContractId,
 } from "@/shared/stellar/stellar-network-environment";
 import { xccyAdapterContractId, xccyRelayAccount } from "@/shared/config/xccy-placement";
-import {
-  readInterestDepositRelayClock,
-  rejectDirectInterestDepositSubmission,
-} from "./interest-deposit-relay";
-import { openXccyInterestDepositTrustline } from "./open-xccy-interest-deposit-trustline";
+import { readInterestDepositRelayClock } from "./interest-deposit-relay";
+import { submitXccyPlacement } from "./submit-xccy-placement";
 import { belowDustFloor, tokenBaseUnits } from "./token-base-units";
 
 const SIGNATURE_LEDGER_WINDOW = 100_000;
@@ -53,7 +48,7 @@ export async function runPlaceXccyInterestDeposit(input: {
     units,
     chainIndex: next.chainIndex,
   });
-  const submitted = await submitPlacementRecovering({
+  const submitted = await submitXccyPlacement({
     ...input,
     account,
     chainIndex: next.chainIndex,
@@ -207,71 +202,6 @@ function requiredArtifacts(prepared: StellarPreparedOperation): {
     proofHex: artifacts.proofHex,
     applicationIdsPlaintext: artifacts.applicationIdsPlaintext,
   };
-}
-
-async function submitPlacementRecovering(input: {
-  dispatch: AppDispatch;
-  walletPublicKey: string;
-  senderPrivateAddress: string;
-  spendScalarHex: string;
-  assetId: string;
-  issuer: string;
-  amountDisplay: string;
-  account: string;
-  chainIndex: number;
-  token: string;
-  marketId: string;
-  prepared: StellarPreparedOperation;
-  envelope: string;
-}): Promise<{ txId: string }> {
-  try {
-    return await submitPlacement(input);
-  } catch (error) {
-    if (!isSimulationFailure(error)) {
-      throw error;
-    }
-    await openXccyInterestDepositTrustline({
-      spendScalarHex: input.spendScalarHex,
-      marketId: input.marketId,
-      token: input.token,
-      chainIndex: input.chainIndex,
-      assetCode: input.assetId,
-      issuer: input.issuer,
-    });
-    return submitPlacement(input);
-  }
-}
-
-function isSimulationFailure(error: unknown): boolean {
-  return error instanceof Error && error.message.includes("simulation_failed");
-}
-
-async function submitPlacement(input: {
-  dispatch: AppDispatch;
-  walletPublicKey: string;
-  senderPrivateAddress: string;
-  assetId: string;
-  amountDisplay: string;
-  account: string;
-  prepared: StellarPreparedOperation;
-  envelope: string;
-}): Promise<{ txId: string }> {
-  return routePreparedTransact({
-    placementEnvelope: input.envelope,
-    ports: createAppRelayPorts({
-      dispatch: input.dispatch,
-      submitDirect: rejectDirectInterestDepositSubmission,
-    }),
-    walletPublicKey: input.walletPublicKey,
-    prepared: input.prepared,
-    display: {
-      kind: "withdraw",
-      assetId: input.assetId,
-      amountDisplay: Number(input.amountDisplay),
-      counterparty: input.account,
-      senderPrivateAddress: input.senderPrivateAddress.trim(),
-    },
-  });
 }
 
 function marketIdBytes(marketId: string): Uint8Array {
