@@ -48,9 +48,8 @@ export async function runExitXccyInterestDeposit(input: {
   await runExitClick({
     read: () => readExitRecord(context),
     ledgerTime: BigInt(Math.floor(Date.now() / 1000)),
-    settle: (chainIndexes) => settleOne(context, chainIndexes),
-    deposit: (chainIndexes, amount) =>
-      depositOne({ context, chainIndexes, amount }),
+    settle: (records) => settleOne(context, records),
+    deposit: (records, amount) => depositOne({ context, records, amount }),
   });
 }
 
@@ -69,9 +68,9 @@ async function readExitRecord(context: ExitContext): Promise<ExitRecord[]> {
 
 async function settleOne(
   context: ExitContext,
-  chainIndexes: readonly number[],
+  records: readonly ExitRecord[],
 ): Promise<void> {
-  requireOneRecord(context, chainIndexes);
+  requireOneRecord(context, records);
   const submitted = await submitSettlement(context);
   const opened = await readOpened(context);
   rememberExit({ context, opened, settleTx: submitted });
@@ -85,10 +84,10 @@ async function settleOne(
 
 async function depositOne(input: {
   context: ExitContext;
-  chainIndexes: readonly number[];
+  records: readonly ExitRecord[];
   amount: bigint;
 }): Promise<void> {
-  requireOneRecord(input.context, input.chainIndexes);
+  requireOneRecord(input.context, input.records);
   const txId = await depositCreditedPayout({
     context: input.context,
     amount: input.amount,
@@ -175,9 +174,9 @@ function rememberExit(input: {
   );
 }
 
-function requireOneRecord(context: ExitContext, chainIndexes: readonly number[]): void {
-  const chainIndex = chainIndexes[0];
-  if (chainIndexes.length !== 1 || chainIndex !== context.deposit.chainIndex) {
+function requireOneRecord(context: ExitContext, records: readonly ExitRecord[]): void {
+  const chainIndex = records[0]?.chainIndex;
+  if (records.length !== 1 || chainIndex !== context.deposit.chainIndex) {
     throw new Error("The exit is for one Interest Deposit.");
   }
 }

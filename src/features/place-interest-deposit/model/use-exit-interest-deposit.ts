@@ -7,6 +7,7 @@ import { useWalletPrivateAddress } from "@/features/register-private-address";
 import { listWalletScalarsForOwnerFromSdkState } from "@/shared/lib/privacy-sdk/wallet-scalar-sdk-state";
 import { useAppDispatch, useAppSelector, type AppDispatch } from "@/store";
 import { runExitXccyInterestDeposit } from "../lib/run-exit-xccy-interest-deposit";
+import { runExitXccyTokenGroup } from "../lib/run-exit-xccy-token-group";
 import { spendScalarOwningXccy } from "../lib/spend-scalar-for-xccy";
 
 const DEFAULT_DECIMALS = 7;
@@ -20,6 +21,13 @@ export function useExitInterestDeposit(input: { privateAddress: string }) {
       void exitOne({
         ...session,
         deposit,
+        privateAddress: input.privateAddress,
+      });
+    },
+    exitGroup(deposits: SavedInterestDeposit[]) {
+      void exitGroup({
+        ...session,
+        deposits,
         privateAddress: input.privateAddress,
       });
     },
@@ -92,6 +100,52 @@ async function exitOne(input: {
         chainIndex: input.deposit.chainIndex,
       }),
       deposit: input.deposit,
+    });
+  } catch (error: unknown) {
+    input.setFailure(messageOf(error, input.failedLabel));
+  } finally {
+    input.busy.current = false;
+    input.setExiting(false);
+  }
+}
+
+async function exitGroup(input: {
+  deposits: SavedInterestDeposit[];
+  privateAddress: string;
+  busy: { current: boolean };
+  setExiting: (exiting: boolean) => void;
+  setFailure: (failure: string | undefined) => void;
+  dispatch: AppDispatch;
+  walletPublicKey: string;
+  ensureWalletScalar: (privateAddress?: string) => Promise<string>;
+  assets: Array<{ assetId: string; decimals?: number | null }>;
+  storedScalars: string[];
+  failedLabel: string;
+}): Promise<void> {
+  const deposit = input.deposits.find((item) => item.protocolId === "xccy");
+  if (input.busy.current || !deposit) {
+    return;
+  }
+  input.busy.current = true;
+  input.setExiting(true);
+  input.setFailure(undefined);
+  try {
+    await runExitXccyTokenGroup({
+      dispatch: input.dispatch,
+      walletPublicKey: input.walletPublicKey,
+      privateAddress: input.privateAddress,
+      decimals: decimalsFor(input.assets, deposit.assetId),
+      spendScalarHex: await spendScalarOwningXccy({
+        spendScalarHexes: [
+          await input.ensureWalletScalar(input.privateAddress),
+          ...input.storedScalars,
+        ],
+        account: deposit.account,
+        marketId: deposit.marketId ?? deposit.blendPool,
+        token: deposit.reserve,
+        chainIndex: deposit.chainIndex,
+      }),
+      deposits: input.deposits.filter((item) => item.protocolId === "xccy"),
     });
   } catch (error: unknown) {
     input.setFailure(messageOf(error, input.failedLabel));

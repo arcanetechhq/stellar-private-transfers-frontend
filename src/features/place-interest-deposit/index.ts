@@ -4,4 +4,4 @@ export { usePlaceXccyInterestDeposit } from "./model/use-place-xccy";
 export { usePlacementBalance } from "./model/use-placement-balance";
 export { useExitInterestDeposit } from "./model/use-exit-interest-deposit";
 export { useReturnInterestDeposit } from "./model/use-return-interest-deposit";
-export { xccyExitControl } from "./lib/xccy-exit-control";
+export { xccyExitControl, xccyGroupExitControl } from "./lib/xccy-exit-control";

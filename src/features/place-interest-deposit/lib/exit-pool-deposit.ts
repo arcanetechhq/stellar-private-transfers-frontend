@@ -1,6 +1,14 @@
-import { depositTransaction } from "@arcanetech/privacy-sdk-xccy";
+import {
+  depositBatchTransaction,
+  depositTransaction,
+  type ExitBatchLeg,
+} from "@arcanetech/privacy-sdk-xccy";
 import type { StellarPreparedOperation } from "@arcanetech/privacy-sdk-stellar";
-import { contractBytes, hexBytes } from "@/entities/interest-deposit";
+import {
+  contractBytes,
+  hexBytes,
+  type SavedInterestDeposit,
+} from "@/entities/interest-deposit";
 import { xccyAdapterContractId, xccyRelayAccount } from "@/shared/config/xccy-placement";
 import { mapPrivacySdkErrors } from "@/shared/lib/privacy-sdk/map-privacy-sdk-errors";
 import { getPrivacySdkClientOrThrow } from "@/shared/lib/privacy-sdk/transact-context";
@@ -13,6 +21,7 @@ import { relayPorts, rowDisplay, type ExitContext } from "./exit-context";
 import { readInterestDepositRelayClock } from "./interest-deposit-relay";
 import { returnDepositIntent } from "./return-deposit-intent";
 import { marketIdBytes } from "./spend-scalar-for-xccy";
+import { displayFromBaseUnits } from "./token-base-units";
 
 const SIGNATURE_LEDGER_WINDOW = 100_000;
 const KYT_SIGNATURE_BYTES = 64;
@@ -29,6 +38,34 @@ export async function depositCreditedPayout(input: {
     walletPublicKey: input.context.walletPublicKey,
     prepared,
     display: rowDisplay(input.context, "deposit"),
+  });
+  return submitted.txId;
+}
+
+export async function depositCreditedBatch(input: {
+  context: ExitContext;
+  deposits: SavedInterestDeposit[];
+  amount: bigint;
+}): Promise<string> {
+  const prepared = await prepareDeposit(input.context, input.amount);
+  const envelope = await signBatchDeposit({ ...input, prepared });
+  const submitted = await routePreparedTransact({
+    placementEnvelope: envelope,
+    ports: relayPorts(input.context),
+    walletPublicKey: input.context.walletPublicKey,
+    prepared,
+    display: {
+      kind: "deposit",
+      assetId: input.context.deposit.assetId,
+      amountDisplay: Number(
+        displayFromBaseUnits({
+          baseUnits: input.amount,
+          decimals: input.context.decimals,
+        }),
+      ),
+      counterparty: input.context.privateAddress.trim(),
+      senderPrivateAddress: input.context.privateAddress.trim(),
+    },
   });
   return submitted.txId;
 }
@@ -81,6 +118,44 @@ async function signDeposit(input: {
     applicationIdHints: artifacts.applicationIdsPlaintext,
   });
   return signed.envelope;
+}
+
+async function signBatchDeposit(input: {
+  context: ExitContext;
+  deposits: SavedInterestDeposit[];
+  amount: bigint;
+  prepared: StellarPreparedOperation;
+}): Promise<string> {
+  const artifacts = requiredArtifacts(input.prepared);
+  const network = getDefaultStellarNetworkConfig();
+  const clock = await readInterestDepositRelayClock(network.sorobanRpcUrl);
+  const signed = await depositBatchTransaction({
+    legs: input.deposits.map((deposit) => batchLeg(input.context, deposit)),
+    adapterContractId: xccyAdapterContractId(),
+    relayAccount: xccyRelayAccount(),
+    networkPassphrase: network.networkPassphrase,
+    sourceSequence: clock.sourceSequence,
+    signatureExpirationLedger: clock.ledger + SIGNATURE_LEDGER_WINDOW,
+    amount: input.amount,
+    publicSignals: artifacts.publicHex,
+    ciphertext: hexBytes(artifacts.ciphertextHex),
+    proof: hexBytes(artifacts.proofHex),
+    token: input.context.deposit.reserve,
+    poolContractId: getRequiredPrivacyPoolContractId(),
+    kytExpirationLedger: clock.ledger + SIGNATURE_LEDGER_WINDOW,
+    kytSignature: new Uint8Array(KYT_SIGNATURE_BYTES),
+    applicationIdHints: artifacts.applicationIdsPlaintext,
+  });
+  return signed.envelope;
+}
+
+function batchLeg(context: ExitContext, deposit: SavedInterestDeposit): ExitBatchLeg {
+  return {
+    spendScalar: hexBytes(context.spendScalarHex),
+    marketId: marketIdBytes(deposit.marketId ?? deposit.blendPool),
+    tokenContractId: contractBytes(deposit.reserve),
+    chainIndex: deposit.chainIndex,
+  };
 }
 
 function requiredArtifacts(prepared: StellarPreparedOperation): {

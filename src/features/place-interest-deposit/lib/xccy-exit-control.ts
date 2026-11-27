@@ -18,6 +18,38 @@ export function xccyExitControl(input: {
   return "inactive";
 }
 
+export function xccyGroupExitControl(input: {
+  positions: ReadonlyArray<{
+    underlying: number;
+    exitTime?: string;
+    creditedPayout?: string;
+  }>;
+  nowSeconds: bigint;
+}): "inactive" | "ready" {
+  for (const position of input.positions) {
+    if (positionIsReady(position, input.nowSeconds)) {
+      return "ready";
+    }
+  }
+  return "inactive";
+}
+
+function positionIsReady(
+  position: { underlying: number; exitTime?: string; creditedPayout?: string },
+  nowSeconds: bigint,
+): boolean {
+  return (
+    xccyExitControl({
+      underlying: position.underlying,
+      exitTime: position.exitTime,
+      ...(position.creditedPayout === undefined
+        ? {}
+        : { creditedPayout: position.creditedPayout }),
+      nowSeconds,
+    }) === "ready"
+  );
+}
+
 function hasCredit(creditedPayout: string | undefined): boolean {
   return creditedPayout !== undefined && BigInt(creditedPayout) > 0n;
 }

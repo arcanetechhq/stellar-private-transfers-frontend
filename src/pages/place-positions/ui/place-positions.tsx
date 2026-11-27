@@ -81,6 +81,10 @@ export function PlacePositions() {
             emptyLabel={translate("emptyPositions")}
             returning={collecting.returning || exiting.exiting}
             onCollectGroup={(group) => {
+              if (group.protocolId === "xccy") {
+                exiting.exitGroup(group.positions);
+                return;
+              }
               void collecting.sendAll(group.positions);
             }}
             onCollect={(position) => {
