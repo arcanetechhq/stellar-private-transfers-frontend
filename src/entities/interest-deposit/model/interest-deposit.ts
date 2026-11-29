@@ -4,7 +4,7 @@ export type SavedInterestDeposit = {
   assetId: string;
   chainIndex: number;
   account: string;
-  blendPool: string;
+  blendPool?: string;
   reserve: string;
   underlying: number;
   txId?: string;
@@ -45,7 +45,7 @@ function mergedInterestDeposit(
     assetId: next.assetId,
     chainIndex: next.chainIndex,
     account: next.account,
-    blendPool: next.blendPool,
+    ...keptBlendPool(next, previous),
     reserve: next.reserve,
     underlying: next.underlying,
     ...keptText({ key: "txId", next: next.txId, previous: previous.txId }),
@@ -62,6 +62,17 @@ function mergedInterestDeposit(
     ...keptText({ key: "depositTx", next: next.depositTx, previous: previous.depositTx }),
     ...keptProtocol(next.protocolId, previous.protocolId),
   };
+}
+
+function keptBlendPool(
+  next: SavedInterestDeposit,
+  previous: SavedInterestDeposit,
+): Partial<SavedInterestDeposit> {
+  if ((next.protocolId ?? previous.protocolId) === "xccy") {
+    return {};
+  }
+  const blendPool = next.blendPool ?? previous.blendPool;
+  return blendPool ? { blendPool } : {};
 }
 
 function keptText(input: {

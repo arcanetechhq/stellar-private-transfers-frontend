@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { usePlaceXccyInterestDeposit } from "@/features/place-interest-deposit";
-import type { XccyMarketOffer } from "@/shared/config/xccy-placement";
+import {
+  usePlaceXccyInterestDeposit,
+  type XccyMarketOffer,
+} from "@/features/place-interest-deposit";
 import "@/shared/styles/placement.css";
 import "@/shared/styles/transfer-flow.css";
 

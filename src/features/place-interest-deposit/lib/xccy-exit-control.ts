@@ -4,7 +4,7 @@ export function xccyExitControl(input: {
   underlying: number;
   exitTime: string | undefined;
   creditedPayout?: string;
-  nowSeconds: bigint;
+  nowSeconds: bigint | undefined;
 }): XccyExitControl {
   if (input.underlying === 0) {
     return "hidden";
@@ -24,7 +24,7 @@ export function xccyGroupExitControl(input: {
     exitTime?: string;
     creditedPayout?: string;
   }>;
-  nowSeconds: bigint;
+  nowSeconds: bigint | undefined;
 }): "inactive" | "ready" {
   for (const position of input.positions) {
     if (positionIsReady(position, input.nowSeconds)) {
@@ -36,7 +36,7 @@ export function xccyGroupExitControl(input: {
 
 function positionIsReady(
   position: { underlying: number; exitTime?: string; creditedPayout?: string },
-  nowSeconds: bigint,
+  nowSeconds: bigint | undefined,
 ): boolean {
   return (
     xccyExitControl({
@@ -54,6 +54,13 @@ function hasCredit(creditedPayout: string | undefined): boolean {
   return creditedPayout !== undefined && BigInt(creditedPayout) > 0n;
 }
 
-function exitReached(exitTime: string | undefined, nowSeconds: bigint): boolean {
-  return exitTime !== undefined && BigInt(exitTime) <= nowSeconds;
+function exitReached(
+  exitTime: string | undefined,
+  nowSeconds: bigint | undefined,
+): boolean {
+  return (
+    exitTime !== undefined &&
+    nowSeconds !== undefined &&
+    BigInt(exitTime) <= nowSeconds
+  );
 }

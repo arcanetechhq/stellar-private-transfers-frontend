@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { InterestDepositGroup } from "@/entities/interest-deposit";
-import { xccyGroupExitControl } from "@/features/place-interest-deposit";
+import { useLedgerCloseSeconds, xccyGroupExitControl } from "@/features/place-interest-deposit";
 import { BLEND_LOGO_URL, XCCY_LOGO_URL } from "@/shared/config/placement-protocols";
 import { AssetRowIcon } from "@/shared/ui/asset-row-icon";
 import { ProtocolMark } from "@/shared/ui/protocol-mark";
@@ -85,7 +84,7 @@ function GroupCollect(input: {
   label: string;
   onCollectGroup: (group: NamedGroup) => void;
 }) {
-  const nowSeconds = useGroupClock(input.group.protocolId === "xccy");
+  const nowSeconds = useLedgerCloseSeconds(input.group.protocolId === "xccy");
   const xccy = input.group.protocolId === "xccy";
   const groupExit = xccy
     ? xccyGroupExitControl({
@@ -108,26 +107,4 @@ function GroupCollect(input: {
       {input.label}
     </button>
   );
-}
-
-const GROUP_CLOCK_MS = 1000;
-
-function useGroupClock(enabled: boolean): bigint {
-  const [now, setNow] = useState(currentSeconds);
-  useEffect(() => {
-    if (!enabled) {
-      return;
-    }
-    const timer = setInterval(() => {
-      setNow(currentSeconds());
-    }, GROUP_CLOCK_MS);
-    return () => {
-      clearInterval(timer);
-    };
-  }, [enabled]);
-  return now;
-}
-
-function currentSeconds(): bigint {
-  return BigInt(Math.floor(Date.now() / 1000));
 }

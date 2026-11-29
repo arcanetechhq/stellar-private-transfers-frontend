@@ -3,14 +3,14 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router";
 import { useGetAssetsQuery } from "@/entities/asset";
 import { selectWalletPublicKey } from "@/entities/wallet";
-import { useWalletPrivateAddress } from "@/features/register-private-address";
+import { useWalletPrivateAddress } from "@/entities/private-address";
 import { useAppDispatch, useAppSelector } from "@/store";
-import { xccyMarkets, type XccyMarketOffer } from "@/shared/config/xccy-placement";
 import { useRequiredFeeDisplay } from "@/shared/lib/protocol-fee/use-required-fee-display";
-import { offeredMarkets } from "../lib/offered-markets";
+import { type XccyMarketOffer } from "../lib/offered-markets";
 import { runPlaceXccyInterestDeposit } from "../lib/run-place-xccy-interest-deposit";
 import { belowDustFloor, tokenBaseUnits } from "../lib/token-base-units";
 import { usePlacementBalance } from "./use-placement-balance";
+import { useXccyMarketOffers } from "./use-xccy-books";
 
 const DEFAULT_DECIMALS = 7;
 
@@ -48,22 +48,12 @@ function useXccyForm() {
   const [chosenMarket, setChosenMarket] = useState("");
   const [placing, setPlacing] = useState(false);
   const [failure, setFailure] = useState<string | undefined>();
-  const markets = offeredMarkets({
-    markets: xccyMarkets(),
-    assetId,
-    now: Date.now(),
-  });
-  const selected = markets.find((market) => market.marketId === chosenMarket) ?? markets[0];
   const decimals = asset?.decimals ?? DEFAULT_DECIMALS;
+  const markets = useXccyMarketOffers({ assetId, amount, decimals });
+  const selected = selectedMarket(markets, chosenMarket);
   const units = tokenBaseUnits({ amount, decimals });
   const dust = isDust(units);
-  const fee = useRequiredFeeDisplay({
-    kind: "withdraw",
-    amount: amount.trim().length > 0 ? amount : "1",
-    feeAsset: asset?.clientContract,
-    decimals: asset?.decimals,
-    ticker: assetId.toUpperCase(),
-  });
+  const fee = usePlacementFee({ amount, asset, assetId });
 
   return {
     view: {
@@ -97,6 +87,27 @@ function useXccyForm() {
       setFailure,
     },
   };
+}
+
+function selectedMarket(
+  markets: XccyMarketOffer[],
+  chosenMarket: string,
+): XccyMarketOffer | undefined {
+  return markets.find((market) => market.marketId === chosenMarket) ?? markets[0];
+}
+
+function usePlacementFee(input: {
+  amount: string;
+  asset: { clientContract?: string; decimals?: number } | undefined;
+  assetId: string;
+}) {
+  return useRequiredFeeDisplay({
+    kind: "withdraw",
+    amount: input.amount.trim().length > 0 ? input.amount : "1",
+    feeAsset: input.asset?.clientContract,
+    decimals: input.asset?.decimals,
+    ticker: input.assetId.toUpperCase(),
+  });
 }
 
 function useXccySubmit() {

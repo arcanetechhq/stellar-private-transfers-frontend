@@ -1,4 +1,4 @@
-import { createAppRelayPorts } from "@/features/submit-private-operation";
+import { createAppRelayPorts } from "@/shared/lib/protocol-relay";
 import type { SavedInterestDeposit } from "@/entities/interest-deposit";
 import type { AppDispatch } from "@/store";
 import type { ProtocolRelayPorts, SafeDisplayMetadata } from "@/shared/lib/protocol-relay";

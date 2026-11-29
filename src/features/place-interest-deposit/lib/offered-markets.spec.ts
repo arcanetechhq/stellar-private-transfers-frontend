@@ -1,48 +1,54 @@
-import type { XccyMarketOffer } from "@/shared/config/xccy-placement";
+import type { XccyMarketIdentity } from "@/shared/config/xccy-placement";
 import { offeredMarkets } from "./offered-markets";
 
-const NOW = 1_700_000_100;
-const OPEN_FOR = 10;
-const LONGER_OPEN_FOR = 20;
-const ALREADY_CLOSED = 10;
 const TOKEN = "CTOKEN";
 
 describe("offered Markets", () => {
-  it("keeps two open Markets of one token as separate choices", () => {
-    const seven = market("seven", { closingStart: NOW + OPEN_FOR });
-    const thirty = market("thirty", { closingStart: NOW + LONGER_OPEN_FOR });
-    const closed = market("closed", {
-      termStart: NOW - ALREADY_CLOSED,
-      closingStart: NOW,
-    });
-    const unapproved = market("unapproved", { approved: false });
+  it("offers the LockYield book and drops a market that was not read", () => {
+    const seven = identity("seven");
+    const thirty = identity("thirty");
+    const unread = {
+      ...identity("unread"),
+      feeBuffer: "0",
+      quote: "100",
+      tokenListed: true,
+      marketListed: true,
+      approved: true,
+      termStart: 0,
+      closingStart: 9_999_999_999_999,
+    };
 
     expect(
       offeredMarkets({
-        markets: [seven, thirty, closed, unapproved],
+        markets: [seven, thirty, unread],
+        books: [
+          book({ marketId: "seven", feeBuffer: "2500", quote: "42" }),
+          book({ marketId: "thirty", feeBuffer: "1800", quote: "77" }),
+        ],
         assetId: "usdc",
-        now: NOW,
-      }).map((item) => item.marketId),
-    ).toEqual(["seven", "thirty"]);
+      }),
+    ).toEqual([
+      { ...seven, ...book({ marketId: "seven", feeBuffer: "2500", quote: "42" }) },
+      { ...thirty, ...book({ marketId: "thirty", feeBuffer: "1800", quote: "77" }) },
+    ]);
   });
 });
 
-function market(
-  marketId: string,
-  overrides: Partial<XccyMarketOffer> = {},
-): XccyMarketOffer {
+function identity(marketId: string): XccyMarketIdentity {
   return {
     assetId: "usdc",
     token: TOKEN,
     marketId,
     name: marketId,
-    termStart: NOW - 1,
-    closingStart: NOW + OPEN_FOR,
-    tokenListed: true,
-    marketListed: true,
-    approved: true,
-    feeBuffer: "25",
-    quote: "100",
-    ...overrides,
+  };
+}
+
+function book(input: { marketId: string; feeBuffer: string; quote: string }) {
+  return {
+    marketId: input.marketId,
+    feeBuffer: input.feeBuffer,
+    quote: input.quote,
+    termStart: "100",
+    closingStart: "500",
   };
 }

@@ -89,3 +89,35 @@ describe("saved Interest Deposits", () => {
     expect(replaced.items[0]?.underlying).toBe(UNDERLYING + 1);
   });
 });
+
+describe("xccy Interest Deposit market", () => {
+  it("stores an xccy market without a blend pool", () => {
+    const placed = interestDepositReducer(
+      undefined,
+      addInterestDeposit({
+        assetId: USDC,
+        chainIndex: CHAIN_INDEX,
+        account: ACCOUNT,
+        reserve: RESERVE,
+        underlying: UNDERLYING,
+        protocolId: "xccy",
+        marketId: "aa",
+        blendPool: "aa",
+      }),
+    );
+    const saved = interestDepositReducer(
+      placed,
+      addInterestDeposit({
+        assetId: USDC,
+        chainIndex: CHAIN_INDEX,
+        account: ACCOUNT,
+        reserve: RESERVE,
+        underlying: UNDERLYING,
+        protocolId: "xccy",
+        marketId: "aa",
+      }),
+    );
+    expect(saved.items[0]?.marketId).toBe("aa");
+    expect(saved.items[0]?.blendPool).toBeUndefined();
+  });
+});

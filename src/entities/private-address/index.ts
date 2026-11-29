@@ -28,5 +28,13 @@ export {
   type CreatePrivateAddressErrorKind,
   type CreatePrivateAddressStatus,
 } from "./lib/run-wallet-create-private-address-flow";
+export {
+  useWalletPrivateAddress,
+  WalletPrivateAddressContext,
+} from "./model/wallet-private-address-context";
+export type {
+  WalletPrivateAddressContextValue,
+  WalletRegistryStatus,
+} from "./model/wallet-private-address-context";
 export { isValidPrivateAddressString } from "@/shared/lib/private-address/validate-private-address";
 export { PrivateAddressDisplay } from "./ui/private-address-display";

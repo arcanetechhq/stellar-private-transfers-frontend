@@ -15,7 +15,6 @@ const XCCY: SavedInterestDeposit = {
   assetId: "usdc",
   chainIndex: 0,
   account: "G-XCCY",
-  blendPool: "market",
   reserve: "CUSDC",
   underlying: 10,
   protocolId: "xccy",

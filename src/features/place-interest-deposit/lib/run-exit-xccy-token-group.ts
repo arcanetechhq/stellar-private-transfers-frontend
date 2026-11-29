@@ -25,6 +25,7 @@ import {
   type OpenedInterestDeposit,
 } from "./exit-context";
 import { readInterestDepositRelayClock } from "./interest-deposit-relay";
+import { readLedgerCloseSeconds } from "./ledger-close";
 import { marketIdBytes } from "./spend-scalar-for-xccy";
 import { displayFromBaseUnits } from "./token-base-units";
 
@@ -41,9 +42,12 @@ export async function runExitXccyTokenGroup(input: {
   if (input.walletPublicKey.trim().length === 0) {
     throw new Error("Connect a wallet before exiting.");
   }
+  const ledgerTime = await readLedgerCloseSeconds(
+    getDefaultStellarNetworkConfig().sorobanRpcUrl,
+  );
   await runExitClick({
     read: () => readGroup(input),
-    ledgerTime: BigInt(Math.floor(Date.now() / 1000)),
+    ledgerTime,
     settle: (records) => settleGroup(input, records),
     deposit: (records, amount) => depositGroup({ group: input, records, amount }),
   });
@@ -198,7 +202,6 @@ function remember(input: {
       assetId: input.deposit.assetId,
       chainIndex: input.deposit.chainIndex,
       account: input.deposit.account,
-      blendPool: input.deposit.blendPool,
       reserve: input.deposit.reserve,
       underlying: Number(display),
       protocolId: "xccy",
@@ -228,7 +231,11 @@ function readOpened(deposit: SavedInterestDeposit): Promise<OpenedInterestDeposi
 }
 
 function marketOf(deposit: SavedInterestDeposit): string {
-  return deposit.marketId ?? deposit.blendPool;
+  const marketId = deposit.marketId ?? deposit.blendPool;
+  if (!marketId) {
+    throw new Error("Interest Deposit market is missing.");
+  }
+  return marketId;
 }
 
 function anchorOf(deposits: SavedInterestDeposit[]): SavedInterestDeposit {

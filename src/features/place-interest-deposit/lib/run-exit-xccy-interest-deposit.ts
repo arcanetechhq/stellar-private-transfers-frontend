@@ -25,6 +25,7 @@ import {
   type OpenedInterestDeposit,
 } from "./exit-context";
 import { readInterestDepositRelayClock } from "./interest-deposit-relay";
+import { readLedgerCloseSeconds } from "./ledger-close";
 import { marketIdBytes } from "./spend-scalar-for-xccy";
 import { displayFromBaseUnits } from "./token-base-units";
 
@@ -43,11 +44,14 @@ export async function runExitXccyInterestDeposit(input: {
   }
   const context: ExitContext = {
     ...input,
-    marketId: input.deposit.marketId ?? input.deposit.blendPool,
+    marketId: marketOf(input.deposit),
   };
+  const ledgerTime = await readLedgerCloseSeconds(
+    getDefaultStellarNetworkConfig().sorobanRpcUrl,
+  );
   await runExitClick({
     read: () => readExitRecord(context),
-    ledgerTime: BigInt(Math.floor(Date.now() / 1000)),
+    ledgerTime,
     settle: (records) => settleOne(context, records),
     deposit: (records, amount) => depositOne({ context, records, amount }),
   });
@@ -157,7 +161,6 @@ function rememberExit(input: {
       assetId: input.context.deposit.assetId,
       chainIndex: input.context.deposit.chainIndex,
       account: input.context.deposit.account,
-      blendPool: input.context.deposit.blendPool,
       reserve: input.context.deposit.reserve,
       underlying: Number(display),
       protocolId: "xccy",
@@ -172,6 +175,14 @@ function rememberExit(input: {
       ...(input.recipient ? { recipient: input.recipient } : {}),
     }),
   );
+}
+
+function marketOf(deposit: SavedInterestDeposit): string {
+  const marketId = deposit.marketId ?? deposit.blendPool;
+  if (!marketId) {
+    throw new Error("Interest Deposit market is missing.");
+  }
+  return marketId;
 }
 
 function requireOneRecord(context: ExitContext, records: readonly ExitRecord[]): void {

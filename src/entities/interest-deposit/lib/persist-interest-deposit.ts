@@ -4,6 +4,13 @@ function storageKey(publicKey: string): string {
   return `stellar-payment-interest-deposit-v1:${publicKey}`;
 }
 
+function hasMarket(record: Partial<SavedInterestDeposit>): boolean {
+  if (record.protocolId === "xccy") {
+    return typeof record.marketId === "string";
+  }
+  return typeof record.blendPool === "string";
+}
+
 function isSavedInterestDeposit(value: unknown): value is SavedInterestDeposit {
   if (typeof value !== "object" || value === null) {
     return false;
@@ -13,7 +20,7 @@ function isSavedInterestDeposit(value: unknown): value is SavedInterestDeposit {
     typeof record.assetId === "string" &&
     typeof record.chainIndex === "number" &&
     typeof record.account === "string" &&
-    typeof record.blendPool === "string" &&
+    hasMarket(record) &&
     typeof record.reserve === "string" &&
     typeof record.underlying === "number"
   );

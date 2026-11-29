@@ -36,6 +36,16 @@ describe("one Interest Deposit exit control", () => {
     ).toBe("ready");
   });
 
+  it("stays inactive until the ledger close time is known", () => {
+    expect(
+      xccyExitControl({
+        underlying: 10,
+        exitTime: EXIT_TIME,
+        nowSeconds: undefined,
+      }),
+    ).toBe("inactive");
+  });
+
   it("is gone when the amount is zero", () => {
     expect(
       xccyExitControl({

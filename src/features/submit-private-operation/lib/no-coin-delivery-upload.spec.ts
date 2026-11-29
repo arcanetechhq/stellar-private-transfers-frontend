@@ -1,4 +1,4 @@
-jest.mock("./persist-if-current-wallet.js", () => ({
+jest.mock("@/shared/lib/protocol-relay/persist-if-current-wallet", () => ({
   persistIfCurrentWallet: jest.fn(),
 }));
 
@@ -7,10 +7,13 @@ jest.mock("@/entities/transaction", () => ({
   buildUserTransaction: jest.fn(),
 }));
 
-jest.mock("@/shared/lib/protocol-relay", () => ({
+jest.mock("@/shared/lib/protocol-relay/bind-protocol-relay-ports", () => ({
   bindProtocolRelayPorts: (input: {
     drainDeliveries: () => Promise<undefined>;
   }) => input,
+}));
+
+jest.mock("@/shared/lib/protocol-relay/direct-submitter-registry", () => ({
   readDirectSubmitter: () => undefined,
 }));
 

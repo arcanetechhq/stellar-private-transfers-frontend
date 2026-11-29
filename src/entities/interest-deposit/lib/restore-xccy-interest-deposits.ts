@@ -8,7 +8,7 @@ import type { SavedInterestDeposit } from "../model/interest-deposit";
 import {
   xccyAdapterContractId,
   xccyRelayAccount,
-  type XccyMarketOffer,
+  type XccyMarketIdentity,
 } from "@/shared/config/xccy-placement";
 import { getDefaultStellarNetworkConfig } from "@/shared/stellar/stellar-network-environment";
 import { contractBytes, hexBytes } from "./placement-account";
@@ -16,7 +16,7 @@ import { fromMinor } from "./placement-amount";
 
 export async function restoreOpenedXccyInterestDeposits(input: {
   spendScalarHexes: string[];
-  markets: XccyMarketOffer[];
+  markets: XccyMarketIdentity[];
 }): Promise<SavedInterestDeposit[]> {
   if (input.markets.length === 0) {
     return [];
@@ -43,14 +43,13 @@ export async function restoreOpenedXccyInterestDeposits(input: {
 
 function savedDeposit(
   deposit: RestoredInterestDeposit,
-  markets: XccyMarketOffer[],
+  markets: XccyMarketIdentity[],
 ): SavedInterestDeposit {
   const offer = offerFor(markets, deposit);
   return {
     assetId: offer.assetId,
     chainIndex: deposit.chainIndex,
     account: deposit.account,
-    blendPool: offer.marketId,
     reserve: offer.token,
     underlying: Number(fromMinor(rowAmount(deposit))),
     protocolId: "xccy",
@@ -73,9 +72,9 @@ function rowAmount(deposit: RestoredInterestDeposit): bigint {
 }
 
 function offerFor(
-  markets: XccyMarketOffer[],
+  markets: XccyMarketIdentity[],
   query: Pick<InterestDepositQuery, "marketId" | "tokenContractId">,
-): XccyMarketOffer {
+): XccyMarketIdentity {
   const match = markets.find(
     (offer) =>
       sameBytes(hexBytes(offer.marketId), query.marketId) &&

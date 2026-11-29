@@ -5,7 +5,6 @@ import {
   readInterestDepositRecorded,
 } from "@arcanetech/privacy-sdk-xccy";
 import type { StellarPreparedOperation } from "@arcanetech/privacy-sdk-stellar";
-import { Buffer } from "buffer";
 import { addInterestDeposit, contractBytes, hexBytes } from "@/entities/interest-deposit";
 import type { AppDispatch } from "@/store";
 import { mapPrivacySdkErrors } from "@/shared/lib/privacy-sdk/map-privacy-sdk-errors";
@@ -16,6 +15,7 @@ import {
 } from "@/shared/stellar/stellar-network-environment";
 import { xccyAdapterContractId, xccyRelayAccount } from "@/shared/config/xccy-placement";
 import { readInterestDepositRelayClock } from "./interest-deposit-relay";
+import { marketIdBytes } from "./spend-scalar-for-xccy";
 import { submitXccyPlacement } from "./submit-xccy-placement";
 import { belowDustFloor, tokenBaseUnits } from "./token-base-units";
 
@@ -68,7 +68,6 @@ export async function runPlaceXccyInterestDeposit(input: {
       assetId: input.assetId,
       chainIndex: next.chainIndex,
       account,
-      blendPool: input.marketId,
       reserve: input.token,
       underlying: Number(input.amountDisplay),
       protocolId: "xccy",
@@ -153,6 +152,8 @@ async function signPlacement(input: {
   prepared: StellarPreparedOperation;
   units: bigint;
   chainIndex: number;
+  assetId: string;
+  issuer: string;
 }): Promise<string> {
   const artifacts = requiredArtifacts(input.prepared);
   const network = getDefaultStellarNetworkConfig();
@@ -177,8 +178,25 @@ async function signPlacement(input: {
     kytSignature: new Uint8Array(KYT_SIGNATURE_BYTES),
     applicationIdHints: artifacts.applicationIdsPlaintext,
     chainIndex: input.chainIndex,
+    ...trustlineFor(input),
   });
   return placement.envelope;
+}
+
+function trustlineFor(input: {
+  assetId: string;
+  issuer: string;
+}): { trustline: { assetCode: string; issuer: string } } | Record<string, never> {
+  const issuer = input.issuer.trim();
+  if (issuer.length === 0) {
+    return {};
+  }
+  return {
+    trustline: {
+      assetCode: input.assetId.toUpperCase(),
+      issuer,
+    },
+  };
 }
 
 function requiredArtifacts(prepared: StellarPreparedOperation): {
@@ -202,8 +220,4 @@ function requiredArtifacts(prepared: StellarPreparedOperation): {
     proofHex: artifacts.proofHex,
     applicationIdsPlaintext: artifacts.applicationIdsPlaintext,
   };
-}
-
-function marketIdBytes(marketId: string): Uint8Array {
-  return Uint8Array.from(Buffer.from(marketId.replace(/^0x/iu, ""), "hex"));
 }

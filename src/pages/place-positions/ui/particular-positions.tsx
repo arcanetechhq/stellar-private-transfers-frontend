@@ -1,15 +1,12 @@
 import { ChevronDown } from "lucide-react";
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { SavedInterestDeposit } from "@/entities/interest-deposit";
-import { xccyExitControl } from "@/features/place-interest-deposit";
+import { useLedgerCloseSeconds, xccyExitControl } from "@/features/place-interest-deposit";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/shared/ui/collapsible";
-
-const EXIT_CLOCK_MS = 1000;
 
 type ParticularPositionsProperties = {
   positions: SavedInterestDeposit[];
@@ -54,7 +51,9 @@ function PositionLine(input: {
   onCollect: (position: SavedInterestDeposit) => void;
 }) {
   const { t: translate } = useTranslation("placement");
-  const nowSeconds = useExitSeconds(input.position);
+  const nowSeconds = useLedgerCloseSeconds(
+    input.position.protocolId === "xccy" && input.position.underlying !== 0,
+  );
   const amount = String(input.position.underlying);
   const xccy = input.position.protocolId === "xccy";
   return (
@@ -110,7 +109,7 @@ function XccyFacts(input: { position: SavedInterestDeposit }) {
 function PositionAction(input: {
   position: SavedInterestDeposit;
   amount: string;
-  nowSeconds: bigint;
+  nowSeconds: bigint | undefined;
   returning: boolean;
   collectLabel: string;
   exitLabel: string;
@@ -148,7 +147,7 @@ function PositionAction(input: {
 
 function XccyExit(input: {
   position: SavedInterestDeposit;
-  nowSeconds: bigint;
+  nowSeconds: bigint | undefined;
   returning: boolean;
   exitLabel: string;
   onCollect: (position: SavedInterestDeposit) => void;
@@ -178,27 +177,6 @@ function XccyExit(input: {
       {input.exitLabel}
     </button>
   );
-}
-
-function useExitSeconds(position: SavedInterestDeposit): bigint {
-  const [now, setNow] = useState(currentSeconds);
-  const open = position.protocolId === "xccy" && position.underlying !== 0;
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-    const timer = setInterval(() => {
-      setNow(currentSeconds());
-    }, EXIT_CLOCK_MS);
-    return () => {
-      clearInterval(timer);
-    };
-  }, [open]);
-  return now;
-}
-
-function currentSeconds(): bigint {
-  return BigInt(Math.floor(Date.now() / 1000));
 }
 
 function creditedDisplay(position: SavedInterestDeposit): string | undefined {

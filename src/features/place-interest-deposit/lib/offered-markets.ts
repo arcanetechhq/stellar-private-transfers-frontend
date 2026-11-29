@@ -1,29 +1,24 @@
-import type { XccyMarketOffer } from "@/shared/config/xccy-placement";
+import type { XccyMarketIdentity } from "@/shared/config/xccy-placement";
 
-export type { XccyMarketOffer } from "@/shared/config/xccy-placement";
+export type XccyMarketOffer = XccyMarketIdentity & {
+  feeBuffer: string;
+  quote: string;
+  termStart: string;
+  closingStart: string;
+};
 
 export function offeredMarkets(input: {
-  markets: XccyMarketOffer[];
+  markets: XccyMarketIdentity[];
+  books: ReadonlyArray<{ marketId: string } & Omit<XccyMarketOffer, keyof XccyMarketIdentity>>;
   assetId: string;
-  now: number;
 }): XccyMarketOffer[] {
-  return input.markets.filter((market) =>
-    marketIsOpen({ market, assetId: input.assetId, now: input.now }),
-  );
-}
-
-function marketIsOpen(input: {
-  market: XccyMarketOffer;
-  assetId: string;
-  now: number;
-}): boolean {
-  const { market } = input;
-  return (
-    market.assetId === input.assetId &&
-    input.now >= market.termStart &&
-    input.now < market.closingStart &&
-    market.tokenListed &&
-    market.marketListed &&
-    market.approved
-  );
+  const offers: XccyMarketOffer[] = [];
+  for (const market of input.markets) {
+    const book = input.books.find((item) => item.marketId === market.marketId);
+    if (market.assetId !== input.assetId || !book) {
+      continue;
+    }
+    offers.push({ ...market, ...book });
+  }
+  return offers;
 }
