@@ -15,13 +15,13 @@
     "node": ">=20.10.0"
   },
   "dependencies": {
-    "@arcanetech/privacy-sdk-blend": "file:../privacy-layer-sdk/packages/integrations/blend",
-    "@arcanetech/privacy-sdk-xccy": "file:../privacy-layer-sdk/packages/integrations/xccy",
+    "@arcanetech/privacy-sdk-blend": "0.1.1",
+    "@arcanetech/privacy-sdk-xccy": "0.1.1",
     "@arcanetech/privacy-sdk-core": "0.5.0",
     "@arcanetech/privacy-sdk-data-layer": "^1.0.0",
     "@arcanetech/privacy-sdk-relay": "0.2.4",
     "@arcanetech/privacy-sdk-state-redux": "0.2.5",
-    "@arcanetech/privacy-sdk-stellar": "0.8.4",
+    "@arcanetech/privacy-sdk-stellar": "0.8.5",
     "@creit-tech/stellar-wallets-kit": "npm:@jsr/creit-tech__stellar-wallets-kit@2.6.0",
     "@noble/hashes": "^2.2.0",
     "@radix-ui/react-accordion": "1.2.3",
