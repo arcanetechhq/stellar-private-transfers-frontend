@@ -53,7 +53,13 @@ function useXccyForm() {
   const selected = selectedMarket(markets, chosenMarket);
   const units = tokenBaseUnits({ amount, decimals });
   const dust = isDust(units);
-  const fee = usePlacementFee({ amount, asset, assetId });
+  const fee = useRequiredFeeDisplay({
+    kind: "withdraw",
+    amount,
+    feeAsset: asset?.clientContract,
+    decimals: asset?.decimals,
+    ticker: assetId.toUpperCase(),
+  });
 
   return {
     view: {
@@ -93,21 +99,9 @@ function selectedMarket(
   markets: XccyMarketOffer[],
   chosenMarket: string,
 ): XccyMarketOffer | undefined {
-  return markets.find((market) => market.marketId === chosenMarket) ?? markets[0];
-}
-
-function usePlacementFee(input: {
-  amount: string;
-  asset: { clientContract?: string; decimals?: number } | undefined;
-  assetId: string;
-}) {
-  return useRequiredFeeDisplay({
-    kind: "withdraw",
-    amount: input.amount.trim().length > 0 ? input.amount : "1",
-    feeAsset: input.asset?.clientContract,
-    decimals: input.asset?.decimals,
-    ticker: input.assetId.toUpperCase(),
-  });
+  return (
+    markets.find((market) => market.marketId === chosenMarket) ?? markets[0]
+  );
 }
 
 function useXccySubmit() {
