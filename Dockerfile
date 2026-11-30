@@ -3,7 +3,7 @@ FROM node:24-bookworm AS build
 WORKDIR /app
 COPY .npmrc package.json ./
 COPY generated ./generated
-RUN npm install --ignore-scripts
+RUN npm install --ignore-scripts --legacy-peer-deps
 
 COPY . .
 ARG VITE_API_BASE_URL=__STAND_VITE_API_BASE_URL__
