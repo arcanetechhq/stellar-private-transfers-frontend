@@ -17,10 +17,10 @@ describe("privacy SDK dependency range", () => {
 
   it("depends on the published Blend and xccy packages", () => {
     expect(packageJson.dependencies?.["@arcanetech/privacy-sdk-blend"]).toBe(
-      "0.1.1",
+      "0.1.2",
     );
     expect(packageJson.dependencies?.["@arcanetech/privacy-sdk-xccy"]).toBe(
-      "0.1.1",
+      "0.1.2",
     );
   });
 
@@ -29,7 +29,7 @@ describe("privacy SDK dependency range", () => {
       "0.5.0",
     );
     expect(packageJson.dependencies?.["@arcanetech/privacy-sdk-relay"]).toBe(
-      "0.2.4",
+      "0.2.5",
     );
     expect(
       packageJson.dependencies?.["@arcanetech/privacy-sdk-state-redux"],
