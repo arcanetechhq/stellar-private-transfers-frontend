@@ -1095,3 +1095,44 @@
 .send-success-details-link:hover {
   color: var(--text);
 }
+
+.send-money-continue {
+  display: inline-flex;
+  height: 48px;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-5);
+  background: var(--button-primary-background);
+  color: var(--button-primary-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  transition:
+    background-color 220ms ease,
+    color 220ms ease,
+    border-color 220ms ease;
+}
+
+.send-money-continue:disabled {
+  background: var(--button-disabled-background);
+  color: var(--button-disabled-text);
+  cursor: default;
+  opacity: 1;
+}
+
+.send-money-continue:not(:disabled):hover {
+  background: var(--button-primary-hover-background);
+}
+
+.send-money-continue--inline {
+  height: 40px;
+  width: auto;
+  flex-shrink: 0;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-4);
+}
