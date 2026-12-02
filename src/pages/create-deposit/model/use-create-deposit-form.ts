@@ -36,10 +36,7 @@ export function useCreateDepositForm({
   const publicKey = useAppSelector(selectWalletPublicKey);
   const { privateAddressStpl1, defaultNonce, actionsEnabled } =
     useWalletPrivateAddress();
-  const pickerAssets = useDepositPickerAssets(
-    publicKey,
-    privateAddressStpl1 || undefined,
-  );
+  const pickerAssets = useDepositPickerAssets(publicKey);
 
   const [showTokenPicker, setShowTokenPicker] = useState(false);
   const [selectedToken, setSelectedToken] = useState<
@@ -83,15 +80,17 @@ export function useCreateDepositForm({
   const hasPrivateAddressScalar = true;
   const hasPrivateAddress = true;
 
-  const canSubmit = actionsEnabled && computeDepositCanSubmit({
-    selectedAsset,
-    amount,
-    spendableBalanceStroops,
-    hasPoolContract: depositPoolReady(),
-    hasPrivateAddress,
-    hasPrivateAddressScalar,
-    isSubmitting,
-  });
+  const canSubmit =
+    actionsEnabled &&
+    computeDepositCanSubmit({
+      selectedAsset,
+      amount,
+      spendableBalanceStroops,
+      hasPoolContract: depositPoolReady(),
+      hasPrivateAddress,
+      hasPrivateAddressScalar,
+      isSubmitting,
+    });
 
   return {
     assets: pickerAssets,

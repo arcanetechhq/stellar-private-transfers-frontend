@@ -7,12 +7,14 @@ import {
   type PrivacyPoolService,
   type StellarTransactEnvironment,
 } from "@arcanetech/privacy-sdk-stellar/transact";
+import { bindChangeRecipientToSpendScalar } from "./spend-scalar-change-address.js";
 
 export function wrapTransactEngineToProveAtPrepare(input: {
   engine: StellarTransactEngine;
   environment: StellarTransactEnvironment;
   poolService: PrivacyPoolService;
 }): StellarTransactEngine {
+  const poolService = bindChangeRecipientToSpendScalar(input.poolService);
   return {
     prepare: async (prepared: StellarPreparedOperation) => {
       const afterPrepare = await input.engine.prepare(prepared);
@@ -22,9 +24,10 @@ export function wrapTransactEngineToProveAtPrepare(input: {
       return finalizeSpendOperationAtExecute(
         afterPrepare,
         input.environment,
-        input.poolService,
+        poolService,
       );
     },
-    submit: (prepared, signedPayload) => input.engine.submit(prepared, signedPayload),
+    submit: (prepared, signedPayload) =>
+      input.engine.submit(prepared, signedPayload),
   };
 }

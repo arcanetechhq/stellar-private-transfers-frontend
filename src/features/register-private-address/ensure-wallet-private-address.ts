@@ -14,9 +14,8 @@ type RegistryLookupResult =
   | { status: "unregistered" };
 import { DEFAULT_PRIVATE_ADDRESS_SIGN_NONCE } from "@/shared/lib/privacy-sdk/index.js";
 import { readWalletScalarFromState } from "@/shared/lib/privacy-sdk/read-wallet-scalar-from-state.js";
-import {
-  readStoredPrivateAddressFromSdkState,
-} from "@/shared/lib/privacy-sdk/wallet-private-address-sdk-branch.js";
+import { spendScalarOwnsAddress } from "@/shared/lib/privacy-sdk/spend-scalar-change-address.js";
+import { readStoredPrivateAddressFromSdkState } from "@/shared/lib/privacy-sdk/wallet-private-address-sdk-branch.js";
 import {
   clearWalletPrivateAddressScalarsForOwner,
   readWalletDefaultPrivateAddressNonceFromSdkState,
@@ -24,7 +23,10 @@ import {
   setWalletDefaultPrivateAddressNonceToSdkState,
 } from "@/shared/lib/privacy-sdk/wallet-private-address-sdk-state.js";
 
-function readStoredPrivateAddress(publicKey: string, nonce: string): string | undefined {
+function readStoredPrivateAddress(
+  publicKey: string,
+  nonce: string,
+): string | undefined {
   return readStoredPrivateAddressFromSdkState({
     state: store.getState(),
     owner: publicKey,
@@ -32,13 +34,19 @@ function readStoredPrivateAddress(publicKey: string, nonce: string): string | un
   });
 }
 
-async function ensureDefaultNonce(publicKey: string, nonce: string): Promise<void> {
+async function ensureDefaultNonce(
+  publicKey: string,
+  nonce: string,
+): Promise<void> {
   const existing = readWalletDefaultPrivateAddressNonceFromSdkState({
     state: store.getState(),
     owner: publicKey,
   });
   if (!existing) {
-    await setWalletDefaultPrivateAddressNonceToSdkState({ owner: publicKey, nonce });
+    await setWalletDefaultPrivateAddressNonceToSdkState({
+      owner: publicKey,
+      nonce,
+    });
   }
 }
 
@@ -49,7 +57,10 @@ function resolveRegisteredPrivateAddressEntry(parameters: {
   diskAddress: string | undefined;
 }):
   | { action: "keep"; address: string }
-  | { action: "persist"; entry: { privateAddress: string; createdAt: number } } {
+  | {
+      action: "persist";
+      entry: { privateAddress: string; createdAt: number };
+    } {
   const localAddress = parameters.fromState ?? parameters.diskAddress;
   if (localAddress === parameters.registryAddress) {
     return { action: "keep", address: localAddress };
@@ -87,8 +98,26 @@ export async function syncRegisteredWalletPrivateAddress(parameters: {
   );
   const diskAddress = fromDisk?.privateAddress?.trim();
   const localAddress = fromState ?? diskAddress;
-  if (localAddress && localAddress !== registryAddress) {
-    await clearWalletPrivateAddressScalarsForOwner(store.getState(), trimmedPublicKey);
+  const scalar = readWalletScalarFromState({
+    getState: store.getState,
+    publicKey: trimmedPublicKey,
+    privateAddressStpl1: localAddress ?? "",
+    defaultNonce: trimmedNonce,
+  });
+  const scalarOwnsLocal = Boolean(
+    localAddress &&
+    scalar &&
+    (await spendScalarOwnsAddress(localAddress, scalar)),
+  );
+  if (scalarOwnsLocal && localAddress) {
+    await ensureDefaultNonce(trimmedPublicKey, trimmedNonce);
+    return localAddress;
+  }
+  if (localAddress && localAddress !== registryAddress && !scalarOwnsLocal) {
+    await clearWalletPrivateAddressScalarsForOwner(
+      store.getState(),
+      trimmedPublicKey,
+    );
   }
   const resolved = resolveRegisteredPrivateAddressEntry({
     registryAddress,

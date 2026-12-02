@@ -1,3 +1,5 @@
+import { currentSpendKeyOnboarding } from "./spend-key-kyt-onboarding.js";
+
 const KYT_INSPECT_PATH = "/kyt/passages/inspect";
 
 function readRequestUrl(input: RequestInfo | URL): string {
@@ -34,10 +36,36 @@ function buildHtmlAsJsonResponse(status: number, preview: string): Response {
   );
 }
 
+function withSpendKeyOnboarding(
+  input: RequestInfo | URL,
+  init: RequestInit | undefined,
+): RequestInit | undefined {
+  const pending = currentSpendKeyOnboarding();
+  if (!pending || !readRequestUrl(input).includes(KYT_INSPECT_PATH)) {
+    return init;
+  }
+  if (typeof init?.body !== "string") {
+    return init;
+  }
+  try {
+    const parsed = JSON.parse(init.body) as { onboarding?: unknown };
+    if (parsed.onboarding) {
+      return init;
+    }
+    parsed.onboarding = pending;
+    return { ...init, body: JSON.stringify(parsed) };
+  } catch {
+    return init;
+  }
+}
+
 export function installKytInspectFetchGuard(): void {
   const originalFetch = globalThis.fetch.bind(globalThis);
   globalThis.fetch = async (input, init) => {
-    const response = await originalFetch(input, init);
+    const response = await originalFetch(
+      input,
+      withSpendKeyOnboarding(input, init),
+    );
     const url = readRequestUrl(input);
     if (!url.includes(KYT_INSPECT_PATH)) {
       return response;
