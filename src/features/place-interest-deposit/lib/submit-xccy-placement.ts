@@ -1,6 +1,9 @@
 import type { StellarPreparedOperation } from "@arcanetech/privacy-sdk-stellar";
 import type { AppDispatch } from "@/store";
-import { createAppRelayPorts, routePreparedTransact } from "@/shared/lib/protocol-relay";
+import {
+  createAppRelayPorts,
+  routePreparedTransact,
+} from "@/shared/lib/protocol-relay";
 import { rejectDirectInterestDepositSubmission } from "./interest-deposit-relay";
 
 export function submitXccyPlacement(input: {
@@ -12,9 +15,11 @@ export function submitXccyPlacement(input: {
   account: string;
   prepared: StellarPreparedOperation;
   envelope: string;
+  setup: string;
 }): Promise<{ txId: string }> {
   return routePreparedTransact({
     placementEnvelope: input.envelope,
+    placementSetup: input.setup,
     ports: createAppRelayPorts({
       dispatch: input.dispatch,
       submitDirect: rejectDirectInterestDepositSubmission,

@@ -1,3 +1,5 @@
+import { Loader2 } from "lucide-react";
+import React from "react";
 import { useTranslation } from "react-i18next";
 import {
   usePlaceXccyInterestDeposit,
@@ -5,6 +7,7 @@ import {
 } from "@/features/place-interest-deposit";
 import "@/shared/styles/placement.css";
 import "@/shared/styles/transfer-flow.css";
+import { MarketPicker } from "./market-picker";
 import { PlacementAssetSelect } from "./placement-asset-select";
 
 type XccyModel = ReturnType<typeof usePlaceXccyInterestDeposit>;
@@ -12,9 +15,11 @@ type XccyModel = ReturnType<typeof usePlaceXccyInterestDeposit>;
 export function PlaceXccy() {
   const model = usePlaceXccyInterestDeposit();
   return (
-    <div className="workspace__inner">
-      <XccyForm model={model} />
-    </div>
+    <React.Fragment>
+      <div className="workspace__inner">
+        <XccyForm model={model} />
+      </div>
+    </React.Fragment>
   );
 }
 
@@ -27,9 +32,6 @@ function XccyForm(input: { model: XccyModel }) {
       className="transfer-route"
       data-testid="place-xccy-interest-deposit"
       data-selected={selected ? "true" : "false"}
-      data-quote={selected?.quote ?? ""}
-      data-floor={selected?.quote ?? ""}
-      data-fee-buffer={selected?.feeBuffer ?? ""}
     >
       <div className="transfer-flow">
         <h2 className="transfer-flow__title">{translate("title")}</h2>
@@ -74,26 +76,16 @@ function PlacementCard(input: {
         disabled={model.placing}
         onChange={model.setAmount}
       />
+      <MarketPicker
+        markets={model.markets}
+        selected={selected}
+        onChoose={model.chooseMarket}
+      />
       <Summary
         testId="placement-fee"
         label={translate("feeLabel")}
         value={model.fee}
         fee={model.fee}
-      />
-      <MarketChoices
-        markets={model.markets}
-        selectedId={selected?.marketId ?? ""}
-        onChoose={model.chooseMarket}
-      />
-      <Summary
-        testId="placement-fee-buffer"
-        label={translate("feeBuffer")}
-        value={selected?.feeBuffer ?? ""}
-      />
-      <Summary
-        testId="placement-quote"
-        label={translate("quote")}
-        value={selected?.quote ?? ""}
       />
       <p data-testid="placement-balance" data-before={model.balance}>
         {translate("debit", { amount: model.amount, fee: model.fee })}
@@ -116,13 +108,16 @@ function PlaceButton(input: {
   return (
     <button
       type="button"
-      className="placement-submit"
+      className="send-money-continue"
       data-testid="place-one-xccy-interest-deposit"
       disabled={blocked}
       onClick={() => {
         void input.model.place();
       }}
     >
+      {input.model.placing ? (
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+      ) : undefined}
       {input.label}
     </button>
   );
@@ -179,35 +174,6 @@ function AmountField(input: {
         </div>
       </div>
     </div>
-  );
-}
-
-function MarketChoices(input: {
-  markets: Array<{ marketId: string; name: string }>;
-  selectedId: string;
-  onChoose: (marketId: string) => void;
-}) {
-  return (
-    <ul className="placement-protocol-list">
-      {input.markets.map((market) => (
-        <li key={market.marketId}>
-          <button
-            type="button"
-            className="placement-action"
-            data-testid="xccy-market"
-            data-market={market.marketId}
-            data-selected={
-              market.marketId === input.selectedId ? "true" : "false"
-            }
-            onClick={() => {
-              input.onChoose(market.marketId);
-            }}
-          >
-            {market.name}
-          </button>
-        </li>
-      ))}
-    </ul>
   );
 }
 

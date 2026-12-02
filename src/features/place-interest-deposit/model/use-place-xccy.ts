@@ -7,6 +7,8 @@ import { useWalletPrivateAddress } from "@/entities/private-address";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { useRequiredFeeDisplay } from "@/shared/lib/protocol-fee/use-required-fee-display";
 import { type XccyMarketOffer } from "../lib/offered-markets";
+import { selectedXccyMarket } from "../lib/selected-xccy-market";
+import { FIXED_TAKER_SQRT_PRICE_LIMIT } from "../lib/fixed-taker-sqrt-price-limit";
 import { runPlaceXccyInterestDeposit } from "../lib/run-place-xccy-interest-deposit";
 import { belowDustFloor, tokenBaseUnits } from "../lib/token-base-units";
 import { usePlacementBalance } from "./use-placement-balance";
@@ -50,7 +52,11 @@ function useXccyForm() {
   const [failure, setFailure] = useState<string | undefined>();
   const decimals = asset?.decimals ?? DEFAULT_DECIMALS;
   const markets = useXccyMarketOffers({ assetId, amount, decimals });
-  const selected = selectedMarket(markets, chosenMarket);
+  const selected = selectedXccyMarket({
+    assetId,
+    markets,
+    chosenMarketId: chosenMarket,
+  });
   const units = tokenBaseUnits({ amount, decimals });
   const dust = isDust(units);
   const fee = useRequiredFeeDisplay({
@@ -93,15 +99,6 @@ function useXccyForm() {
       setFailure,
     },
   };
-}
-
-function selectedMarket(
-  markets: XccyMarketOffer[],
-  chosenMarket: string,
-): XccyMarketOffer | undefined {
-  return (
-    markets.find((market) => market.marketId === chosenMarket) ?? markets[0]
-  );
 }
 
 function useXccySubmit() {
@@ -147,7 +144,7 @@ async function submitXccy(input: {
       decimals: form.decimals,
       token: form.selected.token,
       marketId: form.selected.marketId,
-      sqrtPriceLimit: form.selected.quote,
+      sqrtPriceLimit: FIXED_TAKER_SQRT_PRICE_LIMIT.toString(),
     });
     input.navigate("/place/positions");
   } catch {

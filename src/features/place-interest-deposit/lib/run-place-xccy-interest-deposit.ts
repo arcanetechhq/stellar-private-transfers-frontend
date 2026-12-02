@@ -5,7 +5,11 @@ import {
   readInterestDepositRecorded,
 } from "@arcanetech/privacy-sdk-xccy";
 import type { StellarPreparedOperation } from "@arcanetech/privacy-sdk-stellar";
-import { addInterestDeposit, contractBytes, hexBytes } from "@/entities/interest-deposit";
+import {
+  addInterestDeposit,
+  contractBytes,
+  hexBytes,
+} from "@/entities/interest-deposit";
 import type { AppDispatch } from "@/store";
 import { mapPrivacySdkErrors } from "@/shared/lib/privacy-sdk/map-privacy-sdk-errors";
 import { getPrivacySdkClientOrThrow } from "@/shared/lib/privacy-sdk/transact-context";
@@ -13,7 +17,10 @@ import {
   getDefaultStellarNetworkConfig,
   getRequiredPrivacyPoolContractId,
 } from "@/shared/stellar/stellar-network-environment";
-import { xccyAdapterContractId, xccyRelayAccount } from "@/shared/config/xccy-placement";
+import {
+  xccyAdapterContractId,
+  xccyRelayAccount,
+} from "@/shared/config/xccy-placement";
 import { readInterestDepositRelayClock } from "./interest-deposit-relay";
 import { marketIdBytes } from "./spend-scalar-for-xccy";
 import { submitXccyPlacement } from "./submit-xccy-placement";
@@ -40,9 +47,12 @@ export async function runPlaceXccyInterestDeposit(input: {
   }
   const units = placedUnits(input);
   const next = await nextDeposit(input);
-  const account = next.account;
-  const prepared = await prepareWithdrawal({ ...input, account, units });
-  const envelope = await signPlacement({
+  const prepared = await prepareWithdrawal({
+    ...input,
+    account: next.account,
+    units,
+  });
+  const signed = await signPlacement({
     ...input,
     prepared,
     units,
@@ -50,24 +60,25 @@ export async function runPlaceXccyInterestDeposit(input: {
   });
   const submitted = await submitXccyPlacement({
     ...input,
-    account,
+    account: next.account,
     chainIndex: next.chainIndex,
     prepared,
-    envelope,
+    envelope: signed.envelope,
+    setup: signed.setup,
   });
   const opened = await readInterestDeposit({
     sorobanRpcUrl: getDefaultStellarNetworkConfig().sorobanRpcUrl,
     networkPassphrase: getDefaultStellarNetworkConfig().networkPassphrase,
     sourceAccount: xccyRelayAccount(),
     adapterContractId: xccyAdapterContractId(),
-    position: account,
+    position: next.account,
     marketId: marketIdBytes(input.marketId),
   });
   input.dispatch(
     addInterestDeposit({
       assetId: input.assetId,
       chainIndex: next.chainIndex,
-      account,
+      account: next.account,
       reserve: input.token,
       underlying: Number(input.amountDisplay),
       protocolId: "xccy",
@@ -77,10 +88,13 @@ export async function runPlaceXccyInterestDeposit(input: {
       ...(submitted.txId ? { txId: submitted.txId } : {}),
     }),
   );
-  return { account, txId: submitted.txId };
+  return { account: next.account, txId: submitted.txId };
 }
 
-function placedUnits(input: { amountDisplay: string; decimals: number }): bigint {
+function placedUnits(input: {
+  amountDisplay: string;
+  decimals: number;
+}): bigint {
   const units = tokenBaseUnits({
     amount: input.amountDisplay,
     decimals: input.decimals,
@@ -154,7 +168,7 @@ async function signPlacement(input: {
   chainIndex: number;
   assetId: string;
   issuer: string;
-}): Promise<string> {
+}): Promise<{ envelope: string; setup: string }> {
   const artifacts = requiredArtifacts(input.prepared);
   const network = getDefaultStellarNetworkConfig();
   const clock = await readInterestDepositRelayClock(network.sorobanRpcUrl);
@@ -180,13 +194,15 @@ async function signPlacement(input: {
     chainIndex: input.chainIndex,
     ...trustlineFor(input),
   });
-  return placement.envelope;
+  return { envelope: placement.envelope, setup: placement.setup };
 }
 
 function trustlineFor(input: {
   assetId: string;
   issuer: string;
-}): { trustline: { assetCode: string; issuer: string } } | Record<string, never> {
+}):
+  | { trustline: { assetCode: string; issuer: string } }
+  | Record<string, never> {
   const issuer = input.issuer.trim();
   if (issuer.length === 0) {
     return {};

@@ -5,9 +5,7 @@ import {
   blendAdapterContractId,
   blendRelayAccount,
 } from "@/shared/config/blend-placement";
-import {
-  mapPrivacySdkErrors,
-} from "@/shared/lib/privacy-sdk/map-privacy-sdk-errors";
+import { mapPrivacySdkErrors } from "@/shared/lib/privacy-sdk/map-privacy-sdk-errors";
 import { getPrivacySdkClientOrThrow } from "@/shared/lib/privacy-sdk/transact-context";
 import { routePreparedTransact } from "@/shared/lib/protocol-relay";
 import { displayAmountToStroops } from "@/shared/lib/stellar/stroops";
@@ -30,11 +28,12 @@ import {
   readInterestDepositRelayClock,
   rejectDirectInterestDepositSubmission,
 } from "./interest-deposit-relay";
-import { openInterestDepositTrustline } from "./open-interest-deposit-trustline";
 
 const SIGNATURE_LEDGER_WINDOW = 100_000;
 const KYT_SIGNATURE_BYTES = 64;
 const UNRECORDED_SHARES = 0n;
+const PLACEMENT_ATTEMPTS = 3;
+const PLACEMENT_RETRY_DELAY_MS = 2000;
 
 export async function runPlaceInterestDeposit(input: {
   dispatch: AppDispatch;
@@ -46,7 +45,12 @@ export async function runPlaceInterestDeposit(input: {
   amountDisplay: string;
   blendPool: string;
   reserve: string;
-}): Promise<{ account: string; chainIndex: number; underlying: bigint; txId: string }> {
+}): Promise<{
+  account: string;
+  chainIndex: number;
+  underlying: bigint;
+  txId: string;
+}> {
   if (input.walletPublicKey.trim().length === 0) {
     throw new Error("Connect a wallet before placing.");
   }
@@ -58,19 +62,13 @@ export async function runPlaceInterestDeposit(input: {
     reserve,
   });
   const prepared = await prepareWithdrawal({ ...input, account: next.account });
-  const placement = await signPlacement({
+  const submitted = await signAndSubmitPlacement({
     ...input,
     blendPool,
     reserve,
     prepared,
-    chainIndex: next.chainIndex,
-  });
-  const submitted = await submitPlacementRecovering({
-    ...input,
     account: next.account,
     chainIndex: next.chainIndex,
-    prepared,
-    envelope: placement.envelope,
   });
   const underlying = await readRecordedUnderlying({
     sourceAccount: blendRelayAccount(),
@@ -140,7 +138,9 @@ async function signPlacement(input: {
   amountDisplay: string;
   prepared: StellarPreparedOperation;
   chainIndex: number;
-}): Promise<{ envelope: string }> {
+  assetId: string;
+  issuer: string;
+}): Promise<{ envelope: string; setup: string }> {
   const artifacts = requiredArtifacts(input.prepared);
   const network = getDefaultStellarNetworkConfig();
   const clock = await readInterestDepositRelayClock(network.sorobanRpcUrl);
@@ -166,8 +166,27 @@ async function signPlacement(input: {
     recordedShares: UNRECORDED_SHARES,
     exchangeRate: UNRECORDED_SHARES,
     chainIndex: input.chainIndex,
+    ...trustlineFor(input),
   });
-  return { envelope: placement.envelope };
+  return { envelope: placement.envelope, setup: placement.setup };
+}
+
+function trustlineFor(input: {
+  assetId: string;
+  issuer: string;
+}):
+  | { trustline: { assetCode: string; issuer: string } }
+  | Record<string, never> {
+  const issuer = input.issuer.trim();
+  if (issuer.length === 0) {
+    return {};
+  }
+  return {
+    trustline: {
+      assetCode: input.assetId.toUpperCase(),
+      issuer,
+    },
+  };
 }
 
 function requiredArtifacts(prepared: StellarPreparedOperation): {
@@ -193,7 +212,7 @@ function requiredArtifacts(prepared: StellarPreparedOperation): {
   };
 }
 
-async function submitPlacementRecovering(input: {
+async function signAndSubmitPlacement(input: {
   dispatch: AppDispatch;
   walletPublicKey: string;
   senderPrivateAddress: string;
@@ -206,24 +225,36 @@ async function submitPlacementRecovering(input: {
   blendPool: string;
   reserve: string;
   prepared: StellarPreparedOperation;
-  envelope: string;
 }): Promise<{ txId: string }> {
-  try {
-    return await submitPlacement(input);
-  } catch (error) {
-    if (!isSimulationFailure(error)) {
-      throw error;
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= PLACEMENT_ATTEMPTS; attempt += 1) {
+    const placement = await signPlacement(input);
+    try {
+      return await submitPlacement({
+        ...input,
+        envelope: placement.envelope,
+        setup: placement.setup,
+      });
+    } catch (error) {
+      if (!isSimulationFailure(error)) {
+        throw error;
+      }
+      lastError = error;
+      if (attempt < PLACEMENT_ATTEMPTS) {
+        await delay(PLACEMENT_RETRY_DELAY_MS);
+      }
     }
-    await openInterestDepositTrustline({
-      spendScalarHex: input.spendScalarHex,
-      blendPool: input.blendPool,
-      reserve: input.reserve,
-      chainIndex: input.chainIndex,
-      assetCode: input.assetId,
-      issuer: input.issuer,
-    });
-    return submitPlacement(input);
   }
+  throw new Error(
+    `Blend deposit failed after ${PLACEMENT_ATTEMPTS} attempts: the relayer could not simulate the placement into position account ${input.account}. Check the relayer balance and Blend pool state, then try again.`,
+    { cause: lastError },
+  );
+}
+
+function delay(milliseconds: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, milliseconds);
+  });
 }
 
 function isSimulationFailure(error: unknown): boolean {
@@ -239,9 +270,11 @@ async function submitPlacement(input: {
   account: string;
   prepared: StellarPreparedOperation;
   envelope: string;
+  setup: string;
 }): Promise<{ txId: string }> {
   return routePreparedTransact({
     placementEnvelope: input.envelope,
+    placementSetup: input.setup,
     ports: createAppRelayPorts({
       dispatch: input.dispatch,
       submitDirect: rejectDirectInterestDepositSubmission,

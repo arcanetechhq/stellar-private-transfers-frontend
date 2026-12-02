@@ -7,7 +7,12 @@ import {
 } from "@/shared/config/blend-placement";
 import { mapPrivacySdkErrors } from "@/shared/lib/privacy-sdk/map-privacy-sdk-errors";
 import { getPrivacySdkClientOrThrow } from "@/shared/lib/privacy-sdk/transact-context";
-import { routePreparedTransact } from "@/shared/lib/protocol-relay";
+import { resolveSpendAddress } from "@/shared/lib/privacy-sdk/resolve-spend-address";
+import { runWithSpendKeyOnboarding } from "@/shared/lib/privacy-sdk/spend-key-kyt-onboarding";
+import {
+  routePreparedTransact,
+  type SpendKeyOnboarding,
+} from "@/shared/lib/protocol-relay";
 import { displayAmountToStroops } from "@/shared/lib/stellar/stroops";
 import {
   getDefaultStellarNetworkConfig,
@@ -25,7 +30,6 @@ import {
   readRecordedUnderlying,
 } from "@/entities/interest-deposit";
 import { returnDepositIntent } from "./return-deposit-intent";
-
 const SIGNATURE_LEDGER_WINDOW = 100_000;
 const KYT_SIGNATURE_BYTES = 64;
 
@@ -46,14 +50,30 @@ export async function runReturnInterestDeposit(input: {
   }
   const blendPool = normalizeSorobanContractId(input.blendPool);
   const reserve = normalizeSorobanContractId(input.reserve);
-  const prepared = await prepareReturnDeposit(input);
-  const envelope = await signReturn({
-    ...input,
-    blendPool,
-    reserve,
-    prepared,
+  const spend = await resolveSpendAddress({
+    owner: input.walletPublicKey,
+    spendScalarHex: input.spendScalarHex,
+    fallbackPrivateAddress: input.privateAddress,
   });
-  const submitted = await submitReturn({ ...input, prepared, envelope });
+  const resolved = { ...input, privateAddress: spend.privateAddress };
+  const submitted = await runWithSpendKeyOnboarding(
+    spend.onboarding,
+    async () => {
+      const prepared = await prepareReturnDeposit(resolved);
+      const envelope = await signReturn({
+        ...resolved,
+        blendPool,
+        reserve,
+        prepared,
+      });
+      return submitReturn({
+        ...resolved,
+        prepared,
+        envelope,
+        ...(spend.onboarding ? { onboarding: spend.onboarding } : {}),
+      });
+    },
+  );
   return {
     txId: submitted.txId,
     underlying: await readRecordedUnderlying({
@@ -155,9 +175,11 @@ async function submitReturn(input: {
   amountDisplay: string;
   prepared: StellarPreparedOperation;
   envelope: string;
+  onboarding?: SpendKeyOnboarding;
 }): Promise<{ txId: string }> {
   return routePreparedTransact({
     placementEnvelope: input.envelope,
+    ...(input.onboarding ? { spendKeyOnboarding: input.onboarding } : {}),
     ports: createAppRelayPorts({
       dispatch: input.dispatch,
       submitDirect: rejectDirectInterestDepositSubmission,

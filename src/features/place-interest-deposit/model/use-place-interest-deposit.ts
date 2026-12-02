@@ -134,7 +134,11 @@ async function submitPlacement(input: {
   setFailure: (failure: string | undefined) => void;
   failedLabel: string;
 }): Promise<boolean> {
-  if (!input.selectedPool || input.amount.trim().length === 0 || input.placing) {
+  if (
+    !input.selectedPool ||
+    input.amount.trim().length === 0 ||
+    input.placing
+  ) {
     return false;
   }
   input.setPlacing(true);

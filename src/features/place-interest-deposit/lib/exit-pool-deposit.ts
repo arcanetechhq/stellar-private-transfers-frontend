@@ -9,8 +9,16 @@ import {
   hexBytes,
   type SavedInterestDeposit,
 } from "@/entities/interest-deposit";
-import { xccyAdapterContractId, xccyRelayAccount } from "@/shared/config/xccy-placement";
+import {
+  xccyAdapterContractId,
+  xccyRelayAccount,
+} from "@/shared/config/xccy-placement";
 import { mapPrivacySdkErrors } from "@/shared/lib/privacy-sdk/map-privacy-sdk-errors";
+import {
+  resolveSpendAddress,
+  type ResolvedSpendAddress,
+} from "@/shared/lib/privacy-sdk/resolve-spend-address";
+import { runWithSpendKeyOnboarding } from "@/shared/lib/privacy-sdk/spend-key-kyt-onboarding";
 import { getPrivacySdkClientOrThrow } from "@/shared/lib/privacy-sdk/transact-context";
 import { routePreparedTransact } from "@/shared/lib/protocol-relay";
 import {
@@ -30,16 +38,25 @@ export async function depositCreditedPayout(input: {
   context: ExitContext;
   amount: bigint;
 }): Promise<string> {
-  const prepared = await prepareDeposit(input.context, input.amount);
-  const envelope = await signDeposit({ ...input, prepared });
-  const submitted = await routePreparedTransact({
-    placementEnvelope: envelope,
-    ports: relayPorts(input.context),
-    walletPublicKey: input.context.walletPublicKey,
-    prepared,
-    display: rowDisplay(input.context, "deposit"),
+  const spend = await resolveExitSpendAddress(input.context);
+  const context = { ...input.context, privateAddress: spend.privateAddress };
+  return runWithSpendKeyOnboarding(spend.onboarding, async () => {
+    const prepared = await prepareDeposit(context, input.amount);
+    const envelope = await signDeposit({
+      context,
+      amount: input.amount,
+      prepared,
+    });
+    const submitted = await routePreparedTransact({
+      placementEnvelope: envelope,
+      ...onboardingOf(spend),
+      ports: relayPorts(context),
+      walletPublicKey: context.walletPublicKey,
+      prepared,
+      display: rowDisplay(context, "deposit"),
+    });
+    return submitted.txId;
   });
-  return submitted.txId;
 }
 
 export async function depositCreditedBatch(input: {
@@ -47,27 +64,51 @@ export async function depositCreditedBatch(input: {
   deposits: SavedInterestDeposit[];
   amount: bigint;
 }): Promise<string> {
-  const prepared = await prepareDeposit(input.context, input.amount);
-  const envelope = await signBatchDeposit({ ...input, prepared });
-  const submitted = await routePreparedTransact({
-    placementEnvelope: envelope,
-    ports: relayPorts(input.context),
-    walletPublicKey: input.context.walletPublicKey,
-    prepared,
-    display: {
-      kind: "deposit",
-      assetId: input.context.deposit.assetId,
-      amountDisplay: Number(
-        displayFromBaseUnits({
-          baseUnits: input.amount,
-          decimals: input.context.decimals,
-        }),
-      ),
-      counterparty: input.context.privateAddress.trim(),
-      senderPrivateAddress: input.context.privateAddress.trim(),
-    },
+  const spend = await resolveExitSpendAddress(input.context);
+  const context = { ...input.context, privateAddress: spend.privateAddress };
+  return runWithSpendKeyOnboarding(spend.onboarding, async () => {
+    const prepared = await prepareDeposit(context, input.amount);
+    const envelope = await signBatchDeposit({
+      context,
+      deposits: input.deposits,
+      amount: input.amount,
+      prepared,
+    });
+    const submitted = await routePreparedTransact({
+      placementEnvelope: envelope,
+      ...onboardingOf(spend),
+      ports: relayPorts(context),
+      walletPublicKey: context.walletPublicKey,
+      prepared,
+      display: {
+        kind: "deposit",
+        assetId: context.deposit.assetId,
+        amountDisplay: Number(
+          displayFromBaseUnits({
+            baseUnits: input.amount,
+            decimals: context.decimals,
+          }),
+        ),
+        counterparty: context.privateAddress.trim(),
+        senderPrivateAddress: context.privateAddress.trim(),
+      },
+    });
+    return submitted.txId;
   });
-  return submitted.txId;
+}
+
+function resolveExitSpendAddress(
+  context: ExitContext,
+): Promise<ResolvedSpendAddress> {
+  return resolveSpendAddress({
+    owner: context.walletPublicKey,
+    spendScalarHex: context.spendScalarHex,
+    fallbackPrivateAddress: context.privateAddress,
+  });
+}
+
+function onboardingOf(spend: ResolvedSpendAddress) {
+  return spend.onboarding ? { spendKeyOnboarding: spend.onboarding } : {};
 }
 
 async function prepareDeposit(
@@ -149,7 +190,10 @@ async function signBatchDeposit(input: {
   return signed.envelope;
 }
 
-function batchLeg(context: ExitContext, deposit: SavedInterestDeposit): ExitBatchLeg {
+function batchLeg(
+  context: ExitContext,
+  deposit: SavedInterestDeposit,
+): ExitBatchLeg {
   return {
     spendScalar: hexBytes(context.spendScalarHex),
     marketId: marketIdBytes(deposit.marketId ?? deposit.blendPool),
