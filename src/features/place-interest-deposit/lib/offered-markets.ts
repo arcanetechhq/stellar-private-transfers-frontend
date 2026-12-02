@@ -1,10 +1,13 @@
 import type { XccyMarketIdentity } from "@/shared/config/xccy-placement";
+import type { XccyVenue } from "./xccy-venue";
 
 export type XccyMarketOffer = XccyMarketIdentity & {
   feeBuffer: string;
   quote: string;
   termStart: string;
   closingStart: string;
+  tick: string;
+  venue: XccyVenue;
 };
 
 export function offeredMarkets(input: {

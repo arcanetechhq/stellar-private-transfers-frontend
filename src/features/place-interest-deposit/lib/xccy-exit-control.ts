@@ -1,3 +1,5 @@
+import { exitUnixSeconds } from "@/shared/lib/xccy-market/exit-unix-seconds";
+
 export type XccyExitControl = "hidden" | "inactive" | "ready";
 
 export function xccyExitControl(input: {
@@ -50,17 +52,16 @@ function positionIsReady(
   );
 }
 
+const ZERO = 0n;
+
 function hasCredit(creditedPayout: string | undefined): boolean {
-  return creditedPayout !== undefined && BigInt(creditedPayout) > 0n;
+  return creditedPayout !== undefined && BigInt(creditedPayout) > ZERO;
 }
 
 function exitReached(
   exitTime: string | undefined,
   nowSeconds: bigint | undefined,
 ): boolean {
-  return (
-    exitTime !== undefined &&
-    nowSeconds !== undefined &&
-    BigInt(exitTime) <= nowSeconds
-  );
+  const exit = exitUnixSeconds(exitTime);
+  return exit !== undefined && nowSeconds !== undefined && exit <= nowSeconds;
 }

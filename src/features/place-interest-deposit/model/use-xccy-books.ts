@@ -1,4 +1,5 @@
-import { readPlacementMarket } from "@arcanetech/privacy-sdk-xccy";
+import type { XccyChainReading } from "../lib/xccy-chain-book";
+import { readLiveXccyMarket } from "../lib/read-live-xccy-market";
 import { useEffect, useState } from "react";
 import {
   xccyAdapterContractId,
@@ -18,20 +19,22 @@ export function useXccyMarketOffers(input: {
   amount: string;
   decimals: number;
 }): XccyMarketOffer[] {
-  const [offers, setOffers] = useState<XccyMarketOffer[]>([]);
+  const [book, setBook] = useState<LoadedBook>({ assetId: "", offers: [] });
   const principal = previewPrincipal(input.amount, input.decimals);
   useEffect(() => {
     let cancelled = false;
-    const identities = xccyMarkets().filter((market) => market.assetId === input.assetId);
+    const identities = xccyMarkets().filter(
+      (market) => market.assetId === input.assetId,
+    );
     void loadOffers({ identities, principal, assetId: input.assetId }).then(
       (next) => {
         if (!cancelled) {
-          setOffers(next);
+          setBook({ assetId: input.assetId, offers: next });
         }
       },
       () => {
         if (!cancelled) {
-          setOffers([]);
+          setBook({ assetId: input.assetId, offers: [] });
         }
       },
     );
@@ -39,15 +42,16 @@ export function useXccyMarketOffers(input: {
       cancelled = true;
     };
   }, [input.assetId, principal]);
-  return offers;
+  return book.assetId === input.assetId ? book.offers : [];
 }
 
-type MarketBook = {
+type LoadedBook = {
+  assetId: string;
+  offers: XccyMarketOffer[];
+};
+
+type MarketBook = XccyChainReading & {
   marketId: string;
-  feeBuffer: string;
-  quote: string;
-  termStart: string;
-  closingStart: string;
 };
 
 async function loadOffers(input: {
@@ -79,7 +83,7 @@ async function readBook(input: {
 }): Promise<MarketBook | undefined> {
   try {
     const network = getDefaultStellarNetworkConfig();
-    const read = await readPlacementMarket({
+    const read = await readLiveXccyMarket({
       sorobanRpcUrl: network.sorobanRpcUrl,
       networkPassphrase: network.networkPassphrase,
       sourceAccount: xccyRelayAccount(),

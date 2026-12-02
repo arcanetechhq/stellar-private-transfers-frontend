@@ -50,5 +50,7 @@ function book(input: { marketId: string; feeBuffer: string; quote: string }) {
     quote: input.quote,
     termStart: "100",
     closingStart: "500",
+    tick: "0",
+    venue: "blend" as const,
   };
 }
