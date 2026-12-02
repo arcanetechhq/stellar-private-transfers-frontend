@@ -2,6 +2,7 @@ import type { SavedInterestDeposit } from "./interest-deposit";
 import {
   filterInterestDepositGroups,
   groupInterestDeposits,
+  openInterestDeposits,
 } from "./interest-deposit-groups";
 import { preservePlacementMeta } from "../lib/placement-meta";
 
@@ -56,10 +57,40 @@ describe("interest deposit groups", () => {
   });
 });
 
+describe("open interest deposits", () => {
+  it("drops zero balances and hides an instrument that has none left", () => {
+    const closed = saved({
+      assetId: "usdc",
+      account: "G-CLOSED",
+      underlying: 0,
+    });
+    const empty = saved({ assetId: "usdt", account: "G-EMPTY", underlying: 0 });
+    expect(
+      groupInterestDeposits(openInterestDeposits([USDC, closed, empty])),
+    ).toEqual([
+      {
+        protocolId: "blend",
+        assetId: "usdc",
+        instrument: "USDC",
+        amount: TEN,
+        positions: [USDC],
+      },
+    ]);
+  });
+});
+
 describe("xccy Interest Deposit groups", () => {
   it("sums the row amounts and does not collapse them into one rate", () => {
-    const seven = xccy({ account: "G-SEVEN", underlying: TEN, lockedRate: "0.05" });
-    const thirty = xccy({ account: "G-THIRTY", underlying: FOUR, lockedRate: "0.07" });
+    const seven = xccy({
+      account: "G-SEVEN",
+      underlying: TEN,
+      lockedRate: "0.05",
+    });
+    const thirty = xccy({
+      account: "G-THIRTY",
+      underlying: FOUR,
+      lockedRate: "0.07",
+    });
     expect(groupInterestDeposits([seven, thirty])).toEqual([
       {
         protocolId: "xccy",
@@ -88,7 +119,11 @@ function xccy(input: {
   lockedRate: string;
 }): SavedInterestDeposit {
   return {
-    ...saved({ assetId: "usdc", account: input.account, underlying: input.underlying }),
+    ...saved({
+      assetId: "usdc",
+      account: input.account,
+      underlying: input.underlying,
+    }),
     protocolId: "xccy",
     marketId: input.account,
     lockedRate: input.lockedRate,

@@ -23,6 +23,7 @@ export function PositionFilters({
 }: PositionFiltersProperties) {
   const { t: translate } = useTranslation("placement");
   const assets = [...new Set(groups.map((group) => group.assetId))];
+  const selectedAsset = assets.includes(assetId) ? assetId : "";
 
   return (
     <div className="placement-filters">
@@ -47,7 +48,7 @@ export function PositionFilters({
         {translate("filterAsset")}
         <select
           data-testid="position-asset-filter"
-          value={assetId}
+          value={selectedAsset}
           onChange={(event) => {
             onAsset(event.target.value);
           }}

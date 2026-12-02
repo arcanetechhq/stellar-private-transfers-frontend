@@ -1,3 +1,4 @@
+import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { usePlaceInterestDeposit } from "@/features/place-interest-deposit";
 import "@/shared/styles/placement.css";
@@ -59,21 +60,18 @@ export function PlaceBlend() {
                 {translate("debit", { amount: model.amount, fee: model.fee })}
               </p>
             </div>
-            <button
-              type="button"
-              className="placement-submit"
-              data-testid="place-one-interest-deposit"
+            <PlaceSubmit
+              placing={model.placing}
+              label={translate("place")}
               disabled={
                 model.placing ||
                 !model.selectedPool ||
                 model.amount.trim().length === 0
               }
-              onClick={() => {
+              onPlace={() => {
                 void model.place();
               }}
-            >
-              {translate("place")}
-            </button>
+            />
             {model.failure ? (
               <p className="placement-error" data-testid="placement-error">
                 {model.failure}
@@ -83,6 +81,28 @@ export function PlaceBlend() {
         </div>
       </section>
     </div>
+  );
+}
+
+function PlaceSubmit(input: {
+  placing: boolean;
+  label: string;
+  disabled: boolean;
+  onPlace: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="send-money-continue"
+      data-testid="place-one-interest-deposit"
+      disabled={input.disabled}
+      onClick={input.onPlace}
+    >
+      {input.placing ? (
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+      ) : null}
+      {input.label}
+    </button>
   );
 }
 

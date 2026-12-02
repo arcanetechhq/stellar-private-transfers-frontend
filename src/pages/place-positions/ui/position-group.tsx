@@ -1,3 +1,4 @@
+import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { InterestDepositGroup } from "@/entities/interest-deposit";
 import { useLedgerCloseSeconds, xccyGroupExitControl } from "@/features/place-interest-deposit";
@@ -5,6 +6,7 @@ import { BLEND_LOGO_URL, XCCY_LOGO_URL } from "@/shared/config/placement-protoco
 import { AssetRowIcon } from "@/shared/ui/asset-row-icon";
 import { ProtocolMark } from "@/shared/ui/protocol-mark";
 import { StackedLogos } from "@/shared/ui/stacked-logos";
+import { groupControlId } from "../lib/control-id";
 import { ParticularPositions } from "./particular-positions";
 
 type NamedGroup = InterestDepositGroup & {
@@ -15,6 +17,7 @@ type NamedGroup = InterestDepositGroup & {
 type PositionGroupProperties = {
   group: NamedGroup;
   returning: boolean;
+  activeId: string;
   onCollectGroup: (group: NamedGroup) => void;
   onCollect: (position: NamedGroup["positions"][number]) => void;
 };
@@ -22,6 +25,7 @@ type PositionGroupProperties = {
 export function PositionGroup({
   group,
   returning,
+  activeId,
   onCollectGroup,
   onCollect,
 }: PositionGroupProperties) {
@@ -65,6 +69,7 @@ export function PositionGroup({
         <GroupCollect
           group={group}
           returning={returning}
+          pending={activeId === groupControlId(group)}
           label={translate(group.protocolId === "xccy" ? "exit" : "collect")}
           onCollectGroup={onCollectGroup}
         />
@@ -72,6 +77,7 @@ export function PositionGroup({
       <ParticularPositions
         positions={group.positions}
         returning={returning}
+        activeId={activeId}
         onCollect={onCollect}
       />
     </article>
@@ -81,6 +87,7 @@ export function PositionGroup({
 function GroupCollect(input: {
   group: NamedGroup;
   returning: boolean;
+  pending: boolean;
   label: string;
   onCollectGroup: (group: NamedGroup) => void;
 }) {
@@ -96,7 +103,7 @@ function GroupCollect(input: {
   return (
     <button
       type="button"
-      className="placement-action"
+      className="send-money-continue send-money-continue--inline"
       data-testid="collect-interest-group"
       data-exit={groupExit}
       disabled={input.returning || (xccy ? groupExit !== "ready" : !open)}
@@ -104,6 +111,9 @@ function GroupCollect(input: {
         input.onCollectGroup(input.group);
       }}
     >
+      {input.pending ? (
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+      ) : null}
       {input.label}
     </button>
   );

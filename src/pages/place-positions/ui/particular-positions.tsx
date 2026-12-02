@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { SavedInterestDeposit } from "@/entities/interest-deposit";
 import { useLedgerCloseSeconds, xccyExitControl } from "@/features/place-interest-deposit";
@@ -7,16 +7,20 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/shared/ui/collapsible";
+import { lineControlId } from "../lib/control-id";
+import { formatExitClock, formatLockedAnnualRate } from "../lib/format-xccy-facts";
 
 type ParticularPositionsProperties = {
   positions: SavedInterestDeposit[];
   returning: boolean;
+  activeId: string;
   onCollect: (position: SavedInterestDeposit) => void;
 };
 
 export function ParticularPositions({
   positions,
   returning,
+  activeId,
   onCollect,
 }: ParticularPositionsProperties) {
   const { t: translate } = useTranslation("placement");
@@ -35,6 +39,7 @@ export function ParticularPositions({
             key={position.account}
             position={position}
             returning={returning}
+            pending={activeId === lineControlId(position.account)}
             collectLabel={translate("collect")}
             onCollect={onCollect}
           />
@@ -47,6 +52,7 @@ export function ParticularPositions({
 function PositionLine(input: {
   position: SavedInterestDeposit;
   returning: boolean;
+  pending: boolean;
   collectLabel: string;
   onCollect: (position: SavedInterestDeposit) => void;
 }) {
@@ -81,6 +87,7 @@ function PositionLine(input: {
         amount={amount}
         nowSeconds={nowSeconds}
         returning={input.returning}
+        pending={input.pending}
         collectLabel={input.collectLabel}
         exitLabel={translate("exit")}
         onCollect={input.onCollect}
@@ -90,17 +97,17 @@ function PositionLine(input: {
 }
 
 function XccyFacts(input: { position: SavedInterestDeposit }) {
-  const { t: translate } = useTranslation("placement");
+  const { t: translate, i18n } = useTranslation("placement");
   if (input.position.protocolId !== "xccy") {
     return;
   }
   return (
     <>
       <span data-testid="locked-rate">
-        {translate("lockedRate")} {input.position.lockedRate}
+        {translate("lockedRate")} {formatLockedAnnualRate(input.position.lockedRate)}
       </span>
       <span data-testid="exit-time">
-        {translate("exitTime")} {input.position.exitTime}
+        {translate("exitTime")} {formatExitClock(input.position.exitTime, i18n.language)}
       </span>
     </>
   );
@@ -111,6 +118,7 @@ function PositionAction(input: {
   amount: string;
   nowSeconds: bigint | undefined;
   returning: boolean;
+  pending: boolean;
   collectLabel: string;
   exitLabel: string;
   onCollect: (position: SavedInterestDeposit) => void;
@@ -121,6 +129,7 @@ function PositionAction(input: {
         position={input.position}
         nowSeconds={input.nowSeconds}
         returning={input.returning}
+        pending={input.pending}
         exitLabel={input.exitLabel}
         onCollect={input.onCollect}
       />
@@ -132,7 +141,7 @@ function PositionAction(input: {
   return (
     <button
       type="button"
-      className="placement-action"
+      className="send-money-continue send-money-continue--inline"
       data-testid="return-interest-deposit"
       data-amount={input.amount}
       disabled={input.returning}
@@ -140,6 +149,7 @@ function PositionAction(input: {
         input.onCollect(input.position);
       }}
     >
+      <ActionLoader pending={input.pending} />
       {input.collectLabel}
     </button>
   );
@@ -149,6 +159,7 @@ function XccyExit(input: {
   position: SavedInterestDeposit;
   nowSeconds: bigint | undefined;
   returning: boolean;
+  pending: boolean;
   exitLabel: string;
   onCollect: (position: SavedInterestDeposit) => void;
 }) {
@@ -166,7 +177,7 @@ function XccyExit(input: {
   return (
     <button
       type="button"
-      className="placement-action"
+      className="send-money-continue send-money-continue--inline"
       data-testid="exit-interest-deposit"
       data-exit={control}
       disabled={control !== "ready" || input.returning}
@@ -174,9 +185,17 @@ function XccyExit(input: {
         input.onCollect(input.position);
       }}
     >
+      <ActionLoader pending={input.pending} />
       {input.exitLabel}
     </button>
   );
+}
+
+function ActionLoader(input: { pending: boolean }) {
+  if (!input.pending) {
+    return;
+  }
+  return <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />;
 }
 
 function creditedDisplay(position: SavedInterestDeposit): string | undefined {

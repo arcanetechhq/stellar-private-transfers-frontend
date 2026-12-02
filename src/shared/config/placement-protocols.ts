@@ -1,4 +1,6 @@
 export const BLEND_LOGO_URL = "/assets/protocols/blend.svg";
+export const ALULA_LOGO_URL = "/assets/protocols/alula.jpg";
+export const XOXNO_LOGO_URL = "/assets/protocols/xoxno.png";
 export const XCCY_LOGO_URL = "/assets/protocols/xccy.svg";
 
 export type PlacementProtocolId = "blend" | "xccy";

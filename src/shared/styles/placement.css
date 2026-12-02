@@ -15,26 +15,20 @@
   width: 100%;
 }
 
-.placement-action,
-.placement-submit {
-  background: color-mix(
-    in srgb,
-    var(--button-primary-background) 42%,
-    transparent
-  );
+.placement-action {
+  gap: var(--space-2);
+  border: 1px solid transparent;
+  background: var(--button-primary-background);
   color: var(--button-primary-text);
-  border: 1px solid
-    color-mix(in srgb, var(--button-primary-text) 18%, transparent);
-  backdrop-filter: blur(10px);
+  opacity: 1;
+  transition:
+    background-color 220ms ease,
+    color 220ms ease,
+    border-color 220ms ease;
 }
 
-.placement-action:hover,
-.placement-submit:not(:disabled):hover {
-  background: color-mix(
-    in srgb,
-    var(--button-primary-background) 62%,
-    transparent
-  );
+.placement-action:not(:disabled):hover {
+  background: var(--button-primary-hover-background);
 }
 
 .placement-protocol-list,
@@ -112,25 +106,7 @@
   background: var(--button-disabled-background);
   color: var(--button-disabled-text);
   cursor: default;
-}
-
-.placement-submit {
-  display: inline-flex;
-  height: 48px;
-  width: 100%;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-5);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.placement-submit:disabled {
-  background: var(--button-disabled-background);
-  color: var(--button-disabled-text);
-  cursor: default;
+  opacity: 1;
 }
 
 .placement-filters {
@@ -215,4 +191,97 @@
 .placement-empty {
   margin: 0;
   color: var(--text-muted);
+}
+
+.xccy-market-select {
+  position: relative;
+}
+
+.xccy-market-select__button,
+.xccy-market-option {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-5);
+  background: var(--surface-high);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  padding: var(--space-4);
+  text-align: left;
+}
+
+.xccy-market-select__button:hover,
+.xccy-market-select__button[data-open="true"],
+.xccy-market-option:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.xccy-market-card {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-3);
+  padding: var(--space-2);
+}
+
+.xccy-market-card__line,
+.xccy-market-card__venue {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.xccy-market-card__line {
+  justify-content: space-between;
+}
+
+.xccy-market-card__venue-name,
+.xccy-market-card__name {
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xccy-market-card__term,
+.xccy-market-card__rate {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.xccy-market-card__term {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.xccy-market-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+  z-index: 20;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-4);
+  background: var(--dropdown-background);
+  box-shadow: var(--shadow-popover);
+}
+
+.xccy-market-select__button svg {
+  color: var(--text-muted);
+  transition: transform 180ms ease;
+}
+
+.xccy-market-select__button[data-open="true"] svg {
+  transform: rotate(180deg);
 }

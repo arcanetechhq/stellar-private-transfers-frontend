@@ -12,6 +12,7 @@ export {
 export {
   filterInterestDepositGroups,
   groupInterestDeposits,
+  openInterestDeposits,
   type InterestDepositGroup,
 } from "./model/interest-deposit-groups";
 export {

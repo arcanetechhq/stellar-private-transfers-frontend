@@ -8,6 +8,12 @@ export type InterestDepositGroup = {
   positions: SavedInterestDeposit[];
 };
 
+export function openInterestDeposits(
+  items: SavedInterestDeposit[],
+): SavedInterestDeposit[] {
+  return items.filter((item) => item.underlying !== 0);
+}
+
 export function groupInterestDeposits(
   items: SavedInterestDeposit[],
 ): InterestDepositGroup[] {
