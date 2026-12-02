@@ -24,6 +24,7 @@
     "menuDescription": "Claimed tokens go to public balance. Deposit to make them private.",
     "claimWithAmount": "Claim {{amount}} {{symbol}}",
     "claimLabel": "Claim",
+    "usdcFriendbotLabel": "Get test USDC",
     "claimPendingLabel": "Claiming",
     "successLabel": "Claimed",
     "statusClaiming": "Claiming test funds...",

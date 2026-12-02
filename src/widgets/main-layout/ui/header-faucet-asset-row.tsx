@@ -98,6 +98,7 @@ export function HeaderFaucetAssetRow({
   }, [walletPublicKey, asset.assetId]);
 
   const symbol = asset.assetId.toUpperCase();
+  const opensCircleFaucet = symbol === "USDC";
   const isSubmittingTrustline =
     pendingTrustlineAssetId !== undefined &&
     pendingTrustlineAssetId === asset.assetId;
@@ -107,7 +108,7 @@ export function HeaderFaucetAssetRow({
   const rowState = resolveFaucetRowState({
     canClaim,
     isBusy,
-    claimedToday,
+    claimedToday: opensCircleFaucet ? false : claimedToday,
   });
   const showAction = canClaim || isBusy;
   const actionDisabled =
@@ -129,6 +130,7 @@ export function HeaderFaucetAssetRow({
     }
 
     const runClaim = async () => {
+      const circleFaucet = opensCircleFaucet ? window.open("about:blank", "_blank") : null;
       try {
         if (asset.trustlineStatus === "native") {
           await claimNative({
@@ -142,6 +144,7 @@ export function HeaderFaucetAssetRow({
         const issuerAddress = asset.issuerAddress ?? undefined;
         const needsTrustline = asset.trustlineStatus === "missing";
         if (needsTrustline && !issuerAddress) {
+          circleFaucet?.close();
           return;
         }
 
@@ -151,10 +154,16 @@ export function HeaderFaucetAssetRow({
           assetCode: symbol,
           issuerAddress,
           ensureTrustline: needsTrustline,
+          skipMint: opensCircleFaucet,
+          ignoreDailyLimit: opensCircleFaucet,
         });
+        if (circleFaucet) {
+          circleFaucet.location.href = "https://faucet.circle.com/";
+          return;
+        }
         setClaimedToday(true);
       } catch {
-        return;
+        circleFaucet?.close();
       }
     };
 
@@ -202,7 +211,9 @@ export function HeaderFaucetAssetRow({
               <span>{translate("faucet.successLabel")}</span>
             </>
           ) : (
-            translate("faucet.claimLabel")
+            translate(
+              opensCircleFaucet ? "faucet.usdcFriendbotLabel" : "faucet.claimLabel",
+            )
           )}
         </button>
       ) : (

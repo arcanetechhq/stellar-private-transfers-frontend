@@ -16,6 +16,8 @@ interface ClaimIssuedInput {
   assetCode: string;
   issuerAddress?: string;
   ensureTrustline?: boolean;
+  skipMint?: boolean;
+  ignoreDailyLimit?: boolean;
 }
 
 export function useClaimFaucet() {

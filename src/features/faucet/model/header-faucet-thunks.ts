@@ -25,6 +25,7 @@ interface ClaimIssuedFaucetInput {
   issuerAddress?: string;
   ensureTrustline?: boolean;
   ignoreDailyLimit?: boolean;
+  skipMint?: boolean;
 }
 
 export const claimNativeFaucetThunk = createAsyncThunk<
@@ -56,6 +57,7 @@ export const claimIssuedAssetThunk = createAsyncThunk<
     issuerAddress,
     ensureTrustline = false,
     ignoreDailyLimit = false,
+    skipMint = false,
   } = input;
   if (!ignoreDailyLimit) {
     assertFaucetClaimAllowed(publicKey, assetId);
@@ -76,10 +78,12 @@ export const claimIssuedAssetThunk = createAsyncThunk<
         }),
       ).unwrap();
     }
-    await dispatch(
-      assetApi.endpoints.mintAsset.initiate({ assetId, address: publicKey }),
-    ).unwrap();
-    markFaucetClaimedToday(publicKey, assetId);
+    if (!skipMint) {
+      await dispatch(
+        assetApi.endpoints.mintAsset.initiate({ assetId, address: publicKey }),
+      ).unwrap();
+      markFaucetClaimedToday(publicKey, assetId);
+    }
     await dispatch(refreshAssetsWithTrustlinesThunk()).unwrap();
   } finally {
     dispatch(claimFinished(assetId));
