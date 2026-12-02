@@ -24,6 +24,32 @@ function attachPlacementEnvelope(
   return Object.assign(relayPackage, { placementEnvelope: envelope });
 }
 
+function attachPlacementSetup(
+  relayPackage: RelayPackageJson,
+  setup: string | undefined,
+): RelayPackageJson {
+  if (!setup) {
+    return relayPackage;
+  }
+  return Object.assign(relayPackage, { placementSetup: setup });
+}
+
+export type SpendKeyOnboarding = {
+  owner: string;
+  publicKeyXHex: string;
+  publicKeyYHex: string;
+};
+
+function attachSpendKeyOnboarding(
+  relayPackage: RelayPackageJson,
+  onboarding: SpendKeyOnboarding | undefined,
+): RelayPackageJson {
+  if (!onboarding) {
+    return relayPackage;
+  }
+  return Object.assign(relayPackage, { spendKeyOnboarding: onboarding });
+}
+
 function preparedForSubmission(
   prepared: StellarPreparedOperation,
   escrowSend?: boolean,
@@ -48,11 +74,19 @@ export async function routePreparedTransact(input: {
   display: SafeDisplayMetadata;
   escrowSend?: boolean;
   placementEnvelope?: string;
+  placementSetup?: string;
+  spendKeyOnboarding?: SpendKeyOnboarding;
 }): Promise<{ txId: string; coinDeliveryWarning?: string }> {
   const prepared = preparedForSubmission(input.prepared, input.escrowSend);
-  const relayPackage = attachPlacementEnvelope(
-    inspectPreparedRelayPackage(prepared),
-    input.placementEnvelope,
+  const relayPackage = attachSpendKeyOnboarding(
+    attachPlacementSetup(
+      attachPlacementEnvelope(
+        inspectPreparedRelayPackage(prepared),
+        input.placementEnvelope,
+      ),
+      input.placementSetup,
+    ),
+    input.spendKeyOnboarding,
   );
   const outbox = deliveryOutboxFromRecords(prepared.outputRecords);
   const operationId = crypto.randomUUID();
