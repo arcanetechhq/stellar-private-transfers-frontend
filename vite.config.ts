@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import fs from "node:fs";
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
@@ -33,8 +33,32 @@ function resolveZkSdkAlias(): Record<string, string> {
 
 const zkSdkAlias = resolveZkSdkAlias();
 
+function xccyEthers6(): Plugin {
+  const nested = path.resolve(
+    projectRoot,
+    "node_modules/xccy-sdk-ts/node_modules/ethers/lib.esm/index.js",
+  );
+  return {
+    name: "xccy-ethers-6",
+    enforce: "pre",
+    resolveId(source, importer) {
+      if (
+        source !== "ethers" ||
+        importer === undefined ||
+        !fs.existsSync(nested)
+      ) {
+        return null;
+      }
+      const fromXccy =
+        importer.includes(`${path.sep}@xccy${path.sep}`) ||
+        importer.includes(`${path.sep}xccy-sdk-ts${path.sep}`);
+      return fromXccy ? nested : null;
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [xccyEthers6(), react(), tailwindcss()],
   define: {
     global: "globalThis",
   },

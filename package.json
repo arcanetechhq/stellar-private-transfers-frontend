@@ -16,12 +16,12 @@
   },
   "dependencies": {
     "@arcanetech/privacy-sdk-blend": "0.1.3",
-    "@arcanetech/privacy-sdk-xccy": "0.1.3",
     "@arcanetech/privacy-sdk-core": "0.5.0",
     "@arcanetech/privacy-sdk-data-layer": "^1.0.0",
     "@arcanetech/privacy-sdk-relay": "0.2.5",
     "@arcanetech/privacy-sdk-state-redux": "0.2.5",
     "@arcanetech/privacy-sdk-stellar": "0.8.6",
+    "@arcanetech/privacy-sdk-xccy": "0.1.3",
     "@creit-tech/stellar-wallets-kit": "npm:@jsr/creit-tech__stellar-wallets-kit@2.6.0",
     "@noble/hashes": "^2.2.0",
     "@radix-ui/react-accordion": "1.2.3",
@@ -75,6 +75,7 @@
     "three": "^0.185.1",
     "tw-animate-css": "1.3.8",
     "vaul": "1.1.2",
+    "xccy-sdk-ts": "0.1.21",
     "zod": "^3.24.2"
   },
   "devDependencies": {
