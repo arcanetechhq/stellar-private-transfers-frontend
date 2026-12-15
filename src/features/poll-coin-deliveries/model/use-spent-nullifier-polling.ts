@@ -38,6 +38,7 @@ async function runSpentCheckTick(parameters: {
       return privacyClient.checkPrivateRecordSpendStatus({
         poolContractId: input.poolContractId,
         nullifier: input.nullifier,
+        commitment: input.commitment,
         walletPublicKey: input.walletPublicKey,
         privKeyScalarHex,
       });

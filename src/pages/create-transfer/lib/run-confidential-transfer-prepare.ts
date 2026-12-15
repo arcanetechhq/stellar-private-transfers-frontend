@@ -16,9 +16,7 @@ export async function prepareTransferExecution(parameters: {
   const recipientStellarAddress = input.recipientStellarAddress.trim();
   const senderTrim = input.senderPrivateAddress.trim();
   const isEscrowSend = recipientTarget.escrowSend !== undefined;
-  const recipientAddress = isEscrowSend
-    ? recipientStellarAddress
-    : recipientTarget.recipientPrivateAddressStpl1;
+  const recipientAddress = recipientStellarAddress;
   const privacyClient = getPrivacySdkClientOrThrow();
   await privacyClient.syncPoolMerkleState({
     poolContractId,

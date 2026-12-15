@@ -24,6 +24,7 @@ export async function pollSpentNullifiersForCoins(parameters: {
   checkSpendStatus: (input: {
     poolContractId: string;
     nullifier: string;
+    commitment: string;
     walletPublicKey: string;
     privateAddress: string;
   }) => Promise<{ spent: boolean }>;
@@ -35,6 +36,7 @@ export async function pollSpentNullifiersForCoins(parameters: {
         const { spent } = await parameters.checkSpendStatus({
           poolContractId: poolContract,
           nullifier: coinRow.coin.nullifier,
+          commitment: coinRow.coin.commitment,
           walletPublicKey: parameters.walletPublicKey,
           privateAddress: coinRow.privateAddress,
         });
