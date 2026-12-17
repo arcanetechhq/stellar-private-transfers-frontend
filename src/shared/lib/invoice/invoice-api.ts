@@ -82,6 +82,54 @@ export async function postInvoice(input: {
   return { invoiceId: parsed.invoiceId };
 }
 
+export function invoicePayeeAccountProofMessage(input: {
+  invoiceId: string;
+  accountAddress: string;
+  time: string;
+}): string {
+  return [
+    "invoice-payee-account",
+    input.invoiceId,
+    input.accountAddress,
+    input.time,
+  ].join("\n");
+}
+
+export async function getInvoicePayeeAccount(input: {
+  apiBaseUrl: string;
+  invoiceId: string;
+  payerAccountAddress: string;
+  time: string;
+  signature: string;
+  fetchInvoice?: InvoiceFetch;
+}): Promise<{ accountAddress: string }> {
+  const response = await invoiceFetch(input.fetchInvoice)(
+    `${input.apiBaseUrl}/api/invoices/${encodeURIComponent(input.invoiceId)}/payee-account`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        accountAddress: input.payerAccountAddress,
+        time: input.time,
+        signature: input.signature,
+      }),
+    },
+  );
+  if (!response.ok) {
+    throw new Error("The payee account was not returned.");
+  }
+  const parsed = JSON.parse(await response.text()) as {
+    accountAddress?: unknown;
+  };
+  if (
+    typeof parsed.accountAddress !== "string" ||
+    parsed.accountAddress.length === 0
+  ) {
+    throw new Error("The payee account was not returned.");
+  }
+  return { accountAddress: parsed.accountAddress };
+}
+
 export async function getInvoice(input: {
   apiBaseUrl: string;
   invoiceId: string;

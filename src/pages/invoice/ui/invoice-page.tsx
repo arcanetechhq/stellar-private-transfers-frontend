@@ -3,6 +3,7 @@ import { useParams } from "react-router";
 import { getInvoice, type InvoiceRead } from "@/shared/lib/invoice/invoice-api";
 import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environment";
 import { invoicePageView } from "../model/invoice-page-view";
+import { InvoicePayPanel } from "./invoice-pay-panel";
 
 export function InvoicePage(): React.JSX.Element {
   const { invoiceId = "" } = useParams();
@@ -68,6 +69,16 @@ export function InvoicePage(): React.JSX.Element {
           </dl>
         )}
       </div>
+      {unknown || view.heading !== "Invoice" ? undefined : (
+        <InvoicePayPanel
+          invoiceId={invoiceId}
+          invoice={{
+            asset: view.asset,
+            amount: view.amount,
+            description: view.description,
+          }}
+        />
+      )}
     </div>
   );
 }
