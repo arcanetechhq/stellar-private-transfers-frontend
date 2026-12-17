@@ -94,7 +94,7 @@ export async function postEscrowPaymentLink(input: {
   fetchPaymentLink?: PaymentLinkFetch;
 }): Promise<{ linkId: string }> {
   const response = await paymentLinkFetch(input.fetchPaymentLink)(
-    `${input.apiBaseUrl}/api/payment-links`,
+    `${input.apiBaseUrl}/payment-links`,
     {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -119,7 +119,7 @@ export async function postPrivatePaymentLink(
   input: CreatePrivatePaymentLinkInput,
 ): Promise<{ linkId: string }> {
   const response = await paymentLinkFetch(input.fetchPaymentLink)(
-    `${input.apiBaseUrl}/api/payment-links`,
+    `${input.apiBaseUrl}/payment-links`,
     {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -160,7 +160,7 @@ export async function postPrivatePaymentLinkRead(
   input: ReadPrivatePaymentLinkInput,
 ): Promise<PrivatePaymentLinkRead> {
   const response = await paymentLinkFetch(input.fetchPaymentLink)(
-    `${input.apiBaseUrl}/api/payment-links/${encodeURIComponent(input.linkId)}`,
+    `${input.apiBaseUrl}/payment-links/${encodeURIComponent(input.linkId)}`,
     {
       method: "POST",
       headers: { "content-type": "application/json" },

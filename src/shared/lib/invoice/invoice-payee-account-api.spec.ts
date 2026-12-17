@@ -65,7 +65,7 @@ async function expectPayeeAccountPostsTheSignedPayerAndReturnsThePayeeAddress():
   const [request] = captured.requests;
   expect(request.method).toBe("POST");
   expect(request.url).toBe(
-    `${API_BASE}/api/invoices/${INVOICE_ID}/payee-account`,
+    `${API_BASE}/invoices/${INVOICE_ID}/payee-account`,
   );
   expect(request.body).toEqual({
     accountAddress: PAYER_ACCOUNT,

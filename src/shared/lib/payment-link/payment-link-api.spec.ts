@@ -82,7 +82,7 @@ async function expectCreatePostsSealedNote(): Promise<void> {
   expect(created).toEqual({ linkId: LINK_ID });
   expect(captured.requests).toEqual([
     {
-      url: `${API_BASE}/api/payment-links`,
+      url: `${API_BASE}/payment-links`,
       body: { accountAddress: ACCOUNT, ...SEALED },
     },
   ]);
@@ -103,7 +103,7 @@ async function expectCreatePostsEscrowNote(): Promise<void> {
   expect(created).toEqual({ linkId: LINK_ID });
   expect(captured.requests).toEqual([
     {
-      url: `${API_BASE}/api/payment-links`,
+      url: `${API_BASE}/payment-links`,
       body: {
         accountAddress: ACCOUNT,
         nonce: "4",
@@ -127,7 +127,7 @@ async function expectUnknownReadIsEmpty(): Promise<void> {
   });
   expect(read).toEqual({ known: false });
   expect(captured.requests[0]?.url).toBe(
-    `${API_BASE}/api/payment-links/${LINK_ID}`,
+    `${API_BASE}/payment-links/${LINK_ID}`,
   );
 }
 

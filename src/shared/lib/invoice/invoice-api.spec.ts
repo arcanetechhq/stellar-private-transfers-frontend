@@ -70,7 +70,7 @@ async function expectCreatePostsSignedFieldsAndReturnsId(): Promise<void> {
   expect(captured.requests).toHaveLength(1);
   const [request] = captured.requests;
   expect(request.method).toBe("POST");
-  expect(request.url).toBe(`${API_BASE}/api/invoices`);
+  expect(request.url).toBe(`${API_BASE}/invoices`);
   expect(request.body).toEqual({
     accountAddress: ACCOUNT,
     asset: ASSET,
@@ -126,7 +126,7 @@ async function expectReadReturnsTheThreeFieldsAndNoAccount(): Promise<void> {
   expect(captured.requests).toHaveLength(1);
   const [request] = captured.requests;
   expect(request.method).toBe("GET");
-  expect(request.url).toBe(`${API_BASE}/api/invoices/${INVOICE_ID}`);
+  expect(request.url).toBe(`${API_BASE}/invoices/${INVOICE_ID}`);
   expect(request.body).toBeUndefined();
 }
 

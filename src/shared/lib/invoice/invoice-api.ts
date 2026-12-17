@@ -58,7 +58,7 @@ export async function postInvoice(input: {
   fetchInvoice?: InvoiceFetch;
 }): Promise<{ invoiceId: string }> {
   const response = await invoiceFetch(input.fetchInvoice)(
-    `${input.apiBaseUrl}/api/invoices`,
+    `${input.apiBaseUrl}/invoices`,
     {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -104,7 +104,7 @@ export async function getInvoicePayeeAccount(input: {
   fetchInvoice?: InvoiceFetch;
 }): Promise<{ accountAddress: string }> {
   const response = await invoiceFetch(input.fetchInvoice)(
-    `${input.apiBaseUrl}/api/invoices/${encodeURIComponent(input.invoiceId)}/payee-account`,
+    `${input.apiBaseUrl}/invoices/${encodeURIComponent(input.invoiceId)}/payee-account`,
     {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -136,7 +136,7 @@ export async function getInvoice(input: {
   fetchInvoice?: InvoiceFetch;
 }): Promise<InvoiceRead> {
   const response = await invoiceFetch(input.fetchInvoice)(
-    `${input.apiBaseUrl}/api/invoices/${encodeURIComponent(input.invoiceId)}`,
+    `${input.apiBaseUrl}/invoices/${encodeURIComponent(input.invoiceId)}`,
     { method: "GET" },
   );
   if (!response.ok) {
