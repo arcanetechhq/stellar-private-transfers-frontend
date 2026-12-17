@@ -1,27 +1,32 @@
 import type { SealedPrivateNote } from "./sealed-private-note";
+import { parsePaymentLinkRead } from "./parse-payment-link-body";
 
-export const PRIVATE_NOTE_KIND = "private note";
-export const ESCROW_NOTE_KIND = "escrow note";
+export { ESCROW_NOTE_KIND, PRIVATE_NOTE_KIND } from "./payment-link-kinds";
 
 export type EscrowPaymentLinkNote = {
   nonce: string;
   transactionId: string;
 };
 
+export type InvoiceReceiptFields = {
+  invoiceId?: string;
+  revealedAccountAddress?: string;
+  asset?: string;
+  amount?: string;
+};
+
 export type PrivatePaymentLinkRead =
   | { known: false }
   | ({
       known: true;
-      kind: typeof PRIVATE_NOTE_KIND;
-      invoiceId?: string;
-      revealedAccountAddress?: string;
-      asset?: string;
-      amount?: string;
-    } & SealedPrivateNote)
+      kind: "private note";
+    } & SealedPrivateNote &
+      InvoiceReceiptFields)
   | ({
       known: true;
-      kind: typeof ESCROW_NOTE_KIND;
-    } & EscrowPaymentLinkNote);
+      kind: "escrow note";
+    } & EscrowPaymentLinkNote &
+      InvoiceReceiptFields);
 
 export type PaymentLinkFetch = (
   url: string,
@@ -57,8 +62,8 @@ type ReadPrivatePaymentLinkInput = {
   fetchPaymentLink?: PaymentLinkFetch;
 };
 
-function paymentLinkFetch(fetchPaymentLink?: PaymentLinkFetch): PaymentLinkFetch {
-  return fetchPaymentLink ?? fetch;
+function paymentLinkFetch(fetchImpl?: PaymentLinkFetch): PaymentLinkFetch {
+  return fetchImpl ?? fetch;
 }
 
 export function paymentLinkProofMessage(input: {
@@ -81,6 +86,11 @@ export async function postEscrowPaymentLink(input: {
   accountAddress: string;
   nonce: string;
   transactionId: string;
+  linkId?: string;
+  invoiceId?: string;
+  revealedAccountAddress?: string;
+  asset?: string;
+  amount?: string;
   fetchPaymentLink?: PaymentLinkFetch;
 }): Promise<{ linkId: string }> {
   const response = await paymentLinkFetch(input.fetchPaymentLink)(
@@ -92,6 +102,13 @@ export async function postEscrowPaymentLink(input: {
         accountAddress: input.accountAddress,
         nonce: input.nonce,
         transactionId: input.transactionId,
+        ...(input.linkId ? { linkId: input.linkId } : {}),
+        ...(input.invoiceId ? { invoiceId: input.invoiceId } : {}),
+        ...(input.revealedAccountAddress
+          ? { revealedAccountAddress: input.revealedAccountAddress }
+          : {}),
+        ...(input.asset ? { asset: input.asset } : {}),
+        ...(input.amount ? { amount: input.amount } : {}),
       }),
     },
   );
@@ -161,107 +178,4 @@ export async function postPrivatePaymentLinkRead(
   return parsePaymentLinkRead(await response.text());
 }
 
-function parsePaymentLinkRead(text: string): PrivatePaymentLinkRead {
-  try {
-    const body = JSON.parse(text) as {
-      kind?: unknown;
-      nonce?: unknown;
-      transactionId?: unknown;
-    } & Partial<SealedPrivateNote>;
-    if (body.kind === ESCROW_NOTE_KIND) {
-      return parseEscrowNote(body);
-    }
-    return parsePrivateNote(body);
-  } catch {
-    return { known: false };
-  }
-}
-
-function parseEscrowNote(body: {
-  nonce?: unknown;
-  transactionId?: unknown;
-}): PrivatePaymentLinkRead {
-  if (typeof body.nonce !== "string" || typeof body.transactionId !== "string") {
-    return { known: false };
-  }
-  if (!body.nonce || !body.transactionId) {
-    return { known: false };
-  }
-  return {
-    known: true,
-    kind: ESCROW_NOTE_KIND,
-    nonce: body.nonce,
-    transactionId: body.transactionId,
-  };
-}
-
-function optionalNonEmptyString(value: unknown): string | undefined {
-  return typeof value === "string" && value.length > 0 ? value : undefined;
-}
-
-function parsePrivateNote(
-  body: Partial<SealedPrivateNote> & {
-    kind?: unknown;
-    invoiceId?: unknown;
-    revealedAccountAddress?: unknown;
-    asset?: unknown;
-    amount?: unknown;
-  },
-): PrivatePaymentLinkRead {
-  if (
-    body.kind !== PRIVATE_NOTE_KIND ||
-    !body.encryptedData ||
-    !body.ephemeralX ||
-    !body.ephemeralY ||
-    !body.commitment
-  ) {
-    return { known: false };
-  }
-  const invoiceId = optionalNonEmptyString(body.invoiceId);
-  const revealedAccountAddress = optionalNonEmptyString(
-    body.revealedAccountAddress,
-  );
-  const asset = optionalNonEmptyString(body.asset);
-  const amount = optionalNonEmptyString(body.amount);
-  return {
-    known: true,
-    kind: PRIVATE_NOTE_KIND,
-    encryptedData: body.encryptedData,
-    ephemeralX: body.ephemeralX,
-    ephemeralY: body.ephemeralY,
-    commitment: body.commitment,
-    ...(invoiceId ? { invoiceId } : {}),
-    ...(revealedAccountAddress ? { revealedAccountAddress } : {}),
-    ...(asset ? { asset } : {}),
-    ...(amount ? { amount } : {}),
-  };
-}
-
-export async function readOwnedPrivatePaymentLink(input: {
-  linkId: string;
-  accountAddress: string;
-  privateAddress: string;
-  apiBaseUrl: string;
-  sign: (message: string) => Promise<string>;
-  now?: () => Date;
-  fetchPaymentLink?: PaymentLinkFetch;
-}): Promise<PrivatePaymentLinkRead> {
-  const time = (input.now ?? (() => new Date()))().toISOString();
-  const signature = await input.sign(
-    paymentLinkProofMessage({
-      linkId: input.linkId,
-      privateAddress: input.privateAddress,
-      accountAddress: input.accountAddress,
-      time,
-    }),
-  );
-  return postPrivatePaymentLinkRead({
-    apiBaseUrl: input.apiBaseUrl,
-    linkId: input.linkId,
-    accountAddress: input.accountAddress,
-    privateAddress: input.privateAddress,
-    signature,
-    time,
-    fetchPaymentLink: input.fetchPaymentLink,
-  });
-}
+export { readOwnedPrivatePaymentLink } from "./read-owned-payment-link";

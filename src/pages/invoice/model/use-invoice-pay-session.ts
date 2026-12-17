@@ -30,7 +30,9 @@ import {
   thisClientInvoiceOutgoingPayments,
   type InvoicePayerPaymentsView,
 } from "./invoice-outgoing-payments";
+import type { CompleteInvoicePrivatePaymentOutcome } from "./complete-invoice-private-payment";
 import type { PayInvoiceOutcome } from "./pay-invoice-from-private-balance";
+import { applyInvoicePayOutcome } from "./apply-invoice-pay-outcome";
 import {
   buildOrdinaryTransferSubmit,
   runPublicInvoicePayAttempt,
@@ -40,7 +42,7 @@ import type { SelectedPayAsset } from "./use-invoice-pay-assets";
 import { unlockMessage } from "./invoice-pay-labels";
 
 function failureMessageFromOutcome(
-  outcome: PayInvoiceOutcome,
+  outcome: PayInvoiceOutcome | CompleteInvoicePrivatePaymentOutcome,
 ): string | undefined {
   if (
     outcome.kind === "not_built" ||
@@ -50,6 +52,15 @@ function failureMessageFromOutcome(
     return unlockMessage(outcome.kind);
   }
   return undefined;
+}
+
+function isLinkPresented(
+  outcome: PayInvoiceOutcome | CompleteInvoicePrivatePaymentOutcome,
+): outcome is Extract<
+  CompleteInvoicePrivatePaymentOutcome,
+  { kind: "link_presented" }
+> {
+  return outcome.kind === "link_presented";
 }
 
 export function useInvoicePaySession(hasPrivateAddress: boolean) {
@@ -143,8 +154,20 @@ export function useInvoicePayOnPay(input: {
         payerAccountAddress,
         selectedAsset: input.selectedAsset,
         amount: input.invoice.amount,
+        asset: input.invoice.asset,
+        reveal: input.reveal,
         dispatch,
       });
+      if (isLinkPresented(outcome)) {
+        applyInvoicePayOutcome({
+          outcome,
+          setReveal: input.setReveal,
+          setPaymentsEpoch: input.setPaymentsEpoch,
+          setLock: input.setLock,
+          setErrorMessage: input.setErrorMessage,
+        });
+        return;
+      }
       input.setLock((current) => invoicePayLockOnOutcome(current, outcome));
       input.setErrorMessage(failureMessageFromOutcome(outcome));
       return;

@@ -94,6 +94,36 @@ async function nullifierIsOnNetwork(input: {
   }
 }
 
+function invoiceReceiptPage(input: {
+  read: Extract<PrivatePaymentLinkRead, { known: true }>;
+  openedInvoicePayment: OpenedInvoicePaymentNote;
+  recomputeCommitment?: (note: OpenedInvoicePaymentNote) => string;
+  viewer?: "payee" | "payer" | "stranger";
+}): InvoiceReceiptPage | undefined {
+  if (
+    !input.read.invoiceId ||
+    (input.read.kind !== PRIVATE_NOTE_KIND &&
+      input.read.kind !== ESCROW_NOTE_KIND)
+  ) {
+    return undefined;
+  }
+  let commitmentCheck: "matched" | "mismatched" | "absent" = "matched";
+  if (input.read.kind === ESCROW_NOTE_KIND) {
+    commitmentCheck = "absent";
+  } else if (input.recomputeCommitment) {
+    commitmentCheck = assessReceiptCommitment({
+      opened: input.openedInvoicePayment,
+      recomputeCommitment: input.recomputeCommitment,
+    });
+  }
+  return receiptViewForViewer({
+    isOwner: true,
+    opened: input.openedInvoicePayment,
+    commitmentCheck,
+    viewer: input.viewer ?? "payee",
+  });
+}
+
 export async function paymentLinkPageAfterRead(input: {
   read: PrivatePaymentLinkRead;
   outgoingRecord?: OutgoingRecord;
@@ -102,24 +132,16 @@ export async function paymentLinkPageAfterRead(input: {
   recomputeCommitment?: (note: OpenedInvoicePaymentNote) => string;
   viewer?: "payee" | "payer" | "stranger";
 }): Promise<PaymentLinkPageModel> {
-  if (
-    input.read.known &&
-    input.read.kind === PRIVATE_NOTE_KIND &&
-    input.read.invoiceId &&
-    input.openedInvoicePayment
-  ) {
-    const commitmentCheck = input.recomputeCommitment
-      ? assessReceiptCommitment({
-          opened: input.openedInvoicePayment,
-          recomputeCommitment: input.recomputeCommitment,
-        })
-      : "matched";
-    return receiptViewForViewer({
-      isOwner: true,
-      opened: input.openedInvoicePayment,
-      commitmentCheck,
-      viewer: input.viewer ?? "payee",
+  if (input.read.known && input.openedInvoicePayment) {
+    const receipt = invoiceReceiptPage({
+      read: input.read,
+      openedInvoicePayment: input.openedInvoicePayment,
+      recomputeCommitment: input.recomputeCommitment,
+      viewer: input.viewer,
     });
+    if (receipt) {
+      return receipt;
+    }
   }
   if (input.read.known || !input.outgoingRecord) {
     return privatePaymentLinkView(input.read);

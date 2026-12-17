@@ -31,6 +31,7 @@ export function buildInvoicePaySubmit(input: {
       txId: result.txId,
       recipientNullifier: result.recipientNullifier ?? "",
       recipientCommitment: result.recipientCommitment ?? "",
+      ...(result.escrowNonce ? { escrowNonce: result.escrowNonce } : {}),
     };
   };
 }

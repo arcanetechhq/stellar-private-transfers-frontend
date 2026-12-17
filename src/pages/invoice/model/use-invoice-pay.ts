@@ -4,12 +4,14 @@ import type { AddressRevealChoice } from "./address-reveal-choice";
 import type { InvoicePayGate, InvoicePaySource } from "./invoice-pay-gate";
 import type { InvoicePayLock } from "./invoice-pay-lock";
 import type { InvoicePayerPaymentsView } from "./invoice-outgoing-payments";
+import { invoicePayNotice } from "./invoice-pay-notice";
 import {
   useSelectedPrivatePayAsset,
   useSelectedPublicPayAsset,
 } from "./use-invoice-pay-assets";
 import { payButtonLabelFor } from "./invoice-pay-labels";
 import { useInvoicePayGate } from "./use-invoice-pay-gate";
+import { useInvoicePayeeRegistryStatus } from "./use-invoice-payee-registry-status";
 import {
   useInvoicePayOnPay,
   useInvoicePaySession,
@@ -28,6 +30,7 @@ export type InvoicePayModel = {
   reveal: AddressRevealChoice;
   onRevealChange: (on: boolean) => void;
   payerPayments: InvoicePayerPaymentsView;
+  unregisteredNotice?: { title: string; description: string };
   onPay: () => Promise<void>;
 };
 
@@ -77,6 +80,9 @@ export function useInvoicePay(input: {
     invoiceId: input.invoiceId,
     paymentsEpoch: session.paymentsEpoch,
   });
+  const payeeRegistryStatus = useInvoicePayeeRegistryStatus({
+    invoiceId: input.invoiceId,
+  });
   const onPay = useInvoicePayOnPay({
     invoiceId: input.invoiceId,
     invoice: { amount: input.invoice.amount, asset: input.invoice.asset },
@@ -102,6 +108,7 @@ export function useInvoicePay(input: {
     reveal: session.reveal,
     onRevealChange: session.onRevealChange,
     payerPayments,
+    unregisteredNotice: invoicePayNotice({ payeeRegistryStatus }),
     onPay,
   };
 }

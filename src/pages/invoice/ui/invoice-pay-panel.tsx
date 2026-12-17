@@ -1,3 +1,4 @@
+import { Info } from "lucide-react";
 import React from "react";
 import { useInvoicePay } from "../model/use-invoice-pay";
 import { InvoicePaySourceRow } from "./invoice-pay-source-row";
@@ -43,6 +44,22 @@ export function InvoicePayPanel(input: {
             }}
           />
         </label>
+      ) : undefined}
+      {model.unregisteredNotice ? (
+        <div
+          className="transfer-privacy-notice transfer-privacy-notice--warning"
+          data-testid="invoice-unregistered-notice"
+        >
+          <Info className="transfer-privacy-notice__icon" aria-hidden="true" />
+          <div>
+            <p className="transfer-privacy-notice__title">
+              {model.unregisteredNotice.title}
+            </p>
+            <p className="transfer-privacy-notice__text">
+              {model.unregisteredNotice.description}
+            </p>
+          </div>
+        </div>
       ) : undefined}
       {model.errorMessage ? (
         <p className="send-money-error" role="alert">

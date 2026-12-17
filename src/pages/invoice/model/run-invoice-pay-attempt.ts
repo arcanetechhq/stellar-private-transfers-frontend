@@ -4,13 +4,8 @@ import type { AddressRevealChoice } from "./address-reveal-choice";
 import type { CompleteInvoicePrivatePaymentOutcome } from "./complete-invoice-private-payment";
 import type { InvoicePayGate } from "./invoice-pay-gate";
 import type { PayInvoiceOutcome } from "./pay-invoice-from-private-balance";
-import { payInvoiceFromPublicBalance } from "./pay-invoice-from-public-balance";
 import { runInvoicePrivatePayment } from "./run-invoice-private-payment";
-import {
-  resolvePayeePrivateAddressForInvoice,
-  submitInvoicePublicDeposit,
-} from "./run-invoice-public-deposit";
-import { fetchPayeeAccountForInvoice } from "../lib/fetch-payee-account";
+import { runInvoicePublicPayment } from "./run-invoice-public-payment";
 import type { SelectedPayAsset } from "./use-invoice-pay-assets";
 
 export function buildOrdinaryTransferSubmit(input: {
@@ -48,29 +43,18 @@ export async function runPublicInvoicePayAttempt(context: {
   payerAccountAddress: string;
   selectedAsset: SelectedPayAsset | undefined;
   amount: string;
+  asset: string;
+  reveal: AddressRevealChoice;
   dispatch: AppDispatch;
-}): Promise<PayInvoiceOutcome> {
-  return payInvoiceFromPublicBalance({
+}): Promise<CompleteInvoicePrivatePaymentOutcome | PayInvoiceOutcome> {
+  return runInvoicePublicPayment({
     gate: context.gate,
     invoiceId: context.invoiceId,
+    invoice: { amount: context.amount, asset: context.asset },
     payerAccountAddress: context.payerAccountAddress,
     assetId: context.selectedAsset?.assetId ?? "",
     assetTokenContract: context.selectedAsset?.clientContract ?? "",
-    amountDisplay: Number.parseFloat(context.amount),
-    fetchPayeeAccount: ({ invoiceId, payerAccountAddress }) =>
-      fetchPayeeAccountForInvoice({
-        invoiceId,
-        payerAccountAddress,
-        now: () => new Date(),
-      }),
-    resolvePayeePrivateAddress: resolvePayeePrivateAddressForInvoice,
-    submitPublicDeposit: (arguments_) =>
-      submitInvoicePublicDeposit({
-        dispatch: context.dispatch,
-        payeePrivateAddress: arguments_.payeePrivateAddress,
-        payerAccountAddress: arguments_.payerAccountAddress,
-        assetId: arguments_.assetId,
-        amountDisplay: arguments_.amountDisplay,
-      }),
+    reveal: context.reveal,
+    dispatch: context.dispatch,
   });
 }

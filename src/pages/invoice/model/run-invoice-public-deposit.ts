@@ -5,16 +5,31 @@ import { routePreparedTransact } from "@/shared/lib/protocol-relay";
 import { bindDepositRelayPorts } from "@/features/deposit/lib/bind-deposit-relay-ports.js";
 import { getPrivacySdkClientOrThrow } from "@/shared/lib/privacy-sdk/transact-context.js";
 
-export async function resolvePayeePrivateAddressForInvoice(input: {
+export async function resolvePayeeDepositTargetForInvoice(input: {
   payeeAccountAddress: string;
   payerAccountAddress: string;
-}): Promise<string> {
+}): Promise<{
+  payeePrivateAddress: string;
+  escrowNonce?: string;
+}> {
   const privacyClient = getPrivacySdkClientOrThrow();
   const resolved = await privacyClient.resolveTransferRecipient({
     recipientStellarAddress: input.payeeAccountAddress.trim(),
     walletPublicKey: input.payerAccountAddress.trim(),
   });
-  return resolved.recipientPrivateAddressStpl1;
+  const escrowNonce = resolved.escrowSend?.nonceDecimal.trim() ?? "";
+  return {
+    payeePrivateAddress: resolved.recipientPrivateAddressStpl1,
+    ...(escrowNonce ? { escrowNonce } : {}),
+  };
+}
+
+export async function resolvePayeePrivateAddressForInvoice(input: {
+  payeeAccountAddress: string;
+  payerAccountAddress: string;
+}): Promise<string> {
+  const resolved = await resolvePayeeDepositTargetForInvoice(input);
+  return resolved.payeePrivateAddress;
 }
 
 export async function submitInvoicePublicDeposit(input: {

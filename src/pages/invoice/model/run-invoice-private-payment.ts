@@ -1,5 +1,8 @@
 import { paymentAppOrigin } from "@/pages/create-transfer/model/payment-link-transfer";
-import { postPrivatePaymentLink } from "@/shared/lib/payment-link/payment-link-api";
+import {
+  postEscrowPaymentLink,
+  postPrivatePaymentLink,
+} from "@/shared/lib/payment-link/payment-link-api";
 import { thisClientOutgoingRecords } from "@/shared/lib/payment-link/outgoing-record";
 import { readSealedPrivateNoteAfterSubmit } from "@/shared/lib/payment-link/read-sealed-private-note";
 import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environment";
@@ -54,6 +57,20 @@ export async function runInvoicePrivatePayment(input: {
         invoiceId: note.invoiceId,
         asset: note.asset,
         amount: note.amount,
+        ...(note.revealedAccountAddress
+          ? { revealedAccountAddress: note.revealedAccountAddress }
+          : {}),
+      }),
+    createEscrowPaymentLink: async (note) =>
+      postEscrowPaymentLink({
+        apiBaseUrl: getRequiredApiBaseUrl(),
+        accountAddress: note.accountAddress,
+        nonce: note.nonce,
+        transactionId: note.transactionId,
+        ...(note.linkId ? { linkId: note.linkId } : {}),
+        ...(note.invoiceId ? { invoiceId: note.invoiceId } : {}),
+        ...(note.asset ? { asset: note.asset } : {}),
+        ...(note.amount ? { amount: note.amount } : {}),
         ...(note.revealedAccountAddress
           ? { revealedAccountAddress: note.revealedAccountAddress }
           : {}),

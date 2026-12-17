@@ -7,9 +7,11 @@ import {
   type AddressRevealChoice,
 } from "./address-reveal-choice";
 import {
+  createInvoicePaymentLinkAfterEscrowSend,
   createInvoicePaymentLinkAfterOrdinaryTransfer,
   presentInvoicePaymentLink,
   type CreateInvoicePaymentLinkResult,
+  type InvoiceEscrowPaymentLinkNote,
 } from "./create-invoice-payment-link";
 import type { InvoiceOutgoingPaymentsStore } from "./invoice-outgoing-payments";
 import { encodeInvoicePaymentNoteUserData } from "./invoice-payment-note-user-data";
@@ -30,6 +32,7 @@ export type InvoicePrivatePaymentSubmit = (input: {
   txId: string;
   recipientNullifier: string;
   recipientCommitment: string;
+  escrowNonce?: string;
 }>;
 
 export type CompleteInvoicePrivatePaymentOutcome =
@@ -56,60 +59,100 @@ type CreatePaymentLink = (
   },
 ) => Promise<{ linkId: string }>;
 
+type CreateEscrowPaymentLink = (
+  note: InvoiceEscrowPaymentLinkNote,
+) => Promise<{ linkId: string }>;
+
 type CapturedTransfer = {
   payeeAccountAddress: string;
   recipientNullifier: string;
   recipientCommitment: string;
   txId: string;
+  escrowNonce?: string;
 };
 
-async function presentLinkForCapturedTransfer(input: {
+type InvoicePaymentUserData = {
+  invoiceId: string;
+  paymentLinkId: string;
+  revealedAccountAddress?: string;
+};
+
+function presentedOutcome(
+  presented: CreateInvoicePaymentLinkResult,
+  reveal: AddressRevealChoice,
+): CompleteInvoicePrivatePaymentOutcome {
+  return {
+    kind: "link_presented",
+    paymentLinkUrl: presented.paymentLinkUrl,
+    linkId: presented.linkId,
+    reveal: freezeAddressRevealChoice(reveal),
+    nextReveal: nextAttemptAddressRevealChoice(),
+  };
+}
+
+async function presentPrivateOrEscrowLink(input: {
   invoiceId: string;
   amount: string;
   asset: string;
   appOrigin: string;
   reveal: AddressRevealChoice;
-  userData: {
-    invoiceId: string;
-    paymentLinkId: string;
-    revealedAccountAddress?: string;
-  };
+  userData: InvoicePaymentUserData;
   captured: CapturedTransfer;
   readSealedPrivateNote: (input: {
     txId: string;
     recipientCommitment: string;
   }) => Promise<SealedPrivateNote>;
   createPaymentLink: CreatePaymentLink;
+  createEscrowPaymentLink?: CreateEscrowPaymentLink;
   outgoingRecords: OutgoingRecordStore;
   invoiceOutgoing: InvoiceOutgoingPaymentsStore;
 }): Promise<CompleteInvoicePrivatePaymentOutcome> {
-  const createOnce = async (): Promise<CreateInvoicePaymentLinkResult> => {
-    const sealed = await input.readSealedPrivateNote({
-      txId: input.captured.txId,
-      recipientCommitment: input.captured.recipientCommitment,
+  const escrowNonce = input.captured.escrowNonce?.trim() ?? "";
+  const createEscrowPaymentLink = input.createEscrowPaymentLink;
+  if (escrowNonce) {
+    if (!createEscrowPaymentLink) {
+      return { kind: "not_built" };
+    }
+    const presented = await presentInvoicePaymentLink({
+      create: () =>
+        createInvoicePaymentLinkAfterEscrowSend({
+          invoiceId: input.invoiceId,
+          payeeAccountAddress: input.captured.payeeAccountAddress,
+          amount: input.amount,
+          asset: input.asset,
+          appOrigin: input.appOrigin,
+          nonce: escrowNonce,
+          transactionId: input.captured.txId,
+          userData: input.userData,
+          createEscrowPaymentLink,
+          outgoingRecords: input.outgoingRecords,
+          invoiceOutgoing: input.invoiceOutgoing,
+        }),
     });
-    return createInvoicePaymentLinkAfterOrdinaryTransfer({
-      invoiceId: input.invoiceId,
-      payeeAccountAddress: input.captured.payeeAccountAddress,
-      amount: input.amount,
-      asset: input.asset,
-      appOrigin: input.appOrigin,
-      nullifier: input.captured.recipientNullifier,
-      userData: input.userData,
-      sealedNote: sealed,
-      createPaymentLink: input.createPaymentLink,
-      outgoingRecords: input.outgoingRecords,
-      invoiceOutgoing: input.invoiceOutgoing,
-    });
-  };
-  const presented = await presentInvoicePaymentLink({ create: createOnce });
-  return {
-    kind: "link_presented",
-    paymentLinkUrl: presented.paymentLinkUrl,
-    linkId: presented.linkId,
-    reveal: freezeAddressRevealChoice(input.reveal),
-    nextReveal: nextAttemptAddressRevealChoice(),
-  };
+    return presentedOutcome(presented, input.reveal);
+  }
+  const presented = await presentInvoicePaymentLink({
+    create: async () => {
+      const sealed = await input.readSealedPrivateNote({
+        txId: input.captured.txId,
+        recipientCommitment: input.captured.recipientCommitment,
+      });
+      return createInvoicePaymentLinkAfterOrdinaryTransfer({
+        invoiceId: input.invoiceId,
+        payeeAccountAddress: input.captured.payeeAccountAddress,
+        amount: input.amount,
+        asset: input.asset,
+        appOrigin: input.appOrigin,
+        nullifier: input.captured.recipientNullifier,
+        userData: input.userData,
+        sealedNote: sealed,
+        createPaymentLink: input.createPaymentLink,
+        outgoingRecords: input.outgoingRecords,
+        invoiceOutgoing: input.invoiceOutgoing,
+      });
+    },
+  });
+  return presentedOutcome(presented, input.reveal);
 }
 
 export async function completeInvoicePrivatePayment(input: {
@@ -130,6 +173,7 @@ export async function completeInvoicePrivatePayment(input: {
     recipientCommitment: string;
   }) => Promise<SealedPrivateNote>;
   createPaymentLink: CreatePaymentLink;
+  createEscrowPaymentLink?: CreateEscrowPaymentLink;
   outgoingRecords: OutgoingRecordStore;
   invoiceOutgoing: InvoiceOutgoingPaymentsStore;
   newLinkId?: () => string;
@@ -164,17 +208,17 @@ export async function completeInvoicePrivatePayment(input: {
         recipientNullifier: submitted.recipientNullifier,
         recipientCommitment: submitted.recipientCommitment,
         txId: submitted.txId,
+        ...(submitted.escrowNonce
+          ? { escrowNonce: submitted.escrowNonce }
+          : {}),
       };
       return { txId: submitted.txId };
     },
   });
-  if (paid.kind !== "success") {
-    return paid;
+  if (paid.kind !== "success" || !captured) {
+    return paid.kind === "success" ? { kind: "not_built" } : paid;
   }
-  if (!captured) {
-    return { kind: "not_built" };
-  }
-  return presentLinkForCapturedTransfer({
+  return presentPrivateOrEscrowLink({
     invoiceId: input.invoiceId,
     amount: input.amount,
     asset: input.asset,
@@ -184,6 +228,7 @@ export async function completeInvoicePrivatePayment(input: {
     captured,
     readSealedPrivateNote: input.readSealedPrivateNote,
     createPaymentLink: input.createPaymentLink,
+    createEscrowPaymentLink: input.createEscrowPaymentLink,
     outgoingRecords: input.outgoingRecords,
     invoiceOutgoing: input.invoiceOutgoing,
   });
