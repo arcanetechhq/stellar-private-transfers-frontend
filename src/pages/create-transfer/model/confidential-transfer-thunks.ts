@@ -20,6 +20,7 @@ export const submitConfidentialTransferThunk = createAsyncThunk<
     coinDeliveryWarning?: string;
     recipientCommitment?: string;
     escrowNonce?: string;
+    recipientNullifier?: string;
   },
   SubmitConfidentialTransferPayload,
   { state: RootState; dispatch: AppDispatch; rejectValue: string }

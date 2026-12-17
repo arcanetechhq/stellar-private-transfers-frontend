@@ -1,3 +1,4 @@
+import { recipientNullifierFromOutputRecords } from "@/shared/lib/payment-link/recipient-nullifier";
 import { displayAmountToStroops } from "@/shared/lib/stellar/stroops";
 import { getPrivacySdkClientOrThrow } from "@/shared/lib/privacy-sdk/transact-context.js";
 import { getRequiredPrivacyPoolContractId } from "@/shared/stellar/stellar-network-environment";
@@ -57,14 +58,26 @@ export async function prepareTransferExecution(parameters: {
   return withRecipientCommitment(submitted, prepared.prepared);
 }
 
+type PreparedRecipientOutput = {
+  commitmentHex?: string;
+  coinNote?: { nullifier?: string };
+};
+
 function withRecipientCommitment(
   submitted: RunConfidentialTransferResult,
-  preparedOperation: { outputRecords: { commitmentHex?: string }[] },
+  preparedOperation: { outputRecords: PreparedRecipientOutput[] },
 ): RunConfidentialTransferResult {
-  const recipientCommitment =
-    preparedOperation.outputRecords[0]?.commitmentHex?.trim() ?? "";
-  if (!recipientCommitment) {
+  const recipient = preparedOperation.outputRecords[0];
+  const recipientCommitment = recipient?.commitmentHex?.trim() ?? "";
+  const recipientNullifier = recipientNullifierFromOutputRecords(
+    preparedOperation.outputRecords,
+  );
+  if (!recipientCommitment && !recipientNullifier) {
     return submitted;
   }
-  return { ...submitted, recipientCommitment };
+  return {
+    ...submitted,
+    ...(recipientCommitment ? { recipientCommitment } : {}),
+    ...(recipientNullifier ? { recipientNullifier } : {}),
+  };
 }

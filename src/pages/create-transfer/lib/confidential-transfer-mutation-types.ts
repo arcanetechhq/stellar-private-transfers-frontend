@@ -20,4 +20,5 @@ export interface RunConfidentialTransferResult {
   coinDeliveryWarning?: string;
   recipientCommitment?: string;
   escrowNonce?: string;
+  recipientNullifier?: string;
 }

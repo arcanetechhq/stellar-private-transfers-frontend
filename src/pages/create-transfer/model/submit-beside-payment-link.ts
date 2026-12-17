@@ -1,3 +1,4 @@
+import type { OutgoingRecordStore } from "@/shared/lib/payment-link/outgoing-record";
 import type { RecipientRegistryStatus } from "./recipient-registry-status";
 import {
   submitTransferBesidePaymentLink,
@@ -10,6 +11,7 @@ type SubmittedTransfer = {
   coinDeliveryWarning?: string;
   recipientCommitment?: string;
   escrowNonce?: string;
+  recipientNullifier?: string;
 };
 
 export async function submitConfidentialTransferBesideLink(input: {
@@ -17,6 +19,9 @@ export async function submitConfidentialTransferBesideLink(input: {
   registryStatus: RecipientRegistryStatus;
   appOrigin: string;
   recipientTrim: string;
+  amount?: string;
+  asset?: string;
+  outgoingRecords?: OutgoingRecordStore;
   submitTransfer: () => Promise<SubmittedTransfer>;
   readSealedPrivateNote?: (captured: {
     txId: string;
@@ -38,6 +43,9 @@ export async function submitConfidentialTransferBesideLink(input: {
     registryStatus: input.registryStatus,
     accountAddress: input.recipientTrim,
     appOrigin: input.appOrigin,
+    amount: input.amount,
+    asset: input.asset,
+    outgoingRecords: input.outgoingRecords,
     submitTransfer: async () => {
       const submitted = await input.submitTransfer();
       txId = submitted.txId;
@@ -47,6 +55,7 @@ export async function submitConfidentialTransferBesideLink(input: {
       return {
         txId: submitted.txId,
         ...(escrowNonce ? { escrowNonce } : {}),
+        nullifier: submitted.recipientNullifier,
       };
     },
     readSealedPrivateNote: () =>

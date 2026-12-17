@@ -4,6 +4,10 @@ import type { AssetWithTrustline } from "@/entities/asset";
 import { mapPrivacySdkError } from "@/shared/lib/privacy-sdk/map-privacy-sdk-errors.js";
 import { formatProtocolRelayError, ProtocolRelayClientError } from "@/shared/lib/protocol-relay";
 import { getRequiredPrivacyPoolContractId } from "@/shared/stellar/stellar-network-environment";
+import {
+  thisClientOutgoingRecords,
+  type OutgoingRecordStore,
+} from "@/shared/lib/payment-link/outgoing-record";
 import type { SealedPrivateNote } from "@/shared/lib/payment-link/sealed-private-note";
 import type { EscrowPaymentLinkNote } from "./payment-link-transfer";
 import type { RecipientRegistryStatus } from "./recipient-registry-status";
@@ -20,6 +24,7 @@ type ConfidentialTransferSubmit = (payload: {
   coinDeliveryWarning?: string;
   recipientCommitment?: string;
   escrowNonce?: string;
+  recipientNullifier?: string;
 }>;
 
 export function readConfidentialTransferSubmitError(error: unknown): string {
@@ -58,6 +63,7 @@ async function submitPreparedConfidentialTransfer(parameters: {
   coinDeliveryWarning?: string;
   recipientCommitment?: string;
   escrowNonce?: string;
+  recipientNullifier?: string;
 }> {
   return parameters.submit({
     senderPrivateAddress: parameters.senderPrivateAddress,
@@ -140,6 +146,7 @@ export async function runConfidentialTransferSubmitFlow(parameters: {
   createEscrowPaymentLink?: (
     note: EscrowPaymentLinkNote,
   ) => Promise<{ linkId: string }>;
+  outgoingRecords?: OutgoingRecordStore;
 }): Promise<void> {
   const preparedWallet = await prepareWalletTransferKeys(parameters);
   parameters.onWalletReady();
@@ -159,6 +166,9 @@ export async function runConfidentialTransferSubmitFlow(parameters: {
     readSealedPrivateNote: parameters.readSealedPrivateNote,
     createPaymentLink: parameters.createPaymentLink,
     createEscrowPaymentLink: parameters.createEscrowPaymentLink,
+    amount: String(parameters.numericAmount),
+    asset: parameters.selectedAsset.assetId,
+    outgoingRecords: parameters.outgoingRecords ?? thisClientOutgoingRecords(),
   });
   recordSuccessfulTransfer({
     navigate: parameters.navigate,
