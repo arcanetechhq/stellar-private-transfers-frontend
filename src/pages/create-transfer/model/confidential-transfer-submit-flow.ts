@@ -4,6 +4,10 @@ import type { AssetWithTrustline } from "@/entities/asset";
 import { mapPrivacySdkError } from "@/shared/lib/privacy-sdk/map-privacy-sdk-errors.js";
 import { formatProtocolRelayError, ProtocolRelayClientError } from "@/shared/lib/protocol-relay";
 import { getRequiredPrivacyPoolContractId } from "@/shared/stellar/stellar-network-environment";
+import {
+  thisClientOutgoingRecords,
+  type OutgoingRecordStore,
+} from "@/shared/lib/payment-link/outgoing-record";
 import type { SealedPrivateNote } from "@/shared/lib/payment-link/sealed-private-note";
 import type { RecipientRegistryStatus } from "./recipient-registry-status";
 import { submitConfidentialTransferBesideLink } from "./submit-beside-payment-link";
@@ -18,6 +22,7 @@ type ConfidentialTransferSubmit = (payload: {
   txId: string;
   coinDeliveryWarning?: string;
   recipientCommitment?: string;
+  recipientNullifier?: string;
 }>;
 
 export function readConfidentialTransferSubmitError(error: unknown): string {
@@ -55,6 +60,7 @@ async function submitPreparedConfidentialTransfer(parameters: {
   txId: string;
   coinDeliveryWarning?: string;
   recipientCommitment?: string;
+  recipientNullifier?: string;
 }> {
   return parameters.submit({
     senderPrivateAddress: parameters.senderPrivateAddress,
@@ -134,6 +140,7 @@ export async function runConfidentialTransferSubmitFlow(parameters: {
   createPaymentLink?: (
     note: SealedPrivateNote & { accountAddress: string },
   ) => Promise<{ linkId: string }>;
+  outgoingRecords?: OutgoingRecordStore;
 }): Promise<void> {
   const preparedWallet = await prepareWalletTransferKeys(parameters);
   parameters.onWalletReady();
@@ -152,6 +159,10 @@ export async function runConfidentialTransferSubmitFlow(parameters: {
       }),
     readSealedPrivateNote: parameters.readSealedPrivateNote,
     createPaymentLink: parameters.createPaymentLink,
+    amount: String(parameters.numericAmount),
+    asset: parameters.selectedAsset.assetId,
+    outgoingRecords:
+      parameters.outgoingRecords ?? thisClientOutgoingRecords(),
   });
   recordSuccessfulTransfer({
     navigate: parameters.navigate,

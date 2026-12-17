@@ -24,6 +24,7 @@ export type ConfidentialTransferSubmit = (payload: {
   txId: string;
   coinDeliveryWarning?: string;
   recipientCommitment?: string;
+  recipientNullifier?: string;
 }>;
 
 export type ConfidentialTransferSubmitParameters = {
