@@ -1,42 +1,75 @@
+export type InvoicePaySource = "private" | "public";
+
 export type InvoicePayGate =
   | {
       source: "none";
       canPay: false;
-      reason: "not_connected" | "no_private_address";
+      reason: "not_connected";
     }
   | {
-      source: "private";
+      source: InvoicePaySource;
       canPay: true;
+      offeredSources: InvoicePaySource[];
     }
   | {
-      source: "private";
+      source: InvoicePaySource;
       canPay: false;
       reason: "unknown_asset" | "quoting_fee" | "insufficient_balance";
+      offeredSources: InvoicePaySource[];
     };
+
+export function offeredInvoicePaySources(
+  hasPrivateAddress: boolean,
+): InvoicePaySource[] {
+  return hasPrivateAddress ? ["private", "public"] : ["public"];
+}
+
+export function defaultInvoicePaySource(
+  hasPrivateAddress: boolean,
+): InvoicePaySource {
+  return hasPrivateAddress ? "private" : "public";
+}
 
 export function invoicePayGate(input: {
   walletConnected: boolean;
   hasPrivateAddress: boolean;
+  selectedSource: InvoicePaySource;
   assetKnown: boolean;
-  privateBalanceStroops: bigint;
+  balanceStroops: bigint;
   amountStroops: bigint;
   feeStroops: bigint | undefined;
 }): InvoicePayGate {
   if (!input.walletConnected) {
     return { source: "none", canPay: false, reason: "not_connected" };
   }
-  if (!input.hasPrivateAddress) {
-    return { source: "none", canPay: false, reason: "no_private_address" };
-  }
+  const offeredSources = offeredInvoicePaySources(input.hasPrivateAddress);
+  const source = offeredSources.includes(input.selectedSource)
+    ? input.selectedSource
+    : offeredSources[0]!;
   if (!input.assetKnown) {
-    return { source: "private", canPay: false, reason: "unknown_asset" };
+    return {
+      source,
+      canPay: false,
+      reason: "unknown_asset",
+      offeredSources,
+    };
   }
   if (input.feeStroops === undefined) {
-    return { source: "private", canPay: false, reason: "quoting_fee" };
+    return {
+      source,
+      canPay: false,
+      reason: "quoting_fee",
+      offeredSources,
+    };
   }
   const required = input.amountStroops + input.feeStroops;
-  if (input.privateBalanceStroops < required) {
-    return { source: "private", canPay: false, reason: "insufficient_balance" };
+  if (input.balanceStroops < required) {
+    return {
+      source,
+      canPay: false,
+      reason: "insufficient_balance",
+      offeredSources,
+    };
   }
-  return { source: "private", canPay: true };
+  return { source, canPay: true, offeredSources };
 }

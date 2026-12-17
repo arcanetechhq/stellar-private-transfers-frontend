@@ -27,7 +27,11 @@ function expectPresentingThePaymentLinkUnlocksPayForAnotherPayment(): void {
 }
 
 function expectAFailureBeforeASuccessfulBuildUnlocksPay(): void {
-  for (const kind of ["not_built", "wallet_rejected", "network_rejected"] as const) {
+  for (const kind of [
+    "not_built",
+    "wallet_rejected",
+    "network_rejected",
+  ] as const) {
     const next = invoicePayLockOnOutcome("locked", { kind });
     expect(next).toBe<InvoicePayLock>("idle");
   }

@@ -1,0 +1,166 @@
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
+import { useAppDispatch, useAppSelector } from "@/store";
+import { selectWalletPublicKey } from "@/entities/wallet";
+import { useWalletPrivateAddress } from "@/features/register-private-address";
+import {
+  initialAddressRevealChoice,
+  setAddressRevealOn,
+  type AddressRevealChoice,
+} from "./address-reveal-choice";
+import {
+  defaultInvoicePaySource,
+  type InvoicePayGate,
+  type InvoicePaySource,
+} from "./invoice-pay-gate";
+import {
+  initialInvoicePayLock,
+  invoicePayLockOnOutcome,
+  invoicePayLockOnPress,
+  type InvoicePayLock,
+} from "./invoice-pay-lock";
+import {
+  invoicePayerPaymentsView,
+  thisClientInvoiceOutgoingPayments,
+  type InvoicePayerPaymentsView,
+} from "./invoice-outgoing-payments";
+import type { PayInvoiceOutcome } from "./pay-invoice-from-private-balance";
+import {
+  buildOrdinaryTransferSubmit,
+  runPublicInvoicePayAttempt,
+} from "./run-invoice-pay-attempt";
+import { runPrivateInvoicePayFromSession } from "./run-private-invoice-pay-from-session";
+import type { SelectedPayAsset } from "./use-invoice-pay-assets";
+import { unlockMessage } from "./invoice-pay-labels";
+
+function failureMessageFromOutcome(
+  outcome: PayInvoiceOutcome,
+): string | undefined {
+  if (
+    outcome.kind === "not_built" ||
+    outcome.kind === "wallet_rejected" ||
+    outcome.kind === "network_rejected"
+  ) {
+    return unlockMessage(outcome.kind);
+  }
+  return undefined;
+}
+
+export function useInvoicePaySession(hasPrivateAddress: boolean) {
+  const [selectedSource, setSelectedSource] = useState<InvoicePaySource>(() =>
+    defaultInvoicePaySource(hasPrivateAddress),
+  );
+  const [lock, setLock] = useState<InvoicePayLock>(initialInvoicePayLock());
+  const [errorMessage, setErrorMessage] = useState<string | undefined>();
+  const [reveal, setReveal] = useState(initialAddressRevealChoice());
+  const [paymentsEpoch, setPaymentsEpoch] = useState(0);
+  useEffect(() => {
+    setSelectedSource(defaultInvoicePaySource(hasPrivateAddress));
+  }, [hasPrivateAddress]);
+  const onSelectSource = useCallback(
+    (source: InvoicePaySource) => {
+      if (lock === "locked") {
+        return;
+      }
+      setSelectedSource(source);
+      setErrorMessage(undefined);
+    },
+    [lock],
+  );
+  const onRevealChange = useCallback((on: boolean) => {
+    setReveal((current) => setAddressRevealOn(current, on));
+  }, []);
+  return {
+    selectedSource,
+    lock,
+    errorMessage,
+    reveal,
+    paymentsEpoch,
+    setLock,
+    setErrorMessage,
+    setReveal,
+    setPaymentsEpoch,
+    onSelectSource,
+    onRevealChange,
+  };
+}
+
+export function useInvoicePayerPayments(input: {
+  invoiceId: string;
+  paymentsEpoch: number;
+}): InvoicePayerPaymentsView {
+  return useMemo(
+    () =>
+      invoicePayerPaymentsView({
+        invoiceId: input.invoiceId,
+        store: thisClientInvoiceOutgoingPayments(),
+      }),
+    [input.invoiceId, input.paymentsEpoch],
+  );
+}
+
+export function useInvoicePayOnPay(input: {
+  invoiceId: string;
+  invoice: { amount: string; asset: string };
+  gate: InvoicePayGate;
+  lock: InvoicePayLock;
+  selectedAsset: SelectedPayAsset | undefined;
+  reveal: AddressRevealChoice;
+  setLock: Dispatch<SetStateAction<InvoicePayLock>>;
+  setErrorMessage: Dispatch<SetStateAction<string | undefined>>;
+  setReveal: Dispatch<SetStateAction<AddressRevealChoice>>;
+  setPaymentsEpoch: Dispatch<SetStateAction<number>>;
+}) {
+  const dispatch = useAppDispatch();
+  const walletPublicKey = useAppSelector(selectWalletPublicKey);
+  const wallet = useWalletPrivateAddress();
+  const submitOrdinaryTransfer = useMemo(
+    () =>
+      buildOrdinaryTransferSubmit({
+        dispatch,
+        ensureWalletPrivateAddress: wallet.ensureWalletPrivateAddress,
+        ensureWalletScalar: wallet.ensureWalletScalar,
+      }),
+    [dispatch, wallet.ensureWalletPrivateAddress, wallet.ensureWalletScalar],
+  );
+  return useCallback(async () => {
+    if (input.lock === "locked" || !input.gate.canPay) {
+      return;
+    }
+    input.setErrorMessage(undefined);
+    input.setLock(invoicePayLockOnPress());
+    const payerAccountAddress = walletPublicKey?.trim() ?? "";
+    if (input.gate.source === "public") {
+      const outcome = await runPublicInvoicePayAttempt({
+        gate: input.gate,
+        invoiceId: input.invoiceId,
+        payerAccountAddress,
+        selectedAsset: input.selectedAsset,
+        amount: input.invoice.amount,
+        dispatch,
+      });
+      input.setLock((current) => invoicePayLockOnOutcome(current, outcome));
+      input.setErrorMessage(failureMessageFromOutcome(outcome));
+      return;
+    }
+    await runPrivateInvoicePayFromSession({
+      gate: input.gate,
+      invoiceId: input.invoiceId,
+      invoice: input.invoice,
+      payerAccountAddress,
+      selectedAsset: input.selectedAsset,
+      reveal: input.reveal,
+      submitOrdinaryTransfer,
+      setReveal: input.setReveal,
+      setPaymentsEpoch: input.setPaymentsEpoch,
+      setLock: input.setLock,
+      setErrorMessage: input.setErrorMessage,
+    });
+  }, [input, walletPublicKey, submitOrdinaryTransfer, dispatch]);
+}

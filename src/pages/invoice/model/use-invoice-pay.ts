@@ -1,18 +1,20 @@
-import { useAppSelector } from "@/store";
-import { selectWalletPublicKey } from "@/entities/wallet";
 import { useWalletPrivateAddress } from "@/features/register-private-address";
-import { amountInputToStroops } from "@/shared/lib/stellar/stroops.js";
-import { ZERO_STROOPS } from "@/shared/lib/privacy-sdk/constants.js";
 import type { InvoiceRead } from "@/shared/lib/invoice/invoice-api";
 import type { AddressRevealChoice } from "./address-reveal-choice";
-import { computeInvoicePayGate } from "./compute-invoice-pay-gate";
-import type { InvoicePayGate } from "./invoice-pay-gate";
-import { payButtonLabelFor } from "./invoice-pay-labels";
+import type { InvoicePayGate, InvoicePaySource } from "./invoice-pay-gate";
 import type { InvoicePayLock } from "./invoice-pay-lock";
 import type { InvoicePayerPaymentsView } from "./invoice-outgoing-payments";
-import { useInvoicePayAttempt } from "./use-invoice-pay-attempt";
-import { useQuotedTransferFee } from "./use-quoted-fee-for-invoice";
-import { useSelectedPayAsset } from "./use-selected-pay-asset";
+import {
+  useSelectedPrivatePayAsset,
+  useSelectedPublicPayAsset,
+} from "./use-invoice-pay-assets";
+import { payButtonLabelFor } from "./invoice-pay-labels";
+import { useInvoicePayGate } from "./use-invoice-pay-gate";
+import {
+  useInvoicePayOnPay,
+  useInvoicePaySession,
+  useInvoicePayerPayments,
+} from "./use-invoice-pay-session";
 
 export type InvoicePayModel = {
   gate: InvoicePayGate;
@@ -21,6 +23,8 @@ export type InvoicePayModel = {
   payButtonLabel: string;
   payButtonDisabled: boolean;
   errorMessage: string | undefined;
+  selectedSource: InvoicePaySource;
+  onSelectSource: (source: InvoicePaySource) => void;
   reveal: AddressRevealChoice;
   onRevealChange: (on: boolean) => void;
   payerPayments: InvoicePayerPaymentsView;
@@ -29,46 +33,75 @@ export type InvoicePayModel = {
 
 type KnownInvoice = Extract<InvoiceRead, { known: true }>;
 
+function usePayerHasPrivateAddress(): boolean {
+  const wallet = useWalletPrivateAddress();
+  return (
+    wallet.registryStatus === "active" && Boolean(wallet.privateAddressStpl1)
+  );
+}
+
+function useInvoiceSelectedAsset(input: {
+  invoiceAsset: string;
+  selectedSource: InvoicePaySource;
+  senderPrivateAddress: string;
+}) {
+  const privateAsset = useSelectedPrivatePayAsset({
+    senderPrivateAddress: input.senderPrivateAddress,
+    invoiceAsset: input.invoiceAsset,
+  });
+  const publicAsset = useSelectedPublicPayAsset({
+    invoiceAsset: input.invoiceAsset,
+  });
+  return input.selectedSource === "public" ? publicAsset : privateAsset;
+}
+
 export function useInvoicePay(input: {
   invoiceId: string;
   invoice: KnownInvoice;
 }): InvoicePayModel {
-  const walletPublicKey = useAppSelector(selectWalletPublicKey);
   const wallet = useWalletPrivateAddress();
-  const selectedAsset = useSelectedPayAsset({
-    senderPrivateAddress: wallet.privateAddressStpl1,
+  const hasPrivateAddress = usePayerHasPrivateAddress();
+  const session = useInvoicePaySession(hasPrivateAddress);
+  const selectedAsset = useInvoiceSelectedAsset({
     invoiceAsset: input.invoice.asset,
+    selectedSource: session.selectedSource,
+    senderPrivateAddress: wallet.privateAddressStpl1,
   });
-  const { feeStroops, feeDisplay } = useQuotedTransferFee({
+  const { gate, feeDisplay } = useInvoicePayGate({
     amount: input.invoice.amount,
-    feeAsset: selectedAsset?.clientContract,
-    decimals: selectedAsset?.decimals,
-    ticker: selectedAsset?.assetId?.toUpperCase() ?? "",
-  });
-  const gate = computeInvoicePayGate({
-    walletConnected: Boolean(walletPublicKey?.trim()),
-    registryActive: wallet.registryStatus === "active",
-    privateAddressStpl1: wallet.privateAddressStpl1,
+    hasPrivateAddress,
+    selectedSource: session.selectedSource,
     selectedAsset,
-    amountStroops: amountInputToStroops(input.invoice.amount) ?? ZERO_STROOPS,
-    feeStroops,
   });
-  const attempt = useInvoicePayAttempt({
+  const payerPayments = useInvoicePayerPayments({
     invoiceId: input.invoiceId,
-    invoice: input.invoice,
+    paymentsEpoch: session.paymentsEpoch,
+  });
+  const onPay = useInvoicePayOnPay({
+    invoiceId: input.invoiceId,
+    invoice: { amount: input.invoice.amount, asset: input.invoice.asset },
     gate,
+    lock: session.lock,
     selectedAsset,
+    reveal: session.reveal,
+    setLock: session.setLock,
+    setErrorMessage: session.setErrorMessage,
+    setReveal: session.setReveal,
+    setPaymentsEpoch: session.setPaymentsEpoch,
   });
   return {
     gate,
     feeDisplay,
-    lock: attempt.lock,
-    payButtonLabel: payButtonLabelFor(gate, attempt.lock),
-    payButtonDisabled: attempt.lock === "locked" || !gate.canPay,
-    errorMessage: attempt.errorMessage,
-    reveal: attempt.reveal,
-    onRevealChange: attempt.onRevealChange,
-    payerPayments: attempt.payerPayments,
-    onPay: attempt.onPay,
+    lock: session.lock,
+    payButtonLabel: payButtonLabelFor(gate, session.lock),
+    payButtonDisabled: session.lock === "locked" || !gate.canPay,
+    errorMessage: session.errorMessage,
+    selectedSource:
+      gate.source === "none" ? session.selectedSource : gate.source,
+    onSelectSource: session.onSelectSource,
+    reveal: session.reveal,
+    onRevealChange: session.onRevealChange,
+    payerPayments,
+    onPay,
   };
 }

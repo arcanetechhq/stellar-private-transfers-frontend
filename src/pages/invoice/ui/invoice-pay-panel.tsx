@@ -1,5 +1,6 @@
 import React from "react";
 import { useInvoicePay } from "../model/use-invoice-pay";
+import { InvoicePaySourceRow } from "./invoice-pay-source-row";
 import { InvoicePayerLinkPanel } from "./invoice-payer-link-panel";
 
 export function InvoicePayPanel(input: {
@@ -10,19 +11,14 @@ export function InvoicePayPanel(input: {
     invoiceId: input.invoiceId,
     invoice: { ...input.invoice, known: true },
   });
-  const sourceLabel =
-    model.gate.source === "private" ? "Private balance" : "No private source";
   return (
     <div className="send-money-card" data-testid="invoice-pay-panel">
-      <div className="send-money-summary-row">
-        <span>Source</span>
-        <span
-          className="send-money-summary-row__value"
-          data-testid="invoice-pay-source"
-        >
-          {sourceLabel}
-        </span>
-      </div>
+      <InvoicePaySourceRow
+        gate={model.gate}
+        selectedSource={model.selectedSource}
+        lock={model.lock}
+        onSelectSource={model.onSelectSource}
+      />
       <div className="send-money-summary-row">
         <span>Fee</span>
         <span
@@ -32,17 +28,22 @@ export function InvoicePayPanel(input: {
           {model.feeDisplay || "—"}
         </span>
       </div>
-      <label className="send-money-summary-row" data-testid="invoice-address-reveal">
-        <span>Address reveal</span>
-        <input
-          type="checkbox"
-          checked={model.reveal.on}
-          disabled={model.reveal.frozen || model.lock === "locked"}
-          onChange={(event) => {
-            model.onRevealChange(event.target.checked);
-          }}
-        />
-      </label>
+      {model.gate.source === "private" ? (
+        <label
+          className="send-money-summary-row"
+          data-testid="invoice-address-reveal"
+        >
+          <span>Address reveal</span>
+          <input
+            type="checkbox"
+            checked={model.reveal.on}
+            disabled={model.reveal.frozen || model.lock === "locked"}
+            onChange={(event) => {
+              model.onRevealChange(event.target.checked);
+            }}
+          />
+        </label>
+      ) : undefined}
       {model.errorMessage ? (
         <p className="send-money-error" role="alert">
           {model.errorMessage}
