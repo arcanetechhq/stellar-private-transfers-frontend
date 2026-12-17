@@ -12,6 +12,7 @@ import { Contacts, AddContactPage, EditContactPage } from "@/pages/contacts";
 import { About } from "@/pages/about";
 import { PrivacyPolicy } from "@/pages/privacy-policy";
 import { NotFound } from "@/pages/not-found";
+import { PaymentLinkPage } from "@/pages/payment-link";
 import { PlaceProtocols } from "@/pages/place";
 import { PlaceBlend } from "@/pages/place-blend";
 import { PlaceXccy } from "@/pages/place-xccy";
@@ -39,6 +40,7 @@ export const router = createBrowserRouter([
       { path: "transfer-success/:id", Component: TransferSuccess },
       { path: "invoices/new", Component: CreateInvoicePage },
       { path: "invoices/:invoiceId", Component: InvoicePage },
+      { path: "payment-links/:linkId", Component: PaymentLinkPage },
       { path: "transactions", Component: TransactionsPage },
       { path: "contacts", Component: Contacts },
       { path: "contacts/new", Component: AddContactPage },

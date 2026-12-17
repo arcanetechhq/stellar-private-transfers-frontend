@@ -102,6 +102,34 @@ export function attachPrivacyTransactRuntimeResolverProxies(
   return environment;
 }
 
+export async function captureEscrowNonceDuring<T>(
+  run: () => Promise<T>,
+): Promise<{ value: T; escrowNonce?: string }> {
+  const previous = transactRuntimeResolvers.resolveTransferRecipientAtExecute;
+  let escrowNonce: string | undefined;
+  registerPrivacyTransactRuntimeResolvers({
+    resolveTransferRecipientAtExecute: async (input) => {
+      if (!previous) {
+        throw new Error("Transfer recipient resolver is not configured.");
+      }
+      const resolved = await previous(input);
+      const nonce = resolved.escrowSend?.nonceDecimal.trim() ?? "";
+      if (nonce) {
+        escrowNonce = nonce;
+      }
+      return resolved;
+    },
+  });
+  try {
+    const value = await run();
+    return { value, ...(escrowNonce ? { escrowNonce } : {}) };
+  } finally {
+    registerPrivacyTransactRuntimeResolvers({
+      resolveTransferRecipientAtExecute: previous,
+    });
+  }
+}
+
 export function registerPrivacyTransactRuntimeResolvers(
   resolvers: PrivacyTransactRuntimeResolvers,
 ): void {
