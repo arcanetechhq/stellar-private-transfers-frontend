@@ -21,6 +21,11 @@ function expectASuccessfulTransferKeepsThePayLockLocked(): void {
   expect(next).toBe<InvoicePayLock>("locked");
 }
 
+function expectPresentingThePaymentLinkUnlocksPayForAnotherPayment(): void {
+  const next = invoicePayLockOnOutcome("locked", { kind: "link_presented" });
+  expect(next).toBe<InvoicePayLock>("idle");
+}
+
 function expectAFailureBeforeASuccessfulBuildUnlocksPay(): void {
   for (const kind of ["not_built", "wallet_rejected", "network_rejected"] as const) {
     const next = invoicePayLockOnOutcome("locked", { kind });
@@ -38,8 +43,12 @@ describe("invoice pay lock", () => {
     expectPressLocksTheFirstAttemptAndTheNextPressStaysLocked,
   );
   it(
-    "stays locked after a successful transfer",
+    "stays locked after a successful transfer until the payment link is presented",
     expectASuccessfulTransferKeepsThePayLockLocked,
+  );
+  it(
+    "unlocks once this client presents the payment link so Pay may start another payment",
+    expectPresentingThePaymentLinkUnlocksPayForAnotherPayment,
   );
   it(
     "unlocks when the transaction was not built, the wallet rejected it, or the network rejected it",

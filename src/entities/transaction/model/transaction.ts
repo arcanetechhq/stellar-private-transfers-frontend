@@ -5,6 +5,12 @@ import {
   type SorobanTransactionDetailsFulfilled,
 } from "./fetch-soroban-transaction-details";
 
+export type InvoicePaymentLinks = {
+  invoiceId: string;
+  paymentLinkId: string;
+  revealedAccountAddress?: string;
+};
+
 export interface Transaction {
   id: string;
   date: string;
@@ -17,6 +23,7 @@ export interface Transaction {
   confirmationStatus: "created" | "sent" | "viewed" | "used" | "none";
   disclosureStatus: "none" | "partial" | "full" | "pending";
   invalidIncomingReason?: DeadOnArrivalReason;
+  invoicePayment?: InvoicePaymentLinks;
 }
 
 export type ChainDetailsEntry =

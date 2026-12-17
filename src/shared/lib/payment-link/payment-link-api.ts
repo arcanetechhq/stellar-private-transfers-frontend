@@ -13,6 +13,10 @@ export type PrivatePaymentLinkRead =
   | ({
       known: true;
       kind: typeof PRIVATE_NOTE_KIND;
+      invoiceId?: string;
+      revealedAccountAddress?: string;
+      asset?: string;
+      amount?: string;
     } & SealedPrivateNote)
   | ({
       known: true;
@@ -35,6 +39,11 @@ export type PaymentLinkFetch = (
 type CreatePrivatePaymentLinkInput = SealedPrivateNote & {
   apiBaseUrl: string;
   accountAddress: string;
+  linkId?: string;
+  invoiceId?: string;
+  revealedAccountAddress?: string;
+  asset?: string;
+  amount?: string;
   fetchPaymentLink?: PaymentLinkFetch;
 };
 
@@ -103,6 +112,13 @@ export async function postPrivatePaymentLink(
         ephemeralX: input.ephemeralX,
         ephemeralY: input.ephemeralY,
         commitment: input.commitment,
+        ...(input.linkId ? { linkId: input.linkId } : {}),
+        ...(input.invoiceId ? { invoiceId: input.invoiceId } : {}),
+        ...(input.revealedAccountAddress
+          ? { revealedAccountAddress: input.revealedAccountAddress }
+          : {}),
+        ...(input.asset ? { asset: input.asset } : {}),
+        ...(input.amount ? { amount: input.amount } : {}),
       }),
     },
   );
@@ -179,8 +195,18 @@ function parseEscrowNote(body: {
   };
 }
 
+function optionalNonEmptyString(value: unknown): string | undefined {
+  return typeof value === "string" && value.length > 0 ? value : undefined;
+}
+
 function parsePrivateNote(
-  body: Partial<SealedPrivateNote> & { kind?: unknown },
+  body: Partial<SealedPrivateNote> & {
+    kind?: unknown;
+    invoiceId?: unknown;
+    revealedAccountAddress?: unknown;
+    asset?: unknown;
+    amount?: unknown;
+  },
 ): PrivatePaymentLinkRead {
   if (
     body.kind !== PRIVATE_NOTE_KIND ||
@@ -191,6 +217,12 @@ function parsePrivateNote(
   ) {
     return { known: false };
   }
+  const invoiceId = optionalNonEmptyString(body.invoiceId);
+  const revealedAccountAddress = optionalNonEmptyString(
+    body.revealedAccountAddress,
+  );
+  const asset = optionalNonEmptyString(body.asset);
+  const amount = optionalNonEmptyString(body.amount);
   return {
     known: true,
     kind: PRIVATE_NOTE_KIND,
@@ -198,6 +230,10 @@ function parsePrivateNote(
     ephemeralX: body.ephemeralX,
     ephemeralY: body.ephemeralY,
     commitment: body.commitment,
+    ...(invoiceId ? { invoiceId } : {}),
+    ...(revealedAccountAddress ? { revealedAccountAddress } : {}),
+    ...(asset ? { asset } : {}),
+    ...(amount ? { amount } : {}),
   };
 }
 

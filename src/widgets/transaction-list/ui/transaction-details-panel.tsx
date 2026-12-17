@@ -13,6 +13,7 @@ import {
   getStatusLabel,
   resolveTransactionActivityTitle,
 } from "../lib/transaction-display";
+import { IncomingInvoicePaymentLinks } from "./incoming-invoice-payment-links";
 import { TransactionDetailRow } from "./transaction-detail-row";
 
 type TransactionDetailsPanelProperties = {
@@ -252,6 +253,11 @@ export function TransactionDetailsPanel({
               showLink
               link={`https://stellar.expert/explorer/testnet/tx/${transaction.id}`}
             />
+            {transaction.invoicePayment ? (
+              <IncomingInvoicePaymentLinks
+                invoicePayment={transaction.invoicePayment}
+              />
+            ) : undefined}
           </DetailSection>
         </div>
       </div>

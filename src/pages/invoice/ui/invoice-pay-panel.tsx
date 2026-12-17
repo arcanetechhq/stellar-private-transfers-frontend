@@ -1,5 +1,6 @@
 import React from "react";
 import { useInvoicePay } from "../model/use-invoice-pay";
+import { InvoicePayerLinkPanel } from "./invoice-payer-link-panel";
 
 export function InvoicePayPanel(input: {
   invoiceId: string;
@@ -31,6 +32,17 @@ export function InvoicePayPanel(input: {
           {model.feeDisplay || "—"}
         </span>
       </div>
+      <label className="send-money-summary-row" data-testid="invoice-address-reveal">
+        <span>Address reveal</span>
+        <input
+          type="checkbox"
+          checked={model.reveal.on}
+          disabled={model.reveal.frozen || model.lock === "locked"}
+          onChange={(event) => {
+            model.onRevealChange(event.target.checked);
+          }}
+        />
+      </label>
       {model.errorMessage ? (
         <p className="send-money-error" role="alert">
           {model.errorMessage}
@@ -47,6 +59,7 @@ export function InvoicePayPanel(input: {
       >
         {model.payButtonLabel}
       </button>
+      <InvoicePayerLinkPanel payerPayments={model.payerPayments} />
     </div>
   );
 }

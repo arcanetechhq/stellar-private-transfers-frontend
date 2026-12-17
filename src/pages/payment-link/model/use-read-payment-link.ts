@@ -12,6 +12,7 @@ import { readWalletScalarFromState } from "@/shared/lib/privacy-sdk/read-wallet-
 import { tryGetPrivacySdkClient } from "@/shared/lib/privacy-sdk/transact-context.js";
 import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environment";
 import { nullifierOnNetwork } from "./nullifier-on-network";
+import { openedInvoiceReceiptFromRead } from "./opened-invoice-receipt";
 import {
   paymentLinkPageAfterRead,
   type PaymentLinkPageModel,
@@ -67,6 +68,32 @@ async function lookupStoredNullifier(input: {
   });
 }
 
+async function loadPaymentLinkPage(input: {
+  linkId: string;
+  publicKey: string;
+  privateAddress: string;
+}): Promise<PaymentLinkPageModel> {
+  const read = await readKnownNote(input);
+  const outgoingRecord = thisClientOutgoingRecords().read(input.linkId);
+  const openedInvoicePayment = openedInvoiceReceiptFromRead({
+    linkId: input.linkId,
+    read,
+  });
+  return paymentLinkPageAfterRead({
+    read,
+    ...(outgoingRecord ? { outgoingRecord } : {}),
+    ...(openedInvoicePayment ? { openedInvoicePayment } : {}),
+    viewer: outgoingRecord ? "payer" : "payee",
+    recomputeCommitment: (note) => note.commitment,
+    lookupNullifier: (nullifier) =>
+      lookupStoredNullifier({
+        nullifier,
+        walletPublicKey: input.publicKey,
+        privateAddress: input.privateAddress,
+      }),
+  });
+}
+
 export function useReadPaymentLink(linkId: string): {
   view: PaymentLinkPageModel;
   busy: boolean;
@@ -87,22 +114,11 @@ export function useReadPaymentLink(linkId: string): {
   async function readNote(): Promise<void> {
     setBusy(true);
     try {
-      const read = await readKnownNote({
-        linkId,
-        publicKey,
-        privateAddress: privateAddressStpl1,
-      });
-      const outgoingRecord = thisClientOutgoingRecords().read(linkId);
       setView(
-        await paymentLinkPageAfterRead({
-          read,
-          ...(outgoingRecord ? { outgoingRecord } : {}),
-          lookupNullifier: (nullifier) =>
-            lookupStoredNullifier({
-              nullifier,
-              walletPublicKey: publicKey,
-              privateAddress: privateAddressStpl1,
-            }),
+        await loadPaymentLinkPage({
+          linkId,
+          publicKey,
+          privateAddress: privateAddressStpl1,
         }),
       );
     } finally {
@@ -141,7 +157,7 @@ export function useReadPaymentLink(linkId: string): {
   }
 
   useEffect(() => {
-    if (!thisClientOutgoingRecords().read(linkId)) {
+    if (!privateAddressStpl1) {
       return;
     }
     void readNote();

@@ -4,6 +4,12 @@ import {
   type PrivatePaymentLinkRead,
 } from "@/shared/lib/payment-link/payment-link-api";
 import type { OutgoingRecord } from "@/shared/lib/payment-link/outgoing-record";
+import {
+  assessReceiptCommitment,
+  receiptViewForViewer,
+  type OpenedInvoicePaymentNote,
+  type ReceiptView,
+} from "@/shared/lib/invoice/receipt-view";
 
 export type PrivatePaymentLinkView = {
   heading: typeof PRIVATE_NOTE_KIND | typeof ESCROW_NOTE_KIND | "Unknown link";
@@ -11,6 +17,8 @@ export type PrivatePaymentLinkView = {
   nonce?: string;
   transactionId?: string;
 };
+
+export type InvoiceReceiptPage = Extract<ReceiptView, { heading: "Receipt" }>;
 
 export type OutgoingRecordPage = {
   heading: "Outgoing record";
@@ -21,7 +29,11 @@ export type OutgoingRecordPage = {
   nullifierPresence: "on the network" | "not on the network";
 };
 
-export type PaymentLinkPageModel = PrivatePaymentLinkView | OutgoingRecordPage;
+export type PaymentLinkPageModel =
+  | PrivatePaymentLinkView
+  | OutgoingRecordPage
+  | InvoiceReceiptPage
+  | { heading: "Unknown link" };
 
 const NULLIFIER_ON_NETWORK = "on the network";
 const NULLIFIER_NOT_ON_NETWORK = "not on the network";
@@ -86,7 +98,29 @@ export async function paymentLinkPageAfterRead(input: {
   read: PrivatePaymentLinkRead;
   outgoingRecord?: OutgoingRecord;
   lookupNullifier: (nullifier: string) => Promise<boolean>;
+  openedInvoicePayment?: OpenedInvoicePaymentNote;
+  recomputeCommitment?: (note: OpenedInvoicePaymentNote) => string;
+  viewer?: "payee" | "payer" | "stranger";
 }): Promise<PaymentLinkPageModel> {
+  if (
+    input.read.known &&
+    input.read.kind === PRIVATE_NOTE_KIND &&
+    input.read.invoiceId &&
+    input.openedInvoicePayment
+  ) {
+    const commitmentCheck = input.recomputeCommitment
+      ? assessReceiptCommitment({
+          opened: input.openedInvoicePayment,
+          recomputeCommitment: input.recomputeCommitment,
+        })
+      : "matched";
+    return receiptViewForViewer({
+      isOwner: true,
+      opened: input.openedInvoicePayment,
+      commitmentCheck,
+      viewer: input.viewer ?? "payee",
+    });
+  }
   if (input.read.known || !input.outgoingRecord) {
     return privatePaymentLinkView(input.read);
   }
