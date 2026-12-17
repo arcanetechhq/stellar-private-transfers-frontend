@@ -15,7 +15,12 @@ export interface SubmitConfidentialTransferPayload {
 }
 
 export const submitConfidentialTransferThunk = createAsyncThunk<
-  { txId: string; coinDeliveryWarning?: string; recipientCommitment?: string },
+  {
+    txId: string;
+    coinDeliveryWarning?: string;
+    recipientCommitment?: string;
+    escrowNonce?: string;
+  },
   SubmitConfidentialTransferPayload,
   { state: RootState; dispatch: AppDispatch; rejectValue: string }
 >(

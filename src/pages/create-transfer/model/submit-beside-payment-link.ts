@@ -1,6 +1,7 @@
 import type { RecipientRegistryStatus } from "./recipient-registry-status";
 import {
   submitTransferBesidePaymentLink,
+  type EscrowPaymentLinkNote,
   type SealedPrivateNote,
 } from "./payment-link-transfer";
 
@@ -8,6 +9,7 @@ type SubmittedTransfer = {
   txId: string;
   coinDeliveryWarning?: string;
   recipientCommitment?: string;
+  escrowNonce?: string;
 };
 
 export async function submitConfidentialTransferBesideLink(input: {
@@ -23,9 +25,13 @@ export async function submitConfidentialTransferBesideLink(input: {
   createPaymentLink?: (
     note: SealedPrivateNote & { accountAddress: string },
   ) => Promise<{ linkId: string }>;
+  createEscrowPaymentLink?: (
+    note: EscrowPaymentLinkNote,
+  ) => Promise<{ linkId: string }>;
 }): Promise<SubmittedTransfer & { paymentLink?: string }> {
   let txId = "";
   let recipientCommitment = "";
+  let escrowNonce = "";
   let coinDeliveryWarning: string | undefined;
   const beside = await submitTransferBesidePaymentLink({
     linkGeneration: input.linkGeneration,
@@ -36,8 +42,12 @@ export async function submitConfidentialTransferBesideLink(input: {
       const submitted = await input.submitTransfer();
       txId = submitted.txId;
       recipientCommitment = submitted.recipientCommitment ?? "";
+      escrowNonce = submitted.escrowNonce ?? "";
       coinDeliveryWarning = submitted.coinDeliveryWarning;
-      return { txId: submitted.txId };
+      return {
+        txId: submitted.txId,
+        ...(escrowNonce ? { escrowNonce } : {}),
+      };
     },
     readSealedPrivateNote: () =>
       readCapturedSealedNote({
@@ -50,6 +60,7 @@ export async function submitConfidentialTransferBesideLink(input: {
         createPaymentLink: input.createPaymentLink,
         note,
       }),
+    createEscrowPaymentLink: input.createEscrowPaymentLink,
   });
   return {
     txId: beside.txId,

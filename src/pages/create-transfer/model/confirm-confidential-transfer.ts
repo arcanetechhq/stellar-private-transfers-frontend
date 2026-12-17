@@ -7,6 +7,7 @@ import {
   type RelayActionState,
 } from "@/shared/lib/protocol-relay";
 import type { SealedPrivateNote } from "@/shared/lib/payment-link/sealed-private-note";
+import type { EscrowPaymentLinkNote } from "./payment-link-transfer";
 import type { RecipientRegistryStatus } from "./recipient-registry-status";
 import {
   type ConfidentialTransferSuccess,
@@ -24,6 +25,7 @@ export type ConfidentialTransferSubmit = (payload: {
   txId: string;
   coinDeliveryWarning?: string;
   recipientCommitment?: string;
+  escrowNonce?: string;
 }>;
 
 export type ConfidentialTransferSubmitParameters = {
@@ -49,6 +51,9 @@ export type ConfidentialTransferSubmitParameters = {
   }) => Promise<SealedPrivateNote>;
   createPaymentLink?: (
     note: SealedPrivateNote & { accountAddress: string },
+  ) => Promise<{ linkId: string }>;
+  createEscrowPaymentLink?: (
+    note: EscrowPaymentLinkNote,
   ) => Promise<{ linkId: string }>;
 };
 
@@ -90,6 +95,7 @@ export async function confirmConfidentialTransfer(input: {
       appOrigin: input.parameters.appOrigin,
       readSealedPrivateNote: input.parameters.readSealedPrivateNote,
       createPaymentLink: input.parameters.createPaymentLink,
+      createEscrowPaymentLink: input.parameters.createEscrowPaymentLink,
     });
   } catch (error: unknown) {
     console.error("Private transfer failed:", error);

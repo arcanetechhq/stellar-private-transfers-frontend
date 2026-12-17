@@ -9,10 +9,7 @@ import {
   formatTransferBalanceWithTicker,
   parseTransferBalance,
 } from "../lib/format-transfer-balance";
-import {
-  ordinaryUnregisteredNotice,
-  showsOrdinaryUnregisteredNotice,
-} from "../model/ordinary-unregistered-notice";
+import { transferFormNotice } from "../model/transfer-form-notice";
 import { TransferAssetSelect } from "./transfer-asset-select";
 import { TransferRecipientControl } from "./transfer-recipient-control";
 import { LinkGenerationChoiceControl } from "./link-generation-choice-control";
@@ -56,14 +53,20 @@ function recipientErrorMessageFromKey(
   return undefined;
 }
 
-function OnboardingRecipientNotice() {
-  const notice = ordinaryUnregisteredNotice();
+function TransferFormNotice(properties: {
+  title: string;
+  description: string;
+  testId?: string;
+}) {
   return (
-    <div className="transfer-privacy-notice transfer-privacy-notice--warning">
+    <div
+      className="transfer-privacy-notice transfer-privacy-notice--warning"
+      data-testid={properties.testId}
+    >
       <Info className="transfer-privacy-notice__icon" aria-hidden="true" />
       <div>
-        <p className="transfer-privacy-notice__title">{notice.title}</p>
-        <p className="transfer-privacy-notice__text">{notice.description}</p>
+        <p className="transfer-privacy-notice__title">{properties.title}</p>
+        <p className="transfer-privacy-notice__text">{properties.description}</p>
       </div>
     </div>
   );
@@ -78,14 +81,24 @@ function TransferPrivacyNotice({
   linkGeneration: boolean;
   onLinkGenerationChange: (on: boolean) => void;
 }) {
+  const transferNotice = transferFormNotice({
+    linkGeneration,
+    registryStatus: recipientRegistryStatus,
+  });
   return (
     <>
       <LinkGenerationChoiceControl
         on={linkGeneration}
         onChange={onLinkGenerationChange}
       />
-      {showsOrdinaryUnregisteredNotice(recipientRegistryStatus) ? (
-        <OnboardingRecipientNotice />
+      {transferNotice ? (
+        <TransferFormNotice
+          title={transferNotice.title}
+          description={transferNotice.description}
+          testId={
+            linkGeneration ? "public-transfer-warning" : undefined
+          }
+        />
       ) : undefined}
     </>
   );

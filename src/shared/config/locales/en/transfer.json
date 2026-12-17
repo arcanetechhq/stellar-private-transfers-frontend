@@ -69,6 +69,7 @@
   "fee": "Fee",
   "generateLink": "Generate link",
   "readPrivateNote": "Read private note",
+  "receiveEscrowNote": "Receive",
   "manualRecipient": "Custom recipient",
   "clearRecipient": "Clear recipient",
   "stellarAddress": "ADDRESS",

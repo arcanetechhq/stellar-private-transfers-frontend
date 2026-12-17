@@ -1,4 +1,7 @@
-import { getPrivacySdkClientOrThrow } from "@/shared/lib/privacy-sdk/transact-context.js";
+import {
+  captureEscrowNonceDuring,
+  getPrivacySdkClientOrThrow,
+} from "@/shared/lib/privacy-sdk/transact-context.js";
 import type {
   RunConfidentialTransferInput,
   RunConfidentialTransferResult,
@@ -34,12 +37,18 @@ async function resolveRecipientTransferTarget(parameters: {
 export async function runConfidentialTransferMutation(
   input: RunConfidentialTransferInput,
 ): Promise<RunConfidentialTransferResult> {
-  const recipientTarget = await resolveRecipientTransferTarget({
-    recipientStellarAddress: input.recipientStellarAddress.trim(),
-    walletPublicKey: input.walletPublicKey,
+  const captured = await captureEscrowNonceDuring(async () => {
+    const recipientTarget = await resolveRecipientTransferTarget({
+      recipientStellarAddress: input.recipientStellarAddress.trim(),
+      walletPublicKey: input.walletPublicKey,
+    });
+    return prepareTransferExecution({
+      input,
+      recipientTarget,
+    });
   });
-  return prepareTransferExecution({
-    input,
-    recipientTarget,
-  });
+  if (!captured.escrowNonce) {
+    return captured.value;
+  }
+  return { ...captured.value, escrowNonce: captured.escrowNonce };
 }

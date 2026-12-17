@@ -5,6 +5,7 @@ import { mapPrivacySdkError } from "@/shared/lib/privacy-sdk/map-privacy-sdk-err
 import { formatProtocolRelayError, ProtocolRelayClientError } from "@/shared/lib/protocol-relay";
 import { getRequiredPrivacyPoolContractId } from "@/shared/stellar/stellar-network-environment";
 import type { SealedPrivateNote } from "@/shared/lib/payment-link/sealed-private-note";
+import type { EscrowPaymentLinkNote } from "./payment-link-transfer";
 import type { RecipientRegistryStatus } from "./recipient-registry-status";
 import { submitConfidentialTransferBesideLink } from "./submit-beside-payment-link";
 
@@ -18,6 +19,7 @@ type ConfidentialTransferSubmit = (payload: {
   txId: string;
   coinDeliveryWarning?: string;
   recipientCommitment?: string;
+  escrowNonce?: string;
 }>;
 
 export function readConfidentialTransferSubmitError(error: unknown): string {
@@ -55,6 +57,7 @@ async function submitPreparedConfidentialTransfer(parameters: {
   txId: string;
   coinDeliveryWarning?: string;
   recipientCommitment?: string;
+  escrowNonce?: string;
 }> {
   return parameters.submit({
     senderPrivateAddress: parameters.senderPrivateAddress,
@@ -134,6 +137,9 @@ export async function runConfidentialTransferSubmitFlow(parameters: {
   createPaymentLink?: (
     note: SealedPrivateNote & { accountAddress: string },
   ) => Promise<{ linkId: string }>;
+  createEscrowPaymentLink?: (
+    note: EscrowPaymentLinkNote,
+  ) => Promise<{ linkId: string }>;
 }): Promise<void> {
   const preparedWallet = await prepareWalletTransferKeys(parameters);
   parameters.onWalletReady();
@@ -152,6 +158,7 @@ export async function runConfidentialTransferSubmitFlow(parameters: {
       }),
     readSealedPrivateNote: parameters.readSealedPrivateNote,
     createPaymentLink: parameters.createPaymentLink,
+    createEscrowPaymentLink: parameters.createEscrowPaymentLink,
   });
   recordSuccessfulTransfer({
     navigate: parameters.navigate,

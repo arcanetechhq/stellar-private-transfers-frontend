@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environment";
-import { postPrivatePaymentLink } from "@/shared/lib/payment-link/payment-link-api";
+import {
+  postEscrowPaymentLink,
+  postPrivatePaymentLink,
+} from "@/shared/lib/payment-link/payment-link-api";
 import { readSealedPrivateNoteAfterSubmit } from "@/shared/lib/payment-link/read-sealed-private-note";
 import type { ConfidentialTransferSuccess } from "./confidential-transfer-submit-flow";
 import { linkGenerationChoice } from "./link-generation-choice";
@@ -39,6 +42,11 @@ export function useCreateTransferModel() {
     readSealedPrivateNote: readSealedPrivateNoteAfterSubmit,
     createPaymentLink: (note) =>
       postPrivatePaymentLink({
+        ...note,
+        apiBaseUrl: getRequiredApiBaseUrl(),
+      }),
+    createEscrowPaymentLink: (note) =>
+      postEscrowPaymentLink({
         ...note,
         apiBaseUrl: getRequiredApiBaseUrl(),
       }),

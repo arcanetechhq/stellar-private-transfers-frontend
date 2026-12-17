@@ -4,6 +4,7 @@ import {
 } from "./payment-link-transfer";
 import { linkGenerationChoice } from "./link-generation-choice";
 import { ordinaryUnregisteredNotice } from "./ordinary-unregistered-notice";
+import { transferFormNotice } from "./transfer-form-notice";
 
 const ACCOUNT = "GDSTRMSY2K2P3Y6Q2Q7N2K3N4N5N6N7N8N9NABCDEFGHIJKLMNOPQRSTU";
 const ORIGIN = "https://pay.example";
@@ -48,12 +49,16 @@ describe("Seam: Generate link on the transfer form", () => {
     expectOrdinaryUnregisteredNotice,
   );
   it(
+    "warns that the transfer will be public when link generation is on for an account address with no private address",
+    expectPublicTransferWarning,
+  );
+  it(
     "submits an ordinary transfer and does not create a payment link when link generation is off",
     expectOrdinaryTransferSkipsLink,
   );
   it(
-    "does not create a payment link for an unregistered account address",
-    expectUnregisteredAccountSkipsLink,
+    "creates an escrow note after a submitted transfer to an account address with no private address",
+    expectUnregisteredTransferCreatesEscrowLink,
   );
   it(
     "creates the payment link only after a submitted transfer to a registered account address",
@@ -79,6 +84,35 @@ function expectOrdinaryUnregisteredNotice(): void {
     description:
       "You can still send privately. The recipient claims the funds after they register.",
   });
+  expect(
+    transferFormNotice({
+      linkGeneration: false,
+      registryStatus: "unregistered",
+    }),
+  ).toEqual({
+    title: "Recipient is not registered",
+    description:
+      "You can still send privately. The recipient claims the funds after they register.",
+  });
+}
+
+function expectPublicTransferWarning(): void {
+  expect(
+    transferFormNotice({
+      linkGeneration: true,
+      registryStatus: "unregistered",
+    }),
+  ).toEqual({
+    title: "The transfer will be public",
+    description:
+      "This account address has no private address. The payment link keeps an escrow note.",
+  });
+  expect(
+    transferFormNotice({
+      linkGeneration: true,
+      registryStatus: "registered",
+    }),
+  ).toBeUndefined();
 }
 
 async function expectOrdinaryTransferSkipsLink(): Promise<void> {
@@ -97,20 +131,38 @@ async function expectOrdinaryTransferSkipsLink(): Promise<void> {
   expect(result).toEqual({ txId: "tx-ordinary" });
 }
 
-async function expectUnregisteredAccountSkipsLink(): Promise<void> {
-  const recorded = recordingCalls(async () => {
-    recorded.calls.push("submit");
-    return { txId: "tx-unregistered" };
-  });
+async function expectUnregisteredTransferCreatesEscrowLink(): Promise<void> {
+  const calls: string[] = [];
   const result = await submitTransferBesidePaymentLink({
     linkGeneration: true,
     registryStatus: "unregistered",
     accountAddress: ACCOUNT,
     appOrigin: ORIGIN,
-    ...recorded,
+    submitTransfer: async () => {
+      calls.push("submit");
+      return { txId: "tx-escrow", escrowNonce: "4" };
+    },
+    readSealedPrivateNote: async () => {
+      calls.push("sealed");
+      return SEALED;
+    },
+    createPaymentLink: async () => {
+      calls.push("private");
+      return { linkId: LINK_ID };
+    },
+    createEscrowPaymentLink: async (note) => {
+      calls.push("escrow");
+      expect(note).toEqual({
+        accountAddress: ACCOUNT,
+        nonce: "4",
+        transactionId: "tx-escrow",
+      });
+      return { linkId: LINK_ID };
+    },
   });
-  expect(recorded.calls).toEqual(["submit"]);
-  expect(result.paymentLink).toBeUndefined();
+  expect(calls).toEqual(["submit", "escrow"]);
+  expect(result.paymentLink).toBe(`${ORIGIN}/payment-links/${LINK_ID}`);
+  expect(result.paymentLink).not.toContain(ACCOUNT);
 }
 
 async function expectRegisteredTransferCreatesLink(): Promise<void> {

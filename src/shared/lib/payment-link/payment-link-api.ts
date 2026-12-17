@@ -1,13 +1,23 @@
 import type { SealedPrivateNote } from "./sealed-private-note";
 
 export const PRIVATE_NOTE_KIND = "private note";
+export const ESCROW_NOTE_KIND = "escrow note";
+
+export type EscrowPaymentLinkNote = {
+  nonce: string;
+  transactionId: string;
+};
 
 export type PrivatePaymentLinkRead =
   | { known: false }
   | ({
       known: true;
       kind: typeof PRIVATE_NOTE_KIND;
-    } & SealedPrivateNote);
+    } & SealedPrivateNote)
+  | ({
+      known: true;
+      kind: typeof ESCROW_NOTE_KIND;
+    } & EscrowPaymentLinkNote);
 
 export type PaymentLinkFetch = (
   url: string,
@@ -57,6 +67,28 @@ export function paymentLinkProofMessage(input: {
   ].join("\n");
 }
 
+export async function postEscrowPaymentLink(input: {
+  apiBaseUrl: string;
+  accountAddress: string;
+  nonce: string;
+  transactionId: string;
+  fetchPaymentLink?: PaymentLinkFetch;
+}): Promise<{ linkId: string }> {
+  const response = await paymentLinkFetch(input.fetchPaymentLink)(
+    `${input.apiBaseUrl}/api/payment-links`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        accountAddress: input.accountAddress,
+        nonce: input.nonce,
+        transactionId: input.transactionId,
+      }),
+    },
+  );
+  return readCreatedLinkId(response);
+}
+
 export async function postPrivatePaymentLink(
   input: CreatePrivatePaymentLinkInput,
 ): Promise<{ linkId: string }> {
@@ -74,6 +106,13 @@ export async function postPrivatePaymentLink(
       }),
     },
   );
+  return readCreatedLinkId(response);
+}
+
+async function readCreatedLinkId(response: {
+  ok: boolean;
+  text: () => Promise<string>;
+}): Promise<{ linkId: string }> {
   if (!response.ok) {
     throw new Error("The payment link was not created.");
   }
@@ -103,34 +142,63 @@ export async function postPrivatePaymentLinkRead(
   if (!response.ok) {
     return { known: false };
   }
-  return parsePrivateNote(await response.text());
+  return parsePaymentLinkRead(await response.text());
 }
 
-function parsePrivateNote(text: string): PrivatePaymentLinkRead {
+function parsePaymentLinkRead(text: string): PrivatePaymentLinkRead {
   try {
-    const body = JSON.parse(text) as Partial<SealedPrivateNote> & {
+    const body = JSON.parse(text) as {
       kind?: unknown;
-    };
-    if (
-      body.kind !== PRIVATE_NOTE_KIND ||
-      !body.encryptedData ||
-      !body.ephemeralX ||
-      !body.ephemeralY ||
-      !body.commitment
-    ) {
-      return { known: false };
+      nonce?: unknown;
+      transactionId?: unknown;
+    } & Partial<SealedPrivateNote>;
+    if (body.kind === ESCROW_NOTE_KIND) {
+      return parseEscrowNote(body);
     }
-    return {
-      known: true,
-      kind: PRIVATE_NOTE_KIND,
-      encryptedData: body.encryptedData,
-      ephemeralX: body.ephemeralX,
-      ephemeralY: body.ephemeralY,
-      commitment: body.commitment,
-    };
+    return parsePrivateNote(body);
   } catch {
     return { known: false };
   }
+}
+
+function parseEscrowNote(body: {
+  nonce?: unknown;
+  transactionId?: unknown;
+}): PrivatePaymentLinkRead {
+  if (typeof body.nonce !== "string" || typeof body.transactionId !== "string") {
+    return { known: false };
+  }
+  if (!body.nonce || !body.transactionId) {
+    return { known: false };
+  }
+  return {
+    known: true,
+    kind: ESCROW_NOTE_KIND,
+    nonce: body.nonce,
+    transactionId: body.transactionId,
+  };
+}
+
+function parsePrivateNote(
+  body: Partial<SealedPrivateNote> & { kind?: unknown },
+): PrivatePaymentLinkRead {
+  if (
+    body.kind !== PRIVATE_NOTE_KIND ||
+    !body.encryptedData ||
+    !body.ephemeralX ||
+    !body.ephemeralY ||
+    !body.commitment
+  ) {
+    return { known: false };
+  }
+  return {
+    known: true,
+    kind: PRIVATE_NOTE_KIND,
+    encryptedData: body.encryptedData,
+    ephemeralX: body.ephemeralX,
+    ephemeralY: body.ephemeralY,
+    commitment: body.commitment,
+  };
 }
 
 export async function readOwnedPrivatePaymentLink(input: {

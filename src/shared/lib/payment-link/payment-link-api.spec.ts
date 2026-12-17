@@ -1,5 +1,6 @@
 import {
   paymentLinkProofMessage,
+  postEscrowPaymentLink,
   postPrivatePaymentLink,
   postPrivatePaymentLinkRead,
 } from "./payment-link-api";
@@ -51,8 +52,16 @@ function captureFetch(response: { status: number; body: string }): {
 
 describe("Seam: private payment link http", () => {
   it("posts only the sealed private note and returns the link id", expectCreatePostsSealedNote);
+  it(
+    "posts an escrow note as the nonce and the transaction id",
+    expectCreatePostsEscrowNote,
+  );
   it("reads an unknown link as an empty result", expectUnknownReadIsEmpty);
   it("keeps the opened note out of a successful read", expectReadDropsOpenedNote);
+  it(
+    "reads an escrow note as the nonce and the transaction id",
+    expectEscrowReadKeepsAddressesOut,
+  );
   it(
     "signs the payment link, the link id, the private address, the account address, and the time",
     expectProofMessage,
@@ -77,6 +86,32 @@ async function expectCreatePostsSealedNote(): Promise<void> {
       body: { accountAddress: ACCOUNT, ...SEALED },
     },
   ]);
+}
+
+async function expectCreatePostsEscrowNote(): Promise<void> {
+  const captured = captureFetch({
+    status: HTTP_CREATED,
+    body: JSON.stringify({ linkId: LINK_ID }),
+  });
+  const created = await postEscrowPaymentLink({
+    apiBaseUrl: API_BASE,
+    accountAddress: ACCOUNT,
+    nonce: "4",
+    transactionId: "tx-escrow",
+    fetchPaymentLink: captured.fetchPaymentLink,
+  });
+  expect(created).toEqual({ linkId: LINK_ID });
+  expect(captured.requests).toEqual([
+    {
+      url: `${API_BASE}/api/payment-links`,
+      body: {
+        accountAddress: ACCOUNT,
+        nonce: "4",
+        transactionId: "tx-escrow",
+      },
+    },
+  ]);
+  expect(JSON.stringify(captured.requests[0]?.body)).not.toContain(PRIVATE_ADDRESS);
 }
 
 async function expectUnknownReadIsEmpty(): Promise<void> {
@@ -119,6 +154,35 @@ async function expectReadDropsOpenedNote(): Promise<void> {
     fetchPaymentLink: captured.fetchPaymentLink,
   });
   expect(read).toEqual({ known: true, kind: "private note", ...SEALED });
+}
+
+async function expectEscrowReadKeepsAddressesOut(): Promise<void> {
+  const captured = captureFetch({
+    status: HTTP_OK,
+    body: JSON.stringify({
+      kind: "escrow note",
+      nonce: "4",
+      transactionId: "tx-escrow",
+      accountAddress: ACCOUNT,
+      privateAddress: PRIVATE_ADDRESS,
+      openedSecret: "secret",
+    }),
+  });
+  const read = await postPrivatePaymentLinkRead({
+    apiBaseUrl: API_BASE,
+    linkId: LINK_ID,
+    accountAddress: ACCOUNT,
+    privateAddress: PRIVATE_ADDRESS,
+    signature: "c2ln",
+    time: TIME,
+    fetchPaymentLink: captured.fetchPaymentLink,
+  });
+  expect(read).toEqual({
+    known: true,
+    kind: "escrow note",
+    nonce: "4",
+    transactionId: "tx-escrow",
+  });
 }
 
 function expectProofMessage(): void {
