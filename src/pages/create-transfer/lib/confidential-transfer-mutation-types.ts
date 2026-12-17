@@ -18,4 +18,5 @@ export interface RunConfidentialTransferInput {
 export interface RunConfidentialTransferResult {
   txId: string;
   coinDeliveryWarning?: string;
+  recipientCommitment?: string;
 }

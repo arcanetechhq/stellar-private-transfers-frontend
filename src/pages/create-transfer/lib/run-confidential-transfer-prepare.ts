@@ -3,14 +3,17 @@ import { getPrivacySdkClientOrThrow } from "@/shared/lib/privacy-sdk/transact-co
 import { getRequiredPrivacyPoolContractId } from "@/shared/stellar/stellar-network-environment";
 import { routePreparedTransact } from "@/shared/lib/protocol-relay";
 import { createAppRelayPorts } from "@/features/submit-private-operation";
-import type { RunConfidentialTransferInput } from "./confidential-transfer-mutation-types";
+import type {
+  RunConfidentialTransferInput,
+  RunConfidentialTransferResult,
+} from "./confidential-transfer-mutation-types";
 import type { RecipientTransferTarget } from "./run-confidential-transfer-mutation";
 import { prepareSdkTransfer } from "./run-confidential-transfer-sdk-execute";
 
 export async function prepareTransferExecution(parameters: {
   input: RunConfidentialTransferInput;
   recipientTarget: RecipientTransferTarget;
-}): Promise<{ txId: string; coinDeliveryWarning?: string }> {
+}): Promise<RunConfidentialTransferResult> {
   const { input, recipientTarget } = parameters;
   const poolContractId = getRequiredPrivacyPoolContractId();
   const recipientStellarAddress = input.recipientStellarAddress.trim();
@@ -29,7 +32,7 @@ export async function prepareTransferExecution(parameters: {
     assetId: input.assetId,
     amountStroops: displayAmountToStroops(input.amountDisplay),
   });
-  return routePreparedTransact({
+  const submitted = await routePreparedTransact({
     ports: createAppRelayPorts({
       dispatch: input.dispatch,
       submitDirect: async () => {
@@ -51,4 +54,17 @@ export async function prepareTransferExecution(parameters: {
       senderPrivateAddress: senderTrim,
     },
   });
+  return withRecipientCommitment(submitted, prepared.prepared);
+}
+
+function withRecipientCommitment(
+  submitted: RunConfidentialTransferResult,
+  preparedOperation: { outputRecords: { commitmentHex?: string }[] },
+): RunConfidentialTransferResult {
+  const recipientCommitment =
+    preparedOperation.outputRecords[0]?.commitmentHex?.trim() ?? "";
+  if (!recipientCommitment) {
+    return submitted;
+  }
+  return { ...submitted, recipientCommitment };
 }

@@ -1,9 +1,18 @@
+import { useState } from "react";
+import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environment";
+import { postPrivatePaymentLink } from "@/shared/lib/payment-link/payment-link-api";
+import { readSealedPrivateNoteAfterSubmit } from "@/shared/lib/payment-link/read-sealed-private-note";
 import type { ConfidentialTransferSuccess } from "./confidential-transfer-submit-flow";
+import { linkGenerationChoice } from "./link-generation-choice";
+import { paymentAppOrigin } from "./payment-link-transfer";
 import { useConfidentialTransferSubmitHandler } from "./use-confidential-transfer-submit-handler";
 import { useTransferFormSlice } from "./use-transfer-form-slice";
 
 export function useCreateTransferModel() {
   const form = useTransferFormSlice();
+  const [linkGeneration, setLinkGeneration] = useState(
+    linkGenerationChoice("transfer").on,
+  );
   const {
     submitError,
     setSubmitError,
@@ -24,6 +33,15 @@ export function useCreateTransferModel() {
     recipientTrim: form.validation.recipientTrim,
     numericAmount: form.validation.numericAmount,
     walletPublicKey: form.publicKey ?? "",
+    linkGeneration,
+    registryStatus: form.recipientRegistryStatus,
+    appOrigin: paymentAppOrigin(),
+    readSealedPrivateNote: readSealedPrivateNoteAfterSubmit,
+    createPaymentLink: (note) =>
+      postPrivatePaymentLink({
+        ...note,
+        apiBaseUrl: getRequiredApiBaseUrl(),
+      }),
     onSuccess: (result: ConfidentialTransferSuccess) => {
       form.setSuccessResult(result);
       form.setStep("success");
@@ -51,5 +69,7 @@ export function useCreateTransferModel() {
     relayAction,
     noteLimitAlert: form.noteLimitAlert,
     isActionPending: form.isSubmitting || form.isPreparingWallet,
+    linkGeneration,
+    setLinkGeneration,
   };
 }

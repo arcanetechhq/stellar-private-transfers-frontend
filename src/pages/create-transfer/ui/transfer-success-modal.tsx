@@ -56,6 +56,15 @@ export function TransferSuccessModal({
             </p>
           </div>
           <p className="send-success-amount">{amountDisplay}</p>
+          {result.paymentLink ? (
+            <a
+              className="payment-link-pass"
+              href={result.paymentLink}
+              data-testid="payment-link"
+            >
+              {result.paymentLink}
+            </a>
+          ) : undefined}
           <p hidden data-testid="tx-hash" title={result.txId}>
             {result.txId}
           </p>

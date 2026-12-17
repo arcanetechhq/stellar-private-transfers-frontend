@@ -67,6 +67,8 @@
   "youSend": "You send",
   "recipientGets": "Recipient gets",
   "fee": "Fee",
+  "generateLink": "Generate link",
+  "readPrivateNote": "Read private note",
   "manualRecipient": "Custom recipient",
   "clearRecipient": "Clear recipient",
   "stellarAddress": "ADDRESS",

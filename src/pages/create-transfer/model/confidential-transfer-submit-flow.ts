@@ -4,6 +4,9 @@ import type { AssetWithTrustline } from "@/entities/asset";
 import { mapPrivacySdkError } from "@/shared/lib/privacy-sdk/map-privacy-sdk-errors.js";
 import { formatProtocolRelayError, ProtocolRelayClientError } from "@/shared/lib/protocol-relay";
 import { getRequiredPrivacyPoolContractId } from "@/shared/stellar/stellar-network-environment";
+import type { SealedPrivateNote } from "@/shared/lib/payment-link/sealed-private-note";
+import type { RecipientRegistryStatus } from "./recipient-registry-status";
+import { submitConfidentialTransferBesideLink } from "./submit-beside-payment-link";
 
 type ConfidentialTransferSubmit = (payload: {
   senderPrivateAddress: string;
@@ -11,7 +14,11 @@ type ConfidentialTransferSubmit = (payload: {
   assetId: string;
   tokenContractRaw: string;
   amountDisplay: number;
-}) => Promise<{ txId: string; coinDeliveryWarning?: string }>;
+}) => Promise<{
+  txId: string;
+  coinDeliveryWarning?: string;
+  recipientCommitment?: string;
+}>;
 
 export function readConfidentialTransferSubmitError(error: unknown): string {
   if (error instanceof ProtocolRelayClientError) {
@@ -44,7 +51,11 @@ async function submitPreparedConfidentialTransfer(parameters: {
   recipientTrim: string;
   numericAmount: number;
   senderPrivateAddress: string;
-}): Promise<{ txId: string; coinDeliveryWarning?: string }> {
+}): Promise<{
+  txId: string;
+  coinDeliveryWarning?: string;
+  recipientCommitment?: string;
+}> {
   return parameters.submit({
     senderPrivateAddress: parameters.senderPrivateAddress,
     recipientStellarAddress: parameters.recipientTrim,
@@ -61,6 +72,7 @@ export type ConfidentialTransferSuccess = {
   recipient: string;
   poolContract: string;
   coinDeliveryWarning?: string;
+  paymentLink?: string;
 };
 
 function recordSuccessfulTransfer(parameters: {
@@ -70,6 +82,7 @@ function recordSuccessfulTransfer(parameters: {
   numericAmount: number;
   txId: string;
   coinDeliveryWarning?: string;
+  paymentLink?: string;
   onSuccess?: (result: ConfidentialTransferSuccess) => void;
 }): void {
   const poolContract = getRequiredPrivacyPoolContractId();
@@ -80,6 +93,7 @@ function recordSuccessfulTransfer(parameters: {
     recipient: parameters.recipientTrim,
     poolContract,
     coinDeliveryWarning: parameters.coinDeliveryWarning,
+    ...(parameters.paymentLink ? { paymentLink: parameters.paymentLink } : {}),
   };
   if (parameters.onSuccess) {
     parameters.onSuccess(successResult);
@@ -110,15 +124,34 @@ export async function runConfidentialTransferSubmitFlow(parameters: {
   numericAmount: number;
   onWalletReady: () => void;
   onSuccess?: (result: ConfidentialTransferSuccess) => void;
+  linkGeneration?: boolean;
+  registryStatus?: RecipientRegistryStatus;
+  appOrigin?: string;
+  readSealedPrivateNote?: (input: {
+    txId: string;
+    recipientCommitment: string;
+  }) => Promise<SealedPrivateNote>;
+  createPaymentLink?: (
+    note: SealedPrivateNote & { accountAddress: string },
+  ) => Promise<{ linkId: string }>;
 }): Promise<void> {
   const preparedWallet = await prepareWalletTransferKeys(parameters);
   parameters.onWalletReady();
-  const submitted = await submitPreparedConfidentialTransfer({
-    submit: parameters.submit,
-    selectedAsset: parameters.selectedAsset,
+  const submitted = await submitConfidentialTransferBesideLink({
+    linkGeneration: parameters.linkGeneration === true,
+    registryStatus: parameters.registryStatus ?? "idle",
+    appOrigin: parameters.appOrigin ?? "",
     recipientTrim: parameters.recipientTrim,
-    numericAmount: parameters.numericAmount,
-    senderPrivateAddress: preparedWallet.senderPrivateAddress,
+    submitTransfer: () =>
+      submitPreparedConfidentialTransfer({
+        submit: parameters.submit,
+        selectedAsset: parameters.selectedAsset,
+        recipientTrim: parameters.recipientTrim,
+        numericAmount: parameters.numericAmount,
+        senderPrivateAddress: preparedWallet.senderPrivateAddress,
+      }),
+    readSealedPrivateNote: parameters.readSealedPrivateNote,
+    createPaymentLink: parameters.createPaymentLink,
   });
   recordSuccessfulTransfer({
     navigate: parameters.navigate,
@@ -127,6 +160,7 @@ export async function runConfidentialTransferSubmitFlow(parameters: {
     numericAmount: parameters.numericAmount,
     txId: submitted.txId,
     coinDeliveryWarning: submitted.coinDeliveryWarning,
+    paymentLink: submitted.paymentLink,
     onSuccess: parameters.onSuccess,
   });
 }
