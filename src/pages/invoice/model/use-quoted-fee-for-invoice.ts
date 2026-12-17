@@ -3,7 +3,10 @@ import {
   formatRequiredFeeDisplay,
   protocolFeeDecimals,
 } from "@/shared/lib/protocol-fee/format-required-fee-display.js";
-import { protocolFeeQuoteRequest } from "@/shared/lib/protocol-fee/quote-request.js";
+import {
+  protocolFeeQuoteRequest,
+  type ProtocolFeeKind,
+} from "@/shared/lib/protocol-fee/quote-request.js";
 import { quoteProtocolFee } from "@/shared/lib/protocol-fee/quote-protocol-fee.js";
 import { amountInputToStroops } from "@/shared/lib/stellar/stroops.js";
 import { ZERO_STROOPS } from "@/shared/lib/privacy-sdk/constants.js";
@@ -14,7 +17,8 @@ export type QuotedInvoiceFee = {
   feeDisplay: string;
 };
 
-export function useQuotedTransferFee(input: {
+export function useQuotedInvoiceFee(input: {
+  kind: ProtocolFeeKind;
   amount: string;
   feeAsset: string | null | undefined;
   decimals: number | null | undefined;
@@ -39,7 +43,7 @@ export function useQuotedTransferFee(input: {
     void quoteProtocolFee({
       apiBaseUrl: getRequiredApiBaseUrl(),
       request: protocolFeeQuoteRequest({
-        kind: "transfer",
+        kind: input.kind,
         feeAsset,
         instructedMinor: instructed.toString(),
       }),
@@ -70,7 +74,16 @@ export function useQuotedTransferFee(input: {
     return () => {
       cancelled = true;
     };
-  }, [input.amount, feeAsset, decimals, ticker]);
+  }, [input.kind, input.amount, feeAsset, decimals, ticker]);
 
   return { feeStroops, feeDisplay };
+}
+
+export function useQuotedTransferFee(input: {
+  amount: string;
+  feeAsset: string | null | undefined;
+  decimals: number | null | undefined;
+  ticker: string;
+}): QuotedInvoiceFee {
+  return useQuotedInvoiceFee({ ...input, kind: "transfer" });
 }

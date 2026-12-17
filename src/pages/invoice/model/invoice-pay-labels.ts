@@ -3,11 +3,10 @@ import type { InvoicePayLock } from "./invoice-pay-lock";
 
 const BLOCKED_SOURCE_LABELS: Record<string, string> = {
   not_connected: "Connect an account",
-  no_private_address: "Register a private address",
 };
 
-const BLOCKED_PRIVATE_LABELS: Record<string, string> = {
-  insufficient_balance: "Insufficient private balance",
+const BLOCKED_BALANCE_LABELS: Record<string, string> = {
+  insufficient_balance: "Insufficient balance",
   unknown_asset: "Asset not held",
   quoting_fee: "Quoting fee…",
 };
@@ -23,7 +22,7 @@ export function payButtonLabelFor(
     return BLOCKED_SOURCE_LABELS[gate.reason] ?? "Pay";
   }
   if (gate.canPay === false) {
-    return BLOCKED_PRIVATE_LABELS[gate.reason] ?? "Pay";
+    return BLOCKED_BALANCE_LABELS[gate.reason] ?? "Pay";
   }
   return "Pay";
 }
@@ -38,4 +37,14 @@ export function unlockMessage(
   kind: "not_built" | "wallet_rejected" | "network_rejected",
 ): string {
   return FAILURE_MESSAGES[kind];
+}
+
+export function sourceLabelFor(source: InvoicePayGate["source"]): string {
+  if (source === "private") {
+    return "Private balance";
+  }
+  if (source === "public") {
+    return "Public balance";
+  }
+  return "No source";
 }

@@ -1,4 +1,5 @@
 import type { InvoicePayGate } from "./invoice-pay-gate";
+import { classifyInvoicePaySubmitFailure } from "./classify-invoice-pay-submit-failure";
 
 export type PayeeAccountLookup = (input: {
   invoiceId: string;
@@ -29,7 +30,7 @@ export async function payInvoiceFromPrivateBalance(input: {
   fetchPayeeAccount: PayeeAccountLookup;
   submitOrdinaryTransfer: OrdinaryTransferSubmit;
 }): Promise<PayInvoiceOutcome> {
-  if (!input.gate.canPay) {
+  if (!input.gate.canPay || input.gate.source !== "private") {
     return { kind: "blocked" };
   }
   let payeeAccountAddress: string;
@@ -50,27 +51,6 @@ export async function payInvoiceFromPrivateBalance(input: {
     });
     return { kind: "success", txId };
   } catch (error) {
-    return classifySubmitFailure(error);
+    return classifyInvoicePaySubmitFailure(error);
   }
-}
-
-function classifySubmitFailure(error: unknown): PayInvoiceOutcome {
-  const message =
-    error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
-  if (
-    message.includes("user rejected") ||
-    message.includes("user declined") ||
-    message.includes("rejected by user") ||
-    message.includes("wallet rejected")
-  ) {
-    return { kind: "wallet_rejected" };
-  }
-  if (
-    message.includes("network") ||
-    message.includes("horizon") ||
-    message.includes("timeout")
-  ) {
-    return { kind: "network_rejected" };
-  }
-  return { kind: "not_built" };
 }

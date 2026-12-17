@@ -38,7 +38,7 @@ describe("invoice pay lock", () => {
     expectPressLocksTheFirstAttemptAndTheNextPressStaysLocked,
   );
   it(
-    "stays locked after a successful transfer",
+    "stays locked after a successful transfer or deposit",
     expectASuccessfulTransferKeepsThePayLockLocked,
   );
   it(

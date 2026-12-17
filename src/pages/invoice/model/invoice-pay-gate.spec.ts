@@ -10,21 +10,27 @@ function expectPrivateIsSelectedAndReadyWhenBalanceCoversAmountAndFee(): void {
   const gate = invoicePayGate({
     walletConnected: true,
     hasPrivateAddress: true,
+    selectedSource: "private",
     assetKnown: true,
-    privateBalanceStroops: AMOUNT_AND_FEE,
+    balanceStroops: AMOUNT_AND_FEE,
     amountStroops: AMOUNT_STROOPS,
     feeStroops: FEE_STROOPS,
   });
 
-  expect(gate).toEqual({ source: "private", canPay: true });
+  expect(gate).toEqual({
+    source: "private",
+    canPay: true,
+    offeredSources: ["private", "public"],
+  });
 }
 
 function expectPrivateIsSelectedAndNotReadyWhenBalanceIsOneStroopShort(): void {
   const gate = invoicePayGate({
     walletConnected: true,
     hasPrivateAddress: true,
+    selectedSource: "private",
     assetKnown: true,
-    privateBalanceStroops: AMOUNT_AND_FEE_MINUS_ONE,
+    balanceStroops: AMOUNT_AND_FEE_MINUS_ONE,
     amountStroops: AMOUNT_STROOPS,
     feeStroops: FEE_STROOPS,
   });
@@ -33,6 +39,7 @@ function expectPrivateIsSelectedAndNotReadyWhenBalanceIsOneStroopShort(): void {
     source: "private",
     canPay: false,
     reason: "insufficient_balance",
+    offeredSources: ["private", "public"],
   });
 }
 
@@ -40,8 +47,9 @@ function expectPrivateIsSelectedAndNotReadyWhileFeeIsBeingQuoted(): void {
   const gate = invoicePayGate({
     walletConnected: true,
     hasPrivateAddress: true,
+    selectedSource: "private",
     assetKnown: true,
-    privateBalanceStroops: AMOUNT_AND_FEE,
+    balanceStroops: AMOUNT_AND_FEE,
     amountStroops: AMOUNT_STROOPS,
     feeStroops: undefined,
   });
@@ -50,23 +58,62 @@ function expectPrivateIsSelectedAndNotReadyWhileFeeIsBeingQuoted(): void {
     source: "private",
     canPay: false,
     reason: "quoting_fee",
+    offeredSources: ["private", "public"],
   });
 }
 
-function expectPayerWithoutPrivateAddressHasNoSourceInThisTicket(): void {
+function expectPayerWithoutPrivateAddressIsOfferedOnlyPublic(): void {
   const gate = invoicePayGate({
     walletConnected: true,
     hasPrivateAddress: false,
+    selectedSource: "public",
     assetKnown: true,
-    privateBalanceStroops: 0n,
+    balanceStroops: AMOUNT_AND_FEE,
     amountStroops: AMOUNT_STROOPS,
     feeStroops: FEE_STROOPS,
   });
 
   expect(gate).toEqual({
-    source: "none",
+    source: "public",
+    canPay: true,
+    offeredSources: ["public"],
+  });
+}
+
+function expectPublicIsReadyWhenPublicBalanceCoversAmountAndDepositFee(): void {
+  const gate = invoicePayGate({
+    walletConnected: true,
+    hasPrivateAddress: true,
+    selectedSource: "public",
+    assetKnown: true,
+    balanceStroops: AMOUNT_AND_FEE,
+    amountStroops: AMOUNT_STROOPS,
+    feeStroops: FEE_STROOPS,
+  });
+
+  expect(gate).toEqual({
+    source: "public",
+    canPay: true,
+    offeredSources: ["private", "public"],
+  });
+}
+
+function expectPublicIsNotReadyWhenPublicBalanceIsOneStroopShort(): void {
+  const gate = invoicePayGate({
+    walletConnected: true,
+    hasPrivateAddress: true,
+    selectedSource: "public",
+    assetKnown: true,
+    balanceStroops: AMOUNT_AND_FEE_MINUS_ONE,
+    amountStroops: AMOUNT_STROOPS,
+    feeStroops: FEE_STROOPS,
+  });
+
+  expect(gate).toEqual({
+    source: "public",
     canPay: false,
-    reason: "no_private_address",
+    reason: "insufficient_balance",
+    offeredSources: ["private", "public"],
   });
 }
 
@@ -74,8 +121,9 @@ function expectUnconnectedWalletHasNoSource(): void {
   const gate = invoicePayGate({
     walletConnected: false,
     hasPrivateAddress: false,
+    selectedSource: "public",
     assetKnown: true,
-    privateBalanceStroops: AMOUNT_AND_FEE,
+    balanceStroops: AMOUNT_AND_FEE,
     amountStroops: AMOUNT_STROOPS,
     feeStroops: FEE_STROOPS,
   });
@@ -91,8 +139,9 @@ function expectInvoiceAssetThatIsNotInThePayerBalanceIsNotPayable(): void {
   const gate = invoicePayGate({
     walletConnected: true,
     hasPrivateAddress: true,
+    selectedSource: "private",
     assetKnown: false,
-    privateBalanceStroops: 0n,
+    balanceStroops: 0n,
     amountStroops: AMOUNT_STROOPS,
     feeStroops: FEE_STROOPS,
   });
@@ -101,6 +150,25 @@ function expectInvoiceAssetThatIsNotInThePayerBalanceIsNotPayable(): void {
     source: "private",
     canPay: false,
     reason: "unknown_asset",
+    offeredSources: ["private", "public"],
+  });
+}
+
+function expectSelectedPrivateFallsBackToPublicWhenPayerHasNoPrivateAddress(): void {
+  const gate = invoicePayGate({
+    walletConnected: true,
+    hasPrivateAddress: false,
+    selectedSource: "private",
+    assetKnown: true,
+    balanceStroops: AMOUNT_AND_FEE,
+    amountStroops: AMOUNT_STROOPS,
+    feeStroops: FEE_STROOPS,
+  });
+
+  expect(gate).toEqual({
+    source: "public",
+    canPay: true,
+    offeredSources: ["public"],
   });
 }
 
@@ -118,8 +186,16 @@ describe("invoicePayGate", () => {
     expectPrivateIsSelectedAndNotReadyWhileFeeIsBeingQuoted,
   );
   it(
-    "offers no source for a payer without a private address in ticket 03 scope",
-    expectPayerWithoutPrivateAddressHasNoSourceInThisTicket,
+    "offers only the public source for a payer without a private address",
+    expectPayerWithoutPrivateAddressIsOfferedOnlyPublic,
+  );
+  it(
+    "allows Pay from the public source when the public balance covers amount and deposit fee",
+    expectPublicIsReadyWhenPublicBalanceCoversAmountAndDepositFee,
+  );
+  it(
+    "does not allow Pay from the public source when the public balance is short by one stroop",
+    expectPublicIsNotReadyWhenPublicBalanceIsOneStroopShort,
   );
   it(
     "offers no source when the wallet is not connected",
@@ -128,5 +204,9 @@ describe("invoicePayGate", () => {
   it(
     "does not allow Pay for an asset that the payer does not hold",
     expectInvoiceAssetThatIsNotInThePayerBalanceIsNotPayable,
+  );
+  it(
+    "uses the public source when private is selected but the payer has no private address",
+    expectSelectedPrivateFallsBackToPublicWhenPayerHasNoPrivateAddress,
   );
 });

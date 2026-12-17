@@ -14,21 +14,27 @@ const ASSET_TOKEN_CONTRACT = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2H
 const AMOUNT_DISPLAY = 40;
 const TX_ID = "stellar-op-1";
 
-const READY_GATE: InvoicePayGate = { source: "private", canPay: true };
+const READY_GATE: InvoicePayGate = {
+  source: "private",
+  canPay: true,
+  offeredSources: ["private", "public"],
+};
 const INSUFFICIENT_GATE: InvoicePayGate = {
   source: "private",
   canPay: false,
   reason: "insufficient_balance",
+  offeredSources: ["private", "public"],
 };
 const QUOTING_GATE: InvoicePayGate = {
   source: "private",
   canPay: false,
   reason: "quoting_fee",
+  offeredSources: ["private", "public"],
 };
-const NO_PRIVATE_GATE: InvoicePayGate = {
-  source: "none",
-  canPay: false,
-  reason: "no_private_address",
+const PUBLIC_ONLY_GATE: InvoicePayGate = {
+  source: "public",
+  canPay: true,
+  offeredSources: ["public"],
 };
 
 type RecordedSubmit = Parameters<OrdinaryTransferSubmit>[0];
@@ -138,12 +144,12 @@ async function expectAGateStillQuotingDoesNotStartAPaymentAttempt(): Promise<voi
   expect(lookup.calls).toHaveLength(0);
 }
 
-async function expectAPayerWithoutAPrivateAddressDoesNotStartThisTicketsAttempt(): Promise<void> {
+async function expectAPublicSourceGateDoesNotStartAPrivateTransfer(): Promise<void> {
   const submit = recordingSubmit();
   const lookup = recordingLookup(PAYEE_ACCOUNT);
 
   const outcome = await payInvoiceFromPrivateBalance({
-    gate: NO_PRIVATE_GATE,
+    gate: PUBLIC_ONLY_GATE,
     invoiceId: INVOICE_ID,
     payerAccountAddress: PAYER_ACCOUNT,
     assetId: ASSET_ID,
@@ -208,8 +214,8 @@ describe("payInvoiceFromPrivateBalance", () => {
     expectAGateStillQuotingDoesNotStartAPaymentAttempt,
   );
   it(
-    "does not start a ticket 03 payment attempt for a payer without a private address",
-    expectAPayerWithoutAPrivateAddressDoesNotStartThisTicketsAttempt,
+    "does not start a private transfer when the selected source is the public balance",
+    expectAPublicSourceGateDoesNotStartAPrivateTransfer,
   );
   it(
     "does not submit when the payee account address could not be learned",
