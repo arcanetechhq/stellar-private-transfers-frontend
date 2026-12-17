@@ -172,7 +172,7 @@ async function persistDeadOnArrivalCoin(
   );
 }
 
-function recordIncomingTransferTransaction(parameters: {
+async function recordIncomingTransferTransaction(parameters: {
   decrypted: DecryptedDeliveryCoin;
   row: IncomingDeliveryRow;
   assetId: string;
@@ -180,7 +180,7 @@ function recordIncomingTransferTransaction(parameters: {
   dispatch: AppDispatch;
   status: "completed" | "failed" | "pending";
   invalidIncomingReason?: IncomingNoteDeadReason;
-}): void {
+}): Promise<void> {
   const { decrypted, row } = parameters;
   const isSelfInitiated = parameters.localTransactionIds.includes(
     decrypted.txId,
@@ -188,6 +188,11 @@ function recordIncomingTransferTransaction(parameters: {
   if (isSelfInitiated) {
     return;
   }
+  const { resolveInvoicePaymentByCommitment } =
+    await import("@/shared/lib/payment-link/resolve-invoice-payment-by-commitment.js");
+  const invoicePayment = await resolveInvoicePaymentByCommitment({
+    commitment: decrypted.commitmentHex,
+  });
   parameters.dispatch(
     addTransaction({
       id: resolveIncomingTransferId(decrypted.txId, row.id),
@@ -202,6 +207,7 @@ function recordIncomingTransferTransaction(parameters: {
       ...(parameters.invalidIncomingReason
         ? { invalidIncomingReason: parameters.invalidIncomingReason }
         : {}),
+      ...(invoicePayment ? { invoicePayment } : {}),
     }),
   );
 }
@@ -289,7 +295,7 @@ export async function processIncomingDeliveryRows(parameters: {
     });
 
     if (assessment.kind === "pending") {
-      recordIncomingTransferTransaction({
+      await recordIncomingTransferTransaction({
         decrypted,
         row,
         assetId: parameters.assetId,
@@ -307,7 +313,7 @@ export async function processIncomingDeliveryRows(parameters: {
         poolContract: parameters.poolContract,
         dispatch: parameters.dispatch,
       });
-      recordIncomingTransferTransaction({
+      await recordIncomingTransferTransaction({
         decrypted,
         row,
         assetId: parameters.assetId,
@@ -334,7 +340,7 @@ export async function processIncomingDeliveryRows(parameters: {
       dispatch: parameters.dispatch,
       persistSpendableCoinToSdk,
     });
-    recordIncomingTransferTransaction({
+    await recordIncomingTransferTransaction({
       decrypted,
       row,
       assetId: parameters.assetId,
