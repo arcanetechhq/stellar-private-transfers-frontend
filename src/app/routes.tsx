@@ -6,7 +6,7 @@ import { CreateTransfer } from "@/pages/create-transfer";
 import { CreateDeposit } from "@/pages/create-deposit";
 import { CreateWithdrawal } from "@/pages/create-withdrawal";
 import { TransferSuccess } from "@/pages/transfer-success";
-import { InvoicePage } from "@/pages/invoice";
+import { InvoicePage, CreateInvoicePage } from "@/pages/invoice";
 import { TransactionsPage } from "@/pages/transactions";
 import { Contacts, AddContactPage, EditContactPage } from "@/pages/contacts";
 import { About } from "@/pages/about";
@@ -37,6 +37,7 @@ export const router = createBrowserRouter([
       { path: "place/xccy", Component: PlaceXccy },
       { path: "place/positions", Component: PlacePositions },
       { path: "transfer-success/:id", Component: TransferSuccess },
+      { path: "invoices/new", Component: CreateInvoicePage },
       { path: "invoices/:invoiceId", Component: InvoicePage },
       { path: "transactions", Component: TransactionsPage },
       { path: "contacts", Component: Contacts },
