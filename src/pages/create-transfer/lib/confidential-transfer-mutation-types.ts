@@ -13,6 +13,7 @@ export interface RunConfidentialTransferInput {
   tokenContractRaw: string;
   amountDisplay: number;
   finalizedCoinsForSenderAndAsset: CoinWithMetadata[];
+  paymentLinkTransfer?: true;
 }
 
 export interface RunConfidentialTransferResult {

@@ -12,6 +12,7 @@ export interface SubmitConfidentialTransferPayload {
   assetId: string;
   tokenContractRaw: string;
   amountDisplay: number;
+  paymentLinkTransfer?: true;
 }
 
 export const submitConfidentialTransferThunk = createAsyncThunk<
@@ -54,6 +55,9 @@ export const submitConfidentialTransferThunk = createAsyncThunk<
         tokenContractRaw: payload.tokenContractRaw,
         amountDisplay: payload.amountDisplay,
         finalizedCoinsForSenderAndAsset,
+        ...(payload.paymentLinkTransfer === true
+          ? { paymentLinkTransfer: true as const }
+          : {}),
       });
     } catch (error: unknown) {
       const message = mapPrivacySdkError(error);

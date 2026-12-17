@@ -9,7 +9,10 @@ import {
   type OutgoingRecordStore,
 } from "@/shared/lib/payment-link/outgoing-record";
 import type { SealedPrivateNote } from "@/shared/lib/payment-link/sealed-private-note";
-import type { EscrowPaymentLinkNote } from "./payment-link-transfer";
+import {
+  paymentLinkTransferFields,
+  type EscrowPaymentLinkNote,
+} from "./payment-link-transfer";
 import type { RecipientRegistryStatus } from "./recipient-registry-status";
 import { submitConfidentialTransferBesideLink } from "./submit-beside-payment-link";
 
@@ -19,6 +22,7 @@ type ConfidentialTransferSubmit = (payload: {
   assetId: string;
   tokenContractRaw: string;
   amountDisplay: number;
+  paymentLinkTransfer?: true;
 }) => Promise<{
   txId: string;
   coinDeliveryWarning?: string;
@@ -58,6 +62,7 @@ async function submitPreparedConfidentialTransfer(parameters: {
   recipientTrim: string;
   numericAmount: number;
   senderPrivateAddress: string;
+  linkGeneration: boolean;
 }): Promise<{
   txId: string;
   coinDeliveryWarning?: string;
@@ -71,6 +76,7 @@ async function submitPreparedConfidentialTransfer(parameters: {
     assetId: parameters.selectedAsset.assetId,
     tokenContractRaw: parameters.selectedAsset.clientContract ?? "",
     amountDisplay: parameters.numericAmount,
+    ...paymentLinkTransferFields(parameters.linkGeneration),
   });
 }
 
@@ -162,6 +168,7 @@ export async function runConfidentialTransferSubmitFlow(parameters: {
         recipientTrim: parameters.recipientTrim,
         numericAmount: parameters.numericAmount,
         senderPrivateAddress: preparedWallet.senderPrivateAddress,
+        linkGeneration: parameters.linkGeneration === true,
       }),
     readSealedPrivateNote: parameters.readSealedPrivateNote,
     createPaymentLink: parameters.createPaymentLink,

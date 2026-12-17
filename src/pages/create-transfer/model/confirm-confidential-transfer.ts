@@ -21,6 +21,7 @@ export type ConfidentialTransferSubmit = (payload: {
   assetId: string;
   tokenContractRaw: string;
   amountDisplay: number;
+  paymentLinkTransfer?: true;
 }) => Promise<{
   txId: string;
   coinDeliveryWarning?: string;

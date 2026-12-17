@@ -47,6 +47,9 @@ export async function prepareTransferExecution(parameters: {
     walletPublicKey: input.walletPublicKey,
     prepared: prepared.prepared,
     ...(isEscrowSend ? { escrowSend: true } : {}),
+    ...(input.paymentLinkTransfer === true
+      ? { paymentLinkTransfer: true as const }
+      : {}),
     display: {
       kind: "transfer",
       assetId: input.assetId,

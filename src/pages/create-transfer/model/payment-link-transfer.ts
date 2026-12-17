@@ -81,6 +81,15 @@ function rememberCreatedOutgoingRecord(input: {
   });
 }
 
+export function paymentLinkTransferFields(linkGeneration: boolean): {
+  paymentLinkTransfer?: true;
+} {
+  if (!linkGeneration) {
+    return {};
+  }
+  return { paymentLinkTransfer: true };
+}
+
 export function paymentAppOrigin(): string {
   if (globalThis.location === undefined) {
     return "";
