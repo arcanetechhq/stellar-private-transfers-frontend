@@ -72,22 +72,29 @@ export function useInvoicePayAttempt(input: {
     }
     setErrorMessage(undefined);
     setLock(invoicePayLockOnPress());
-    applyInvoicePayOutcome({
-      outcome: await runInvoicePrivatePayment({
-        gate: input.gate,
-        invoiceId: input.invoiceId,
-        invoice: input.invoice,
-        payerAccountAddress: walletPublicKey?.trim() ?? "",
-        assetId: input.selectedAsset?.assetId ?? "",
-        assetTokenContract: input.selectedAsset?.clientContract ?? "",
-        reveal,
-        submitOrdinaryTransfer,
-      }),
-      setReveal,
-      setPaymentsEpoch,
-      setLock,
-      setErrorMessage,
-    });
+    try {
+      applyInvoicePayOutcome({
+        outcome: await runInvoicePrivatePayment({
+          gate: input.gate,
+          invoiceId: input.invoiceId,
+          invoice: input.invoice,
+          payerAccountAddress: walletPublicKey?.trim() ?? "",
+          assetId: input.selectedAsset?.assetId ?? "",
+          assetTokenContract: input.selectedAsset?.clientContract ?? "",
+          reveal,
+          submitOrdinaryTransfer,
+        }),
+        setReveal,
+        setPaymentsEpoch,
+        setLock,
+        setErrorMessage,
+      });
+    } catch (error: unknown) {
+      setLock(initialInvoicePayLock());
+      setErrorMessage(
+        error instanceof Error ? error.message : "Invoice payment failed.",
+      );
+    }
   }, [
     lock,
     input,

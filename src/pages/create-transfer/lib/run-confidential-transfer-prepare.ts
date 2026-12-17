@@ -62,16 +62,31 @@ export async function prepareTransferExecution(parameters: {
 }
 
 type PreparedRecipientOutput = {
+  id?: string;
   commitmentHex?: string;
   coinNote?: { nullifier?: string };
 };
+
+function recipientCommitmentFromOutput(
+  recipient: PreparedRecipientOutput | undefined,
+): string {
+  const fromHex = recipient?.commitmentHex?.trim() ?? "";
+  if (fromHex) {
+    return fromHex;
+  }
+  const id = recipient?.id?.trim() ?? "";
+  if (id && !id.startsWith("pending-output:")) {
+    return id;
+  }
+  return "";
+}
 
 function withRecipientCommitment(
   submitted: RunConfidentialTransferResult,
   preparedOperation: { outputRecords: PreparedRecipientOutput[] },
 ): RunConfidentialTransferResult {
   const recipient = preparedOperation.outputRecords[0];
-  const recipientCommitment = recipient?.commitmentHex?.trim() ?? "";
+  const recipientCommitment = recipientCommitmentFromOutput(recipient);
   const recipientNullifier = recipientNullifierFromOutputRecords(
     preparedOperation.outputRecords,
   );

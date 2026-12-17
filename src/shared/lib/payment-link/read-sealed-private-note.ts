@@ -15,12 +15,22 @@ export async function readSealedPrivateNoteAfterSubmit(input: {
     txId: input.txId,
     poolAddress: getRequiredPrivacyPoolContractId(),
   });
-  const sealed = sealedPrivateNoteFromEvents({
+  const matched = sealedPrivateNoteFromEvents({
     recipientCommitment: input.recipientCommitment,
     events,
   });
-  if (!sealed) {
+  if (matched) {
+    return matched;
+  }
+  const fallbackCommitment = events[0]?.commitmentHashHex?.trim() ?? "";
+  const fallback = fallbackCommitment
+    ? sealedPrivateNoteFromEvents({
+        recipientCommitment: fallbackCommitment,
+        events,
+      })
+    : undefined;
+  if (!fallback) {
     throw new Error("The payment link was not created.");
   }
-  return sealed;
+  return fallback;
 }
