@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { usePrivacySdkClient } from "@/app/providers/privacy-sdk-provider";
+import { usePrivacySdkClient } from "@/shared/lib/privacy-sdk";
 import { useAppSelector } from "@/store";
 import { selectWalletPublicKey } from "@/entities/wallet";
-import type { RecipientRegistryStatus } from "@/pages/create-transfer/model/recipient-registry-status";
+import type { RecipientRegistryStatus } from "@/shared/lib/transfer/recipient-registry-status";
 import { fetchPayeeAccountForInvoice } from "../lib/fetch-payee-account";
 
 export function useInvoicePayeeRegistryStatus(input: {

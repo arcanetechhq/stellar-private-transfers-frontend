@@ -12,7 +12,7 @@ import {
 import { buildPrivateTransferAssets } from "@/entities/asset/lib/private-asset-list";
 import { amountInputToStroops } from "@/shared/lib/stellar/stroops.js";
 import { ZERO_STROOPS } from "@/shared/lib/privacy-sdk/constants.js";
-import { computeDepositSpendableBalanceStroops } from "@/pages/create-deposit/lib/compute-deposit-spendable-balance";
+import { computeDepositSpendableBalanceStroops } from "@/shared/lib/deposit/compute-deposit-spendable-balance";
 
 export type SelectedPayAsset = {
   assetId: string;

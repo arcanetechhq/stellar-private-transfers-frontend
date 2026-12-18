@@ -1,10 +1,11 @@
 import { useWalletPrivateAddress } from "@/features/register-private-address";
+import { i18n } from "@/shared/config/i18n-instance";
 import type { InvoiceRead } from "@/shared/lib/invoice/invoice-api";
+import { ordinaryUnregisteredNotice } from "@/shared/lib/transfer/ordinary-unregistered-notice";
 import type { AddressRevealChoice } from "./address-reveal-choice";
 import type { InvoicePayGate, InvoicePaySource } from "./invoice-pay-gate";
 import type { InvoicePayLock } from "./invoice-pay-lock";
 import type { InvoicePayerPaymentsView } from "./invoice-outgoing-payments";
-import { invoicePayNotice } from "./invoice-pay-notice";
 import {
   useSelectedPrivatePayAsset,
   useSelectedPublicPayAsset,
@@ -29,6 +30,7 @@ export type InvoicePayModel = {
   onSelectSource: (source: InvoicePaySource) => void;
   reveal: AddressRevealChoice;
   onRevealChange: (on: boolean) => void;
+  addressRevealLabel: string;
   payerPayments: InvoicePayerPaymentsView;
   unregisteredNotice?: { title: string; description: string };
   onPay: () => Promise<void>;
@@ -64,7 +66,7 @@ export function useInvoicePay(input: {
 }): InvoicePayModel {
   const wallet = useWalletPrivateAddress();
   const hasPrivateAddress = usePayerHasPrivateAddress();
-  const session = useInvoicePaySession(hasPrivateAddress);
+  const session = useInvoicePaySession(hasPrivateAddress, input.invoiceId);
   const selectedAsset = useInvoiceSelectedAsset({
     invoiceAsset: input.invoice.asset,
     selectedSource: session.selectedSource,
@@ -107,8 +109,12 @@ export function useInvoicePay(input: {
     onSelectSource: session.onSelectSource,
     reveal: session.reveal,
     onRevealChange: session.onRevealChange,
+    addressRevealLabel: i18n.t("addressReveal", { ns: "invoice" }),
     payerPayments,
-    unregisteredNotice: invoicePayNotice({ payeeRegistryStatus }),
+    unregisteredNotice:
+      payeeRegistryStatus === "unregistered"
+        ? ordinaryUnregisteredNotice()
+        : undefined,
     onPay,
   };
 }

@@ -1,0 +1,19 @@
+{
+  "newInvoiceTitle": "New invoice",
+  "newInvoiceDescription": "Ask to be paid an exact asset and amount. The shared link carries only the invoice id.",
+  "connectToCreate": "Connect an account to create an invoice.",
+  "connectAnAccount": "Connect an account",
+  "paying": "Paying…",
+  "pay": "Pay",
+  "insufficientBalance": "Insufficient balance",
+  "unknownAsset": "Asset not held",
+  "quotingFee": "Quoting fee…",
+  "addressReveal": "Address reveal",
+  "privateBalance": "Private balance",
+  "publicBalance": "Public balance",
+  "noSource": "No source",
+  "notBuilt": "The payment was not built. Try again.",
+  "walletRejected": "Your wallet rejected the payment. Try again.",
+  "networkRejected": "The network rejected the payment. Try again.",
+  "paymentFailed": "Invoice payment failed."
+}

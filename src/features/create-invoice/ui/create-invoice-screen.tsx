@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { useCreateInvoiceForm } from "../lib/use-create-invoice-form";
 import type { CreateInvoiceResult } from "../lib/create-invoice-flow";
@@ -66,14 +67,16 @@ type FormProperties = FieldsProperties & {
 
 function InvoiceDraftForm(properties: FormProperties): React.JSX.Element {
   const { connected, submit, submitting, canSubmit, error } = properties;
+  const { t: translate } = useTranslation("invoice");
   return (
     <section className="add-contact-route" data-testid="create-invoice-screen">
       <div className="add-contact-flow">
         <div className="add-contact-copy">
-          <h1 className="add-contact-copy__title">New invoice</h1>
+          <h1 className="add-contact-copy__title">
+            {translate("newInvoiceTitle")}
+          </h1>
           <p className="add-contact-copy__description">
-            Ask to be paid an exact asset and amount. The shared link carries
-            only the invoice id.
+            {translate("newInvoiceDescription")}
           </p>
         </div>
         <div className="add-contact-form">
@@ -90,7 +93,7 @@ function InvoiceDraftForm(properties: FormProperties): React.JSX.Element {
           )}
           {connected ? undefined : (
             <p className="add-contact-error" role="status">
-              Connect an account to create an invoice.
+              {translate("connectToCreate")}
             </p>
           )}
           <button

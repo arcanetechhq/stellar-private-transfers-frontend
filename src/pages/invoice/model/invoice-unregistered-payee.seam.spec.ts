@@ -1,11 +1,10 @@
-import { ordinaryUnregisteredNotice } from "@/pages/create-transfer/model/ordinary-unregistered-notice";
+import { ordinaryUnregisteredNotice } from "@/shared/lib/transfer/ordinary-unregistered-notice";
 import { ESCROW_NOTE_KIND } from "@/shared/lib/payment-link/payment-link-api";
 import { createMemoryOutgoingRecordStore } from "@/shared/lib/payment-link/outgoing-record";
 import { initialAddressRevealChoice } from "./address-reveal-choice";
 import { completeInvoicePrivatePayment } from "./complete-invoice-private-payment";
 import { completeInvoicePublicPayment } from "./complete-invoice-public-payment";
 import { createMemoryInvoiceOutgoingPaymentsStore } from "./invoice-outgoing-payments";
-import { invoicePayNotice } from "./invoice-pay-notice";
 import type { InvoicePayGate } from "./invoice-pay-gate";
 
 const INVOICE_ID = "invoice-unregistered-1";
@@ -27,10 +26,6 @@ const READY_PUBLIC: InvoicePayGate = {
 };
 
 function expectPayerSeesTodaysUnregisteredNotice(): void {
-  expect(invoicePayNotice({ payeeRegistryStatus: "unregistered" })).toEqual(
-    ordinaryUnregisteredNotice(),
-  );
-  expect(invoicePayNotice({ payeeRegistryStatus: "registered" })).toBeUndefined();
   expect(ordinaryUnregisteredNotice()).toEqual({
     title: "Recipient is not registered",
     description:

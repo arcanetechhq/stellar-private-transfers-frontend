@@ -7,7 +7,7 @@ import type { SealedPrivateNote } from "@/shared/lib/payment-link/sealed-private
 import {
   paymentLinkToPassOn,
   paymentLinkTransferFields,
-} from "@/pages/create-transfer/model/payment-link-transfer";
+} from "@/shared/lib/payment-link/payment-app-origin";
 import type { InvoiceOutgoingPaymentsStore } from "./invoice-outgoing-payments";
 import type { InvoicePaymentNoteUserData } from "./invoice-payment-note-user-data";
 
@@ -169,6 +169,20 @@ export async function createInvoicePaymentLinkAfterEscrowSend(
 
 export async function presentInvoicePaymentLink(input: {
   create: () => Promise<CreateInvoicePaymentLinkResult>;
+  maxAttempts?: number;
 }): Promise<CreateInvoicePaymentLinkResult> {
-  return input.create();
+  const maxAttempts = input.maxAttempts ?? Number.POSITIVE_INFINITY;
+  let attempt = 0;
+  let lastError: unknown;
+  while (attempt < maxAttempts) {
+    attempt += 1;
+    try {
+      return await input.create();
+    } catch (error: unknown) {
+      lastError = error;
+    }
+  }
+  throw lastError instanceof Error
+    ? lastError
+    : new Error("The payment link was not created.");
 }

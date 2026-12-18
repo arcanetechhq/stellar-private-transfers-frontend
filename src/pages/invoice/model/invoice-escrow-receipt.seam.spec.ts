@@ -3,7 +3,7 @@ import {
   assessReceiptCommitment,
   receiptViewForViewer,
 } from "@/shared/lib/invoice/receipt-view";
-import { paymentLinkPageAfterRead } from "@/pages/payment-link/model/private-payment-link-view";
+import { paymentLinkPageAfterRead } from "@/shared/lib/payment-link/private-payment-link-view";
 import { invoiceEscrowClaimChannel } from "./invoice-escrow-claim-channel";
 
 const INVOICE_ID = "invoice-unregistered-1";

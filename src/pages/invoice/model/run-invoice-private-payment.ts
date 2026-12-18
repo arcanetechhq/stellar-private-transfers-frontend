@@ -1,4 +1,4 @@
-import { paymentAppOrigin } from "@/pages/create-transfer/model/payment-link-transfer";
+import { paymentAppOrigin } from "@/shared/lib/payment-link/payment-app-origin";
 import {
   postEscrowPaymentLink,
   postPrivatePaymentLink,

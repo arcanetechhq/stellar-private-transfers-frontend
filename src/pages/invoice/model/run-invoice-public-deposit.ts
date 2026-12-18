@@ -1,8 +1,8 @@
+import { bindDepositRelayPorts } from "@/features/deposit";
 import type { AppDispatch } from "@/store";
 import { prepareSdkDeposit } from "@/shared/lib/privacy-sdk/execute-sdk-deposit.js";
 import { displayAmountToStroops } from "@/shared/lib/stellar/stroops.js";
 import { routePreparedTransact } from "@/shared/lib/protocol-relay";
-import { bindDepositRelayPorts } from "@/features/deposit/lib/bind-deposit-relay-ports.js";
 import { getPrivacySdkClientOrThrow } from "@/shared/lib/privacy-sdk/transact-context.js";
 
 export async function resolvePayeeDepositTargetForInvoice(input: {
@@ -38,7 +38,7 @@ export async function submitInvoicePublicDeposit(input: {
   payerAccountAddress: string;
   assetId: string;
   amountDisplay: number;
-}): Promise<{ txId: string }> {
+}): Promise<{ txId: string; recipientCommitment: string }> {
   const payeePrivateAddress = input.payeePrivateAddress.trim();
   if (!payeePrivateAddress) {
     throw new Error("Payee private address required");
@@ -67,5 +67,9 @@ export async function submitInvoicePublicDeposit(input: {
       senderPrivateAddress: payeePrivateAddress,
     },
   });
-  return { txId: routed.txId };
+  const recipientCommitment =
+    preparedOperation.prepared.transactArtifacts?.commitmentHex?.trim() ??
+    preparedOperation.prepared.outputRecords[0]?.commitmentHex?.trim() ??
+    "";
+  return { txId: routed.txId, recipientCommitment };
 }

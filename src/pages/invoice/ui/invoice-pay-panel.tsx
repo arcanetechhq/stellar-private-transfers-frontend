@@ -29,12 +29,12 @@ export function InvoicePayPanel(input: {
           {model.feeDisplay || "—"}
         </span>
       </div>
-      {model.gate.source === "private" ? (
+      {model.gate.source === "private" || model.gate.source === "public" ? (
         <label
           className="send-money-summary-row"
           data-testid="invoice-address-reveal"
         >
-          <span>Address reveal</span>
+          <span>{model.addressRevealLabel}</span>
           <input
             type="checkbox"
             checked={model.reveal.on}

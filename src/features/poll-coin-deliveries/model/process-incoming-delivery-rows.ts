@@ -37,6 +37,7 @@ interface DecryptedDeliveryCoin {
   precommitementHex?: string;
   amountDisplay: number;
   txId: string;
+  noteUserData?: string;
 }
 
 export type AssessIncomingDeliveryPort = (input: {
@@ -172,11 +173,66 @@ async function persistDeadOnArrivalCoin(
   );
 }
 
+async function resolveIncomingInvoicePayment(parameters: {
+  decrypted: DecryptedDeliveryCoin;
+  publicKey: string;
+  privateAddress: string;
+}): Promise<
+  | {
+      paymentLinkId: string;
+      invoiceId: string;
+      revealedAccountAddress?: string;
+    }
+  | undefined
+> {
+  const { invoicePaymentLinksFromOpenedNoteUserData } = await import(
+    "@/shared/lib/invoice/invoice-payment-from-opened-note.js"
+  );
+  const fromOpenedNote = invoicePaymentLinksFromOpenedNoteUserData(
+    parameters.decrypted.noteUserData,
+  );
+  if (fromOpenedNote) {
+    return fromOpenedNote;
+  }
+  if (!parameters.publicKey || !parameters.privateAddress) {
+    return undefined;
+  }
+  const { invoicePaymentLinksFromOwnedCommitment } = await import(
+    "@/shared/lib/invoice/invoice-payment-from-opened-note.js"
+  );
+  const { readOwnedPrivatePaymentLink } = await import(
+    "@/shared/lib/payment-link/read-owned-payment-link.js"
+  );
+  const { getRequiredApiBaseUrl } = await import(
+    "@/shared/stellar/stellar-network-environment.js"
+  );
+  const { signPaymentLinkProof } = await import(
+    "@/shared/lib/payment-link/sign-payment-link-proof.js"
+  );
+  return invoicePaymentLinksFromOwnedCommitment({
+    commitment: parameters.decrypted.commitmentHex,
+    readOwnedLink: (linkId) =>
+      readOwnedPrivatePaymentLink({
+        linkId,
+        accountAddress: parameters.publicKey,
+        privateAddress: parameters.privateAddress,
+        apiBaseUrl: getRequiredApiBaseUrl(),
+        sign: (message) =>
+          signPaymentLinkProof({
+            message,
+            accountAddress: parameters.publicKey,
+          }),
+      }),
+  });
+}
+
 async function recordIncomingTransferTransaction(parameters: {
   decrypted: DecryptedDeliveryCoin;
   row: IncomingDeliveryRow;
   assetId: string;
   localTransactionIds: string[];
+  publicKey: string;
+  privateAddress: string;
   dispatch: AppDispatch;
   status: "completed" | "failed" | "pending";
   invalidIncomingReason?: IncomingNoteDeadReason;
@@ -188,10 +244,10 @@ async function recordIncomingTransferTransaction(parameters: {
   if (isSelfInitiated) {
     return;
   }
-  const { resolveInvoicePaymentByCommitment } =
-    await import("@/shared/lib/payment-link/resolve-invoice-payment-by-commitment.js");
-  const invoicePayment = await resolveInvoicePaymentByCommitment({
-    commitment: decrypted.commitmentHex,
+  const invoicePayment = await resolveIncomingInvoicePayment({
+    decrypted,
+    publicKey: parameters.publicKey,
+    privateAddress: parameters.privateAddress,
   });
   parameters.dispatch(
     addTransaction({
@@ -300,6 +356,8 @@ export async function processIncomingDeliveryRows(parameters: {
         row,
         assetId: parameters.assetId,
         localTransactionIds: parameters.localTransactionIds,
+        publicKey: parameters.publicKey,
+        privateAddress: parameters.privateAddress,
         dispatch: parameters.dispatch,
         status: "pending",
       });
@@ -318,6 +376,8 @@ export async function processIncomingDeliveryRows(parameters: {
         row,
         assetId: parameters.assetId,
         localTransactionIds: parameters.localTransactionIds,
+        publicKey: parameters.publicKey,
+        privateAddress: parameters.privateAddress,
         dispatch: parameters.dispatch,
         status: "failed",
         invalidIncomingReason: assessment.reason,
@@ -345,6 +405,8 @@ export async function processIncomingDeliveryRows(parameters: {
       row,
       assetId: parameters.assetId,
       localTransactionIds: parameters.localTransactionIds,
+      publicKey: parameters.publicKey,
+      privateAddress: parameters.privateAddress,
       dispatch: parameters.dispatch,
       status: "completed",
     });

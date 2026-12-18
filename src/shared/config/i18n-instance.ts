@@ -20,6 +20,7 @@ import enKyt from "./locales/en/kyt.json";
 import enPendingClaims from "./locales/en/pending-claims.json";
 import enRelay from "./locales/en/relay.json";
 import enPlacement from "./locales/en/placement.json";
+import enInvoice from "./locales/en/invoice.json";
 
 const NAMESPACES = [
   "common",
@@ -42,6 +43,7 @@ const NAMESPACES = [
   "pendingClaims",
   "relay",
   "placement",
+  "invoice",
 ] as const;
 
 i18n.use(initReactI18next).init({
@@ -72,6 +74,7 @@ i18n.use(initReactI18next).init({
       pendingClaims: enPendingClaims,
       relay: enRelay,
       placement: enPlacement,
+      invoice: enInvoice,
     },
   },
 });

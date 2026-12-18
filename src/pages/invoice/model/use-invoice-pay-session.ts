@@ -26,6 +26,12 @@ import {
   type InvoicePayLock,
 } from "./invoice-pay-lock";
 import {
+  browserInvoicePayLockStorage,
+  clearPersistedInvoicePayLock,
+  readPersistedInvoicePayLock,
+  writePersistedInvoicePayLock,
+} from "./invoice-pay-lock-persist";
+import {
   invoicePayerPaymentsView,
   thisClientInvoiceOutgoingPayments,
   type InvoicePayerPaymentsView,
@@ -63,17 +69,37 @@ function isLinkPresented(
   return outcome.kind === "link_presented";
 }
 
-export function useInvoicePaySession(hasPrivateAddress: boolean) {
+export function useInvoicePaySession(
+  hasPrivateAddress: boolean,
+  invoiceId?: string,
+) {
+  const lockStorage = browserInvoicePayLockStorage();
   const [selectedSource, setSelectedSource] = useState<InvoicePaySource>(() =>
     defaultInvoicePaySource(hasPrivateAddress),
   );
-  const [lock, setLock] = useState<InvoicePayLock>(initialInvoicePayLock());
+  const [lock, setLock] = useState<InvoicePayLock>(() => {
+    if (!invoiceId || !lockStorage) {
+      return initialInvoicePayLock();
+    }
+    return readPersistedInvoicePayLock(invoiceId, lockStorage)?.lock ??
+      initialInvoicePayLock();
+  });
   const [errorMessage, setErrorMessage] = useState<string | undefined>();
   const [reveal, setReveal] = useState(initialAddressRevealChoice());
   const [paymentsEpoch, setPaymentsEpoch] = useState(0);
   useEffect(() => {
     setSelectedSource(defaultInvoicePaySource(hasPrivateAddress));
   }, [hasPrivateAddress]);
+  useEffect(() => {
+    if (!invoiceId || !lockStorage) {
+      return;
+    }
+    if (lock === "locked") {
+      writePersistedInvoicePayLock(invoiceId, { lock }, lockStorage);
+      return;
+    }
+    clearPersistedInvoicePayLock(invoiceId, lockStorage);
+  }, [invoiceId, lock, lockStorage]);
   const onSelectSource = useCallback(
     (source: InvoicePaySource) => {
       if (lock === "locked") {

@@ -1,5 +1,10 @@
-import { paymentAppOrigin } from "@/pages/create-transfer/model/payment-link-transfer";
-import { postEscrowPaymentLink } from "@/shared/lib/payment-link/payment-link-api";
+import { paymentAppOrigin } from "@/shared/lib/payment-link/payment-app-origin";
+import {
+  postEscrowPaymentLink,
+  postPrivatePaymentLink,
+} from "@/shared/lib/payment-link/payment-link-api";
+import { thisClientOutgoingRecords } from "@/shared/lib/payment-link/outgoing-record";
+import { readSealedPrivateNoteAfterSubmit } from "@/shared/lib/payment-link/read-sealed-private-note";
 import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environment";
 import type { AppDispatch } from "@/store";
 import { fetchPayeeAccountForInvoice } from "../lib/fetch-payee-account";
@@ -8,11 +13,11 @@ import {
   completeInvoicePublicPayment,
   type ResolvePayeeDepositTarget,
 } from "./complete-invoice-public-payment";
+import { completeInvoiceRegisteredPublicPayment } from "./complete-invoice-registered-public-payment";
 import type { CompleteInvoicePrivatePaymentOutcome } from "./complete-invoice-private-payment";
 import type { InvoicePayGate } from "./invoice-pay-gate";
 import { thisClientInvoiceOutgoingPayments } from "./invoice-outgoing-payments";
 import type { PayInvoiceOutcome } from "./pay-invoice-from-private-balance";
-import { payInvoiceFromPublicBalance } from "./pay-invoice-from-public-balance";
 import {
   resolvePayeeDepositTargetForInvoice,
   resolvePayeePrivateAddressForInvoice,
@@ -102,13 +107,17 @@ export async function runInvoicePublicPayment(input: {
       invoiceOutgoing: thisClientInvoiceOutgoingPayments(),
     });
   }
-  return payInvoiceFromPublicBalance({
+  return completeInvoiceRegisteredPublicPayment({
     gate: input.gate,
     invoiceId: input.invoiceId,
     payerAccountAddress: input.payerAccountAddress,
     assetId: input.assetId,
     assetTokenContract: input.assetTokenContract,
     amountDisplay: Number.parseFloat(input.invoice.amount),
+    amount: input.invoice.amount,
+    asset: input.invoice.asset,
+    appOrigin: paymentAppOrigin(),
+    reveal: input.reveal,
     fetchPayeeAccount: async () => payeeAccountAddress,
     resolvePayeePrivateAddress: resolvePayeePrivateAddressForInvoice,
     submitPublicDeposit: (arguments_) =>
@@ -119,5 +128,24 @@ export async function runInvoicePublicPayment(input: {
         assetId: arguments_.assetId,
         amountDisplay: arguments_.amountDisplay,
       }),
+    readSealedPrivateNote: readSealedPrivateNoteAfterSubmit,
+    createPaymentLink: async (note) =>
+      postPrivatePaymentLink({
+        apiBaseUrl: getRequiredApiBaseUrl(),
+        accountAddress: note.accountAddress,
+        encryptedData: note.encryptedData,
+        ephemeralX: note.ephemeralX,
+        ephemeralY: note.ephemeralY,
+        commitment: note.commitment,
+        linkId: note.linkId,
+        invoiceId: note.invoiceId,
+        asset: note.asset,
+        amount: note.amount,
+        ...(note.revealedAccountAddress
+          ? { revealedAccountAddress: note.revealedAccountAddress }
+          : {}),
+      }),
+    outgoingRecords: thisClientOutgoingRecords(),
+    invoiceOutgoing: thisClientInvoiceOutgoingPayments(),
   });
 }

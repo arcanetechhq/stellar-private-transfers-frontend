@@ -1,10 +1,1 @@
-export function ordinaryUnregisteredNotice(): {
-  title: string;
-  description: string;
-} {
-  return {
-    title: "Recipient is not registered",
-    description:
-      "You can still send privately. The recipient claims the funds after they register.",
-  };
-}
+export { ordinaryUnregisteredNotice } from "@/shared/lib/transfer/ordinary-unregistered-notice";

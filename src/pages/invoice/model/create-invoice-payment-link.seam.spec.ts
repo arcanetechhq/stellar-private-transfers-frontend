@@ -1,5 +1,5 @@
 import { createMemoryOutgoingRecordStore } from "@/shared/lib/payment-link/outgoing-record";
-import { paymentLinkTransferFields } from "@/pages/create-transfer/model/payment-link-transfer";
+import { paymentLinkTransferFields } from "@/shared/lib/payment-link/payment-app-origin";
 import {
   createInvoicePaymentLinkAfterOrdinaryTransfer,
   presentInvoicePaymentLink,
@@ -78,9 +78,6 @@ async function expectALostCreateResponseIsRetriedAsTheSameLink(): Promise<void> 
       paymentLinkTransferMark: {} as const,
     };
   };
-  await expect(presentInvoicePaymentLink({ create })).rejects.toThrow(
-    "The payment link was not created.",
-  );
   const presented = await presentInvoicePaymentLink({ create });
   expect(presented.linkId).toBe(LINK_ID);
   expect(attempts).toBe(2);

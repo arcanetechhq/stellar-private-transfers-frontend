@@ -1,7 +1,18 @@
 import { PRIVATE_NOTE_KIND } from "@/shared/lib/payment-link/payment-link-api";
 import type { OutgoingRecordStore } from "@/shared/lib/payment-link/outgoing-record";
 import type { SealedPrivateNote } from "@/shared/lib/payment-link/sealed-private-note";
-import type { RecipientRegistryStatus } from "./recipient-registry-status";
+import {
+  paymentAppOrigin,
+  paymentLinkToPassOn,
+  paymentLinkTransferFields,
+} from "@/shared/lib/payment-link/payment-app-origin";
+import type { RecipientRegistryStatus } from "@/shared/lib/transfer/recipient-registry-status";
+
+export {
+  paymentAppOrigin,
+  paymentLinkToPassOn,
+  paymentLinkTransferFields,
+};
 
 
 
@@ -79,30 +90,6 @@ function rememberCreatedOutgoingRecord(input: {
     noteKind: PRIVATE_NOTE_KIND,
     nullifier: input.nullifier,
   });
-}
-
-export function paymentLinkTransferFields(linkGeneration: boolean): {
-  paymentLinkTransfer?: true;
-} {
-  if (!linkGeneration) {
-    return {};
-  }
-  return { paymentLinkTransfer: true };
-}
-
-export function paymentAppOrigin(): string {
-  if (globalThis.location === undefined) {
-    return "";
-  }
-  return globalThis.location.origin;
-}
-
-export function paymentLinkToPassOn(input: {
-  origin: string;
-  linkId: string;
-}): string {
-  const origin = input.origin.replace(/\/$/u, "");
-  return `${origin}/payment-links/${input.linkId}`;
 }
 
 export async function submitTransferBesidePaymentLink(

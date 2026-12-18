@@ -178,17 +178,11 @@ export async function completeInvoicePrivatePayment(input: {
   invoiceOutgoing: InvoiceOutgoingPaymentsStore;
   newLinkId?: () => string;
 }): Promise<CompleteInvoicePrivatePaymentOutcome> {
-  const paymentLinkId = (input.newLinkId ?? newInvoicePaymentLinkId)();
+  const chosenLinkId = input.newLinkId?.();
   const revealedAccountAddress = revealedAccountAddressForNote({
     reveal: input.reveal,
     payerAccountAddress: input.payerAccountAddress,
   });
-  const userData = {
-    invoiceId: input.invoiceId,
-    paymentLinkId,
-    ...(revealedAccountAddress ? { revealedAccountAddress } : {}),
-  };
-  const noteUserData = encodeInvoicePaymentNoteUserData(userData);
   let captured: CapturedTransfer | undefined;
   const paid = await payInvoiceFromPrivateBalance({
     gate: input.gate,
@@ -199,9 +193,14 @@ export async function completeInvoicePrivatePayment(input: {
     amountDisplay: input.amountDisplay,
     fetchPayeeAccount: input.fetchPayeeAccount,
     submitOrdinaryTransfer: async (arguments_) => {
+      const provisionalLinkId = chosenLinkId ?? newInvoicePaymentLinkId();
       const submitted = await input.submitOrdinaryTransfer({
         ...arguments_,
-        noteUserData,
+        noteUserData: encodeInvoicePaymentNoteUserData({
+          invoiceId: input.invoiceId,
+          paymentLinkId: provisionalLinkId,
+          ...(revealedAccountAddress ? { revealedAccountAddress } : {}),
+        }),
       });
       captured = {
         payeeAccountAddress: arguments_.recipientAccountAddress,
@@ -218,6 +217,17 @@ export async function completeInvoicePrivatePayment(input: {
   if (paid.kind !== "success" || !captured) {
     return paid.kind === "success" ? { kind: "not_built" } : paid;
   }
+  const commitmentLinkId = captured.recipientCommitment
+    .trim()
+    .toLowerCase()
+    .replace(/^0x/u, "");
+  const paymentLinkId =
+    chosenLinkId ?? (commitmentLinkId || newInvoicePaymentLinkId());
+  const userData = {
+    invoiceId: input.invoiceId,
+    paymentLinkId,
+    ...(revealedAccountAddress ? { revealedAccountAddress } : {}),
+  };
   return presentPrivateOrEscrowLink({
     invoiceId: input.invoiceId,
     amount: input.amount,

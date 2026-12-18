@@ -1,10 +1,4 @@
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  type ReactNode,
-} from "react";
+import React, { useEffect, useMemo, type ReactNode } from "react";
 import type { StellarPrivacyClient } from "@arcanetech/privacy-sdk-stellar";
 import {
   collectPoolContractIdsFromCoinItems,
@@ -16,23 +10,13 @@ import { useAppSelector } from "@/store";
 import { selectWalletPublicKey } from "@/entities/wallet";
 import { store } from "@/store/store.js";
 import { loadPrivateAddressState } from "@/entities/private-address";
+import {
+  PrivacySdkClientProvider,
+  usePrivacySdkClient,
+} from "@/shared/lib/privacy-sdk";
 import { usePrivacySdkBootstrapState } from "./use-privacy-sdk-bootstrap-state.js";
 
-interface PrivacySdkContextValue {
-  client: StellarPrivacyClient | undefined;
-  ready: boolean;
-  error: Error | undefined;
-}
-
-const PrivacySdkContext = createContext<PrivacySdkContextValue>({
-  client: undefined,
-  ready: false,
-  error: undefined,
-});
-
-export function usePrivacySdkClient(): PrivacySdkContextValue {
-  return useContext(PrivacySdkContext);
-}
+export { usePrivacySdkClient };
 
 function usePrivacySdkCacheSync(
   client: StellarPrivacyClient | undefined,
@@ -92,8 +76,6 @@ export function PrivacySdkProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <PrivacySdkContext.Provider value={value}>
-      {children}
-    </PrivacySdkContext.Provider>
+    <PrivacySdkClientProvider value={value}>{children}</PrivacySdkClientProvider>
   );
 }

@@ -2,10 +2,8 @@ import type { AddressRevealChoice } from "./address-reveal-choice";
 import { applyInvoicePayOutcome } from "./apply-invoice-pay-outcome";
 import type { InvoicePayGate } from "./invoice-pay-gate";
 import type { InvoicePayLock } from "./invoice-pay-lock";
-import {
-  buildOrdinaryTransferSubmit,
-  runPrivateInvoicePayAttempt,
-} from "./run-invoice-pay-attempt";
+import type { buildOrdinaryTransferSubmit } from "./run-invoice-pay-attempt";
+import { runInvoicePrivatePayment } from "./run-invoice-private-payment";
 import type { SelectedPayAsset } from "./use-invoice-pay-assets";
 
 export async function runPrivateInvoicePayFromSession(input: {
@@ -24,12 +22,13 @@ export async function runPrivateInvoicePayFromSession(input: {
   setErrorMessage: (message: string | undefined) => void;
 }): Promise<void> {
   applyInvoicePayOutcome({
-    outcome: await runPrivateInvoicePayAttempt({
+    outcome: await runInvoicePrivatePayment({
       gate: input.gate,
       invoiceId: input.invoiceId,
       invoice: input.invoice,
       payerAccountAddress: input.payerAccountAddress,
-      selectedAsset: input.selectedAsset,
+      assetId: input.selectedAsset?.assetId ?? "",
+      assetTokenContract: input.selectedAsset?.clientContract ?? "",
       reveal: input.reveal,
       submitOrdinaryTransfer: input.submitOrdinaryTransfer,
     }),

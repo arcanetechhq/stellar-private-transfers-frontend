@@ -1,4 +1,4 @@
-import { submitConfidentialTransferThunk } from "@/pages/create-transfer/model/confidential-transfer-thunks";
+import { submitConfidentialTransferThunk } from "@/features/submit-confidential-transfer";
 import type { useAppDispatch } from "@/store";
 import type { InvoicePrivatePaymentSubmit } from "./complete-invoice-private-payment";
 

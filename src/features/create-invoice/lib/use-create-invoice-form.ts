@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAppSelector } from "@/store";
 import { selectWalletPublicKey } from "@/entities/wallet";
+import { i18n } from "@/shared/config/i18n-instance";
 import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environment";
 import {
   createInvoiceFlow,
@@ -21,7 +22,7 @@ function errorMessage(error: unknown): string {
   if (error instanceof CreateInvoiceError) {
     switch (error.reason) {
       case "not-connected": {
-        return "Connect an account to create an invoice.";
+        return i18n.t("connectToCreate", { ns: "invoice" });
       }
       case "missing-asset": {
         return "Choose an asset.";

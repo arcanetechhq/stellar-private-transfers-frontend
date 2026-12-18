@@ -1,50 +1,57 @@
+import { i18n } from "@/shared/config/i18n-instance";
 import type { InvoicePayGate } from "./invoice-pay-gate";
 import type { InvoicePayLock } from "./invoice-pay-lock";
 
-const BLOCKED_SOURCE_LABELS: Record<string, string> = {
-  not_connected: "Connect an account",
-};
-
-const BLOCKED_BALANCE_LABELS: Record<string, string> = {
-  insufficient_balance: "Insufficient balance",
-  unknown_asset: "Asset not held",
-  quoting_fee: "Quoting fee…",
-};
+function invoiceLabel(key: string): string {
+  return i18n.t(key, { ns: "invoice" });
+}
 
 export function payButtonLabelFor(
   gate: InvoicePayGate,
   lock: InvoicePayLock,
 ): string {
   if (lock === "locked") {
-    return "Paying…";
+    return invoiceLabel("paying");
   }
   if (gate.source === "none") {
-    return BLOCKED_SOURCE_LABELS[gate.reason] ?? "Pay";
+    if (gate.reason === "not_connected") {
+      return invoiceLabel("connectAnAccount");
+    }
+    return invoiceLabel("pay");
   }
   if (gate.canPay === false) {
-    return BLOCKED_BALANCE_LABELS[gate.reason] ?? "Pay";
+    if (gate.reason === "insufficient_balance") {
+      return invoiceLabel("insufficientBalance");
+    }
+    if (gate.reason === "unknown_asset") {
+      return invoiceLabel("unknownAsset");
+    }
+    if (gate.reason === "quoting_fee") {
+      return invoiceLabel("quotingFee");
+    }
+    return invoiceLabel("pay");
   }
-  return "Pay";
+  return invoiceLabel("pay");
 }
-
-const FAILURE_MESSAGES: Record<string, string> = {
-  not_built: "The payment was not built. Try again.",
-  wallet_rejected: "Your wallet rejected the payment. Try again.",
-  network_rejected: "The network rejected the payment. Try again.",
-};
 
 export function unlockMessage(
   kind: "not_built" | "wallet_rejected" | "network_rejected",
 ): string {
-  return FAILURE_MESSAGES[kind];
+  if (kind === "not_built") {
+    return invoiceLabel("notBuilt");
+  }
+  if (kind === "wallet_rejected") {
+    return invoiceLabel("walletRejected");
+  }
+  return invoiceLabel("networkRejected");
 }
 
 export function sourceLabelFor(source: InvoicePayGate["source"]): string {
   if (source === "private") {
-    return "Private balance";
+    return invoiceLabel("privateBalance");
   }
   if (source === "public") {
-    return "Public balance";
+    return invoiceLabel("publicBalance");
   }
-  return "No source";
+  return invoiceLabel("noSource");
 }

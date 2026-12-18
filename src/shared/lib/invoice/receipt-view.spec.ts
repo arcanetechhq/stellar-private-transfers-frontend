@@ -90,11 +90,17 @@ function expectThePayersOwnPageDoesNotWarn(): void {
 function expectCommitmentAssessmentUsesTheOpenedNoteOnly(): void {
   const matched = assessReceiptCommitment({
     opened: OPENED,
-    recomputeCommitment: (note) => note.commitment,
+    recomputeCommitment: (note) =>
+      note.secret === "secret" && note.nullifier === "nullifier"
+        ? "aa".repeat(32)
+        : "",
   });
   const mismatched = assessReceiptCommitment({
     opened: OPENED,
-    recomputeCommitment: () => "bb".repeat(32),
+    recomputeCommitment: (note) =>
+      note.secret === "secret" && note.nullifier === "nullifier"
+        ? "bb".repeat(32)
+        : "",
   });
   expect(matched).toBe("matched");
   expect(mismatched).toBe("mismatched");
