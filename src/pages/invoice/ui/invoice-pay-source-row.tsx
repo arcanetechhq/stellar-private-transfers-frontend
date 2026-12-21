@@ -1,6 +1,9 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { sourceLabelFor } from "../model/invoice-pay-labels";
 import type { InvoicePayGate, InvoicePaySource } from "../model/invoice-pay-gate";
+
+const SOURCE_OPTIONS: InvoicePaySource[] = ["private", "public"];
 
 export function InvoicePaySourceRow(input: {
   gate: InvoicePayGate;
@@ -8,60 +11,43 @@ export function InvoicePaySourceRow(input: {
   lock: "idle" | "locked";
   onSelectSource: (source: InvoicePaySource) => void;
 }): React.JSX.Element {
+  const { t: translate } = useTranslation("invoice");
   const offered =
     input.gate.source === "none" ? [] : input.gate.offeredSources;
-  if (offered.length > 1) {
-    return (
-      <div
-        className="send-money-summary-row"
-        data-testid="invoice-pay-source-toggle"
-      >
-        <span>Source</span>
-        <span className="send-money-summary-row__value">
-          {offered.map((source) => (
-            <SourceChoice
-              key={source}
-              source={source}
-              selected={input.selectedSource === source}
-              disabled={input.lock === "locked"}
-              onSelect={input.onSelectSource}
-            />
-          ))}
-        </span>
-      </div>
-    );
-  }
   return (
-    <div className="send-money-summary-row">
-      <span>Source</span>
-      <span
-        className="send-money-summary-row__value"
-        data-testid="invoice-pay-source"
-      >
-        {sourceLabelFor(input.gate.source)}
-      </span>
-    </div>
-  );
-}
-
-function SourceChoice(input: {
-  source: InvoicePaySource;
-  selected: boolean;
-  disabled: boolean;
-  onSelect: (source: InvoicePaySource) => void;
-}): React.JSX.Element {
-  return (
-    <button
-      type="button"
-      className="send-money-max"
-      data-testid={`invoice-pay-source-${input.source}`}
-      data-selected={input.selected ? "true" : "false"}
-      disabled={input.disabled}
-      onClick={() => {
-        input.onSelect(input.source);
-      }}
+    <div
+      className="send-money-summary-row"
+      data-testid="invoice-pay-source-toggle"
     >
-      {sourceLabelFor(input.source)}
-    </button>
+      <span>{translate("source")}</span>
+      <div
+        className="invoice-source-switch"
+        data-testid="invoice-pay-source"
+        role="group"
+        aria-label={translate("source")}
+      >
+        {SOURCE_OPTIONS.filter((source) => offered.includes(source)).map((source) => {
+          const selected = input.selectedSource === source;
+          const inactive =
+            input.lock === "locked" || !offered.includes(source);
+          return (
+            <button
+              key={source}
+              type="button"
+              className="invoice-source-switch__option"
+              data-testid={`invoice-pay-source-${source}`}
+              data-selected={selected ? "true" : "false"}
+              data-inactive={!selected || inactive ? "true" : "false"}
+              disabled={inactive}
+              onClick={() => {
+                input.onSelectSource(source);
+              }}
+            >
+              {sourceLabelFor(source)}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }

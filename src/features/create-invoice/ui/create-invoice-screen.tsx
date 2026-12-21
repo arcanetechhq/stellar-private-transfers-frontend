@@ -1,57 +1,61 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import type { AssetWithTrustline } from "@/entities/asset";
 import { useCreateInvoiceForm } from "../lib/use-create-invoice-form";
-import type { CreateInvoiceResult } from "../lib/create-invoice-flow";
+import { CreateInvoiceAssetSelect } from "./create-invoice-asset-select";
 
-type FormValues = { asset: string; amount: string; description: string };
+type FormValues = {
+  asset: string;
+  amount: string;
+  description: string;
+  addressReveal: boolean;
+};
 
 type FieldsProperties = {
   form: FormValues;
+  assets: AssetWithTrustline[];
+  selectedAsset: AssetWithTrustline | undefined;
   setAsset: (asset: string) => void;
   setAmount: (amount: string) => void;
   setDescription: (description: string) => void;
 };
 
 function InvoiceFields(properties: FieldsProperties): React.JSX.Element {
-  const { form, setAsset, setAmount, setDescription } = properties;
+  const { t: translate } = useTranslation("invoice");
+  const { form, assets, selectedAsset, setAsset, setAmount, setDescription } =
+    properties;
   return (
-    <div className="add-contact-fields">
-      <label className="add-contact-identifier">
-        <span className="add-contact-identifier__copy">
-          <span>Asset</span>
-          <input
-            data-testid="create-invoice-asset-input"
-            value={form.asset}
-            onChange={(event) => setAsset(event.target.value)}
-            placeholder="Asset contract C-address"
-            spellCheck={false}
-          />
-        </span>
+    <div className="invoice-fields">
+      <div className="invoice-field invoice-asset-field">
+        <span className="invoice-field__label">{translate("asset")}</span>
+        <CreateInvoiceAssetSelect
+          assets={assets}
+          selectedAsset={selectedAsset}
+          onSelect={(asset) => setAsset(asset.clientContract ?? "")}
+        />
+      </div>
+      <label className="invoice-field">
+        <span className="invoice-field__label">{translate("amount")}</span>
+        <input
+          className="invoice-field__input"
+          data-testid="create-invoice-amount-input"
+          value={form.amount}
+          onChange={(event) => setAmount(event.target.value)}
+          placeholder={translate("amountPlaceholder")}
+          inputMode="decimal"
+          spellCheck={false}
+        />
       </label>
-      <label className="add-contact-identifier">
-        <span className="add-contact-identifier__copy">
-          <span>Amount</span>
-          <input
-            data-testid="create-invoice-amount-input"
-            value={form.amount}
-            onChange={(event) => setAmount(event.target.value)}
-            placeholder="0"
-            inputMode="decimal"
-            spellCheck={false}
-          />
-        </span>
-      </label>
-      <label className="add-contact-identifier">
-        <span className="add-contact-identifier__copy">
-          <span>Description</span>
-          <input
-            data-testid="create-invoice-description-input"
-            value={form.description}
-            onChange={(event) => setDescription(event.target.value)}
-            placeholder="Optional"
-          />
-        </span>
+      <label className="invoice-field invoice-description-field">
+        <span className="invoice-field__label">{translate("description")}</span>
+        <textarea
+          className="invoice-field__input invoice-field__textarea"
+          data-testid="create-invoice-description-input"
+          value={form.description}
+          onChange={(event) => setDescription(event.target.value)}
+          placeholder={translate("optional")}
+          rows={3}
+        />
       </label>
     </div>
   );
@@ -63,94 +67,65 @@ type FormProperties = FieldsProperties & {
   submitting: boolean;
   canSubmit: boolean;
   error: string | undefined;
+  setAddressReveal: (addressReveal: boolean) => void;
 };
 
 function InvoiceDraftForm(properties: FormProperties): React.JSX.Element {
   const { connected, submit, submitting, canSubmit, error } = properties;
   const { t: translate } = useTranslation("invoice");
   return (
-    <section className="add-contact-route" data-testid="create-invoice-screen">
-      <div className="add-contact-flow">
-        <div className="add-contact-copy">
-          <h1 className="add-contact-copy__title">
+    <section className="invoice-flow" data-testid="create-invoice-screen">
+      <div className="send-money-card invoice-card">
+        <div>
+          <h1 className="transfer-flow__title">
             {translate("newInvoiceTitle")}
           </h1>
-          <p className="add-contact-copy__description">
+          <p className="invoice-share-card__hint">
             {translate("newInvoiceDescription")}
           </p>
         </div>
-        <div className="add-contact-form">
-          <InvoiceFields
-            form={properties.form}
-            setAsset={properties.setAsset}
-            setAmount={properties.setAmount}
-            setDescription={properties.setDescription}
-          />
-          {error === undefined ? undefined : (
-            <p className="add-contact-error" role="alert">
-              {error}
-            </p>
-          )}
-          {connected ? undefined : (
-            <p className="add-contact-error" role="status">
-              {translate("connectToCreate")}
-            </p>
-          )}
-          <button
-            type="button"
-            className="add-contact-submit"
-            data-testid="create-invoice-submit"
-            disabled={!canSubmit}
-            onClick={() => {
-              void submit();
-            }}
-          >
-            {submitting ? "Creating…" : "Create invoice"}
-          </button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function CreatedInvoiceLink(properties: {
-  result: CreateInvoiceResult;
-}): React.JSX.Element {
-  return (
-    <section
-      className="add-contact-route"
-      data-testid="create-invoice-success"
-    >
-      <div className="add-contact-flow">
-        <div className="add-contact-copy">
-          <h1 className="add-contact-copy__title">Invoice created</h1>
-          <p className="add-contact-copy__description">
-            Anyone with the link below can see the asset, the amount, and the
-            description.
+        <InvoiceFields
+          form={properties.form}
+          assets={properties.assets}
+          selectedAsset={properties.selectedAsset}
+          setAsset={properties.setAsset}
+          setAmount={properties.setAmount}
+          setDescription={properties.setDescription}
+        />
+        {error === undefined ? undefined : (
+          <p className="send-money-error" role="alert">
+            {error}
           </p>
-        </div>
-        <div className="add-contact-form">
-          <div className="add-contact-fields">
-            <label className="add-contact-identifier">
-              <span className="add-contact-identifier__copy">
-                <span>Shared link</span>
-                <input
-                  data-testid="create-invoice-share-url"
-                  readOnly
-                  value={properties.result.shareUrl}
-                  spellCheck={false}
-                />
-              </span>
-            </label>
-          </div>
-          <Link
-            className="add-contact-submit"
-            data-testid="open-invoice-link"
-            to={`/invoices/${properties.result.invoiceId}`}
-          >
-            Open the invoice
-          </Link>
-        </div>
+        )}
+        {connected ? undefined : (
+          <p className="send-money-error" role="status">
+            {translate("connectToCreate")}
+          </p>
+        )}
+        <label
+          className="invoice-reveal-check"
+          data-testid="create-invoice-address-reveal"
+        >
+          <input
+            type="checkbox"
+            checked={properties.form.addressReveal}
+            onChange={(event) =>
+              properties.setAddressReveal(event.target.checked)
+            }
+          />
+          <span>{translate("addressReveal")}</span>
+        </label>
+        <button
+          type="button"
+          className="send-money-continue"
+          data-testid="create-invoice-submit"
+          disabled={!canSubmit}
+          onClick={() => {
+            void submit();
+          }}
+        >
+          {submitting ? translate("creating") : translate("createInvoice")}
+        </button>
       </div>
     </section>
   );
@@ -158,16 +133,16 @@ function CreatedInvoiceLink(properties: {
 
 export function CreateInvoiceScreen(): React.JSX.Element {
   const state = useCreateInvoiceForm();
-  if (state.result) {
-    return <CreatedInvoiceLink result={state.result} />;
-  }
   return (
     <InvoiceDraftForm
       connected={state.connected}
       form={state.form}
+      assets={state.assets}
+      selectedAsset={state.selectedAsset}
       setAsset={state.setAsset}
       setAmount={state.setAmount}
       setDescription={state.setDescription}
+      setAddressReveal={state.setAddressReveal}
       submit={state.submit}
       submitting={state.submitting}
       canSubmit={state.canSubmit}

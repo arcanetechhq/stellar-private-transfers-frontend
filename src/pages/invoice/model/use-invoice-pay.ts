@@ -54,10 +54,16 @@ function useInvoiceSelectedAsset(input: {
     senderPrivateAddress: input.senderPrivateAddress,
     invoiceAsset: input.invoiceAsset,
   });
-  const publicAsset = useSelectedPublicPayAsset({
+  const publicPay = useSelectedPublicPayAsset({
     invoiceAsset: input.invoiceAsset,
   });
-  return input.selectedSource === "public" ? publicAsset : privateAsset;
+  if (input.selectedSource === "public") {
+    return {
+      asset: publicPay.asset,
+      balancesReady: publicPay.balancesReady,
+    };
+  }
+  return { asset: privateAsset, balancesReady: true };
 }
 
 export function useInvoicePay(input: {
@@ -66,17 +72,23 @@ export function useInvoicePay(input: {
 }): InvoicePayModel {
   const wallet = useWalletPrivateAddress();
   const hasPrivateAddress = usePayerHasPrivateAddress();
-  const session = useInvoicePaySession(hasPrivateAddress, input.invoiceId);
-  const selectedAsset = useInvoiceSelectedAsset({
+  const session = useInvoicePaySession({
+    hasPrivateAddress,
+    invoiceId: input.invoiceId,
+    addressReveal: input.invoice.addressReveal,
+  });
+  const selectedPay = useInvoiceSelectedAsset({
     invoiceAsset: input.invoice.asset,
     selectedSource: session.selectedSource,
     senderPrivateAddress: wallet.privateAddressStpl1,
   });
+  const selectedAsset = selectedPay.asset;
   const { gate, feeDisplay } = useInvoicePayGate({
     amount: input.invoice.amount,
     hasPrivateAddress,
     selectedSource: session.selectedSource,
     selectedAsset,
+    balancesReady: selectedPay.balancesReady,
   });
   const payerPayments = useInvoicePayerPayments({
     invoiceId: input.invoiceId,

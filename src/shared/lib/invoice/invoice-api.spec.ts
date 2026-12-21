@@ -61,6 +61,7 @@ async function expectCreatePostsSignedFieldsAndReturnsId(): Promise<void> {
     asset: ASSET,
     amount: AMOUNT,
     description: DESCRIPTION,
+    addressReveal: true,
     time: TIME,
     signature: SIGNATURE,
     fetchInvoice: captured.fetchInvoice,
@@ -76,6 +77,7 @@ async function expectCreatePostsSignedFieldsAndReturnsId(): Promise<void> {
     asset: ASSET,
     amount: AMOUNT,
     description: DESCRIPTION,
+    addressReveal: true,
     time: TIME,
     signature: SIGNATURE,
   });
@@ -94,6 +96,7 @@ async function expectCreateErrorsWhenServerRefuses(): Promise<void> {
       asset: ASSET,
       amount: AMOUNT,
       description: DESCRIPTION,
+      addressReveal: true,
       time: TIME,
       signature: SIGNATURE,
       fetchInvoice: captured.fetchInvoice,
@@ -122,6 +125,7 @@ async function expectReadReturnsTheThreeFieldsAndNoAccount(): Promise<void> {
     asset: ASSET,
     amount: AMOUNT,
     description: DESCRIPTION,
+    addressReveal: true,
   });
   expect(captured.requests).toHaveLength(1);
   const [request] = captured.requests;
@@ -151,6 +155,7 @@ async function expectReadKeepsEmptyDescription(): Promise<void> {
     asset: ASSET,
     amount: AMOUNT,
     description: "",
+    addressReveal: true,
   });
 }
 
@@ -172,11 +177,12 @@ function expectProofMessageOrdersTheFields(): void {
     asset: ASSET,
     amount: AMOUNT,
     description: DESCRIPTION,
+    addressReveal: true,
     time: TIME,
   });
 
   expect(message).toBe(
-    ["invoice", ACCOUNT, ASSET, AMOUNT, DESCRIPTION, TIME].join("\n"),
+    ["invoice", ACCOUNT, ASSET, AMOUNT, DESCRIPTION, "reveal", TIME].join("\n"),
   );
 }
 

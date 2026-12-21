@@ -1,31 +1,31 @@
 import React from "react";
-import { QRCodeSVG } from "qrcode.react";
+import { useTranslation } from "react-i18next";
 import type { InvoicePayerPaymentsView } from "../model/invoice-outgoing-payments";
+import { InvoiceShareCard } from "./invoice-share-card";
 
 export function InvoicePayerLinkPanel(properties: {
   payerPayments: InvoicePayerPaymentsView;
 }): React.JSX.Element | undefined {
+  const { t: translate } = useTranslation("invoice");
   const latest = properties.payerPayments.latest;
   if (!latest) {
     return undefined;
   }
   return (
-    <div data-testid="invoice-payer-payment-link">
-      <p data-testid="invoice-payment-link-url">{latest.paymentLinkUrl}</p>
-      <QRCodeSVG
-        className="deposit-qr"
-        value={latest.paymentLinkUrl}
-        size={200}
-        level="M"
-        bgColor="var(--deposit-qr-background, #f1f5f9)"
-        fgColor="#05070d"
-        role="img"
-        aria-label="Payment link QR code"
-        data-testid="invoice-payment-link-qr"
-      />
+    <InvoiceShareCard
+      url={latest.paymentLinkUrl}
+      urlLabel={translate("paymentLinkUrl")}
+      urlTestId="invoice-payment-link-url"
+      qrTestId="invoice-payment-link-qr"
+      qrLabel={translate("paymentLinkUrl")}
+      cardTestId="invoice-payer-payment-link"
+    >
       {properties.payerPayments.earlierCollapsed.length > 0 ? (
-        <details data-testid="invoice-earlier-payments">
-          <summary>Earlier payments</summary>
+        <details
+          className="invoice-earlier-payments"
+          data-testid="invoice-earlier-payments"
+        >
+          <summary>{translate("paymentLinkUrl")}</summary>
           <ul>
             {properties.payerPayments.earlierCollapsed.map((payment) => (
               <li key={payment.linkId}>{payment.paymentLinkUrl}</li>
@@ -33,6 +33,6 @@ export function InvoicePayerLinkPanel(properties: {
           </ul>
         </details>
       ) : undefined}
-    </div>
+    </InvoiceShareCard>
   );
 }

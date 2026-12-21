@@ -1,5 +1,9 @@
 import { createPrivateDataProvider } from "@arcanetech/privacy-sdk-data-layer";
 import type { AppDispatch } from "@/store";
+import {
+  replaceTransactionId,
+  type Transaction,
+} from "@/entities/transaction";
 import type { CoinData, CoinWithMetadata } from "@/entities/coin";
 import { decryptStellarOutputNote } from "@/shared/lib/private-data/decrypt-output-note";
 import {
@@ -37,9 +41,28 @@ type OutputNoteRow = {
   record: StellarOutputNoteRecord;
 };
 
+function repairIncomingTransactionIds(
+  records: readonly StellarOutputNoteRecord[],
+  dispatch: AppDispatch,
+): void {
+  for (const record of records) {
+    const txId = record.txId?.trim();
+    const commitmentHex = deliveredCommitmentHex(record);
+    if (!txId || !commitmentHex) {
+      continue;
+    }
+    dispatch(
+      replaceTransactionId({
+        from: `output-note-${commitmentHex.slice(0, COMMITMENT_TAG_LENGTH)}`,
+        to: txId,
+      }),
+    );
+  }
+}
+
 function deliveredCommitmentHex(record: StellarOutputNoteRecord): string | undefined {
   const commitment = record.commitment?.trim().toLowerCase();
-  return commitment ? commitment : undefined;
+  return commitment || undefined;
 }
 
 const COMMITMENT_TAG_LENGTH = 12;
@@ -69,29 +92,31 @@ function coinFromNote(note: DecryptedOutputNote): CoinData {
   };
 }
 
-async function decryptRow(
-  row: OutputNoteRow,
-  recipientScalarHex: string,
-  decryptNote: DecryptOutputNote,
-) {
+async function decryptRow(input: {
+  row: OutputNoteRow;
+  recipientScalarHex: string;
+  decryptNote: DecryptOutputNote;
+}) {
   try {
-    const note = await decryptNote({
-      recipientScalarHex,
-      encryptedData: row.record.encryptedData,
-      ephemeralX: row.record.ephemeralX,
-      ephemeralY: row.record.ephemeralY,
+    const note = await input.decryptNote({
+      recipientScalarHex: input.recipientScalarHex,
+      encryptedData: input.row.record.encryptedData,
+      ephemeralX: input.row.record.ephemeralX,
+      ephemeralY: input.row.record.ephemeralY,
     });
     const commitmentHex =
-      deliveredCommitmentHex(row.record) ??
+      deliveredCommitmentHex(input.row.record) ??
       note.commitmentHex.trim().toLowerCase();
     return {
       commitmentHex,
       coin: coinFromNote({ ...note, commitmentHex }),
       amountDisplay: stroopsToDisplayAmount(BigInt(note.value)),
-      txId: `output-note-${commitmentHex.slice(0, COMMITMENT_TAG_LENGTH)}`,
+      txId:
+        input.row.record.txId?.trim() ||
+        `output-note-${commitmentHex.slice(0, COMMITMENT_TAG_LENGTH)}`,
     };
   } catch {
-    return undefined;
+    return;
   }
 }
 
@@ -106,6 +131,10 @@ export async function receiveOutputNotes(input: {
   seenTags: string[];
   coinItems: Parameters<typeof processIncomingDeliveryRows>[0]["coinItems"];
   localTransactionIds: string[];
+  localTransactions?: readonly Pick<
+    Transaction,
+    "id" | "invoicePayment" | "type"
+  >[];
   dispatch: AppDispatch;
   loadRecords?: () => Promise<readonly StellarOutputNoteRecord[]>;
   decryptNote?: DecryptOutputNote;
@@ -132,6 +161,7 @@ export async function receiveOutputNotes(input: {
     created_at: createdAt,
     record,
   }));
+  repairIncomingTransactionIds(records, input.dispatch);
   const decryptNote = input.decryptNote ?? decryptStellarOutputNote;
   await processIncomingDeliveryRows({
     rows,
@@ -143,13 +173,22 @@ export async function receiveOutputNotes(input: {
     poolContract: input.poolContract,
     publicKey: input.publicKey,
     localTransactionIds: input.localTransactionIds,
+    ...(input.localTransactions
+      ? { localTransactions: input.localTransactions }
+      : {}),
     dispatch: input.dispatch,
     decryptDeliveryRow: (row, recipientScalarHex) =>
-      decryptRow(row as OutputNoteRow, recipientScalarHex, decryptNote),
+      decryptRow({
+        row: row as OutputNoteRow,
+        recipientScalarHex,
+        decryptNote,
+      }),
     ...(input.assessIncomingNote
       ? { assessIncomingNote: input.assessIncomingNote }
       : {}),
-    markDeliveryProcessed: async () => undefined,
+    markDeliveryProcessed: async () => {
+      return;
+    },
     ...(input.persistSpendableCoinToSdk
       ? { persistSpendableCoinToSdk: input.persistSpendableCoinToSdk }
       : {}),

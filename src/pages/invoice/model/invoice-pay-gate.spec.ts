@@ -80,6 +80,26 @@ function expectPayerWithoutPrivateAddressIsOfferedOnlyPublic(): void {
   });
 }
 
+function expectPublicPayWaitsUntilThePublicBalanceIsLoaded(): void {
+  const gate = invoicePayGate({
+    walletConnected: true,
+    hasPrivateAddress: true,
+    selectedSource: "public",
+    assetKnown: true,
+    balanceStroops: 0n,
+    amountStroops: AMOUNT_STROOPS,
+    feeStroops: FEE_STROOPS,
+    balancesReady: false,
+  });
+
+  expect(gate).toEqual({
+    source: "public",
+    canPay: false,
+    reason: "quoting_fee",
+    offeredSources: ["private", "public"],
+  });
+}
+
 function expectPublicIsReadyWhenPublicBalanceCoversAmountAndDepositFee(): void {
   const gate = invoicePayGate({
     walletConnected: true,
@@ -188,6 +208,10 @@ describe("invoicePayGate", () => {
   it(
     "offers only the public source for a payer without a private address",
     expectPayerWithoutPrivateAddressIsOfferedOnlyPublic,
+  );
+  it(
+    "does not treat an unloaded public balance as insufficient",
+    expectPublicPayWaitsUntilThePublicBalanceIsLoaded,
   );
   it(
     "allows Pay from the public source when the public balance covers amount and deposit fee",

@@ -59,7 +59,7 @@ async function expectSuccessfulPayPresentsTheLinkAndFreezesReveal(): Promise<voi
     paymentLinkUrl: `${ORIGIN}/payment-links/${LINK_ID}`,
     linkId: LINK_ID,
     reveal: { on: true, frozen: true },
-    nextReveal: { on: true, frozen: false },
+    nextReveal: { on: true, frozen: true },
   });
   expect(noteUserDataSeen).toHaveLength(1);
   expect(noteUserDataSeen[0]).toContain(INVOICE_ID);

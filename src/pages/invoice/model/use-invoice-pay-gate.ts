@@ -33,6 +33,7 @@ export function useInvoicePayGate(input: {
   hasPrivateAddress: boolean;
   selectedSource: InvoicePaySource;
   selectedAsset: SelectedPayAsset | undefined;
+  balancesReady: boolean;
 }): { gate: InvoicePayGate; feeDisplay: string } {
   const walletPublicKey = useAppSelector(selectWalletPublicKey);
   const amountStroops = amountInputToStroops(input.amount) ?? ZERO_STROOPS;
@@ -54,6 +55,7 @@ export function useInvoicePayGate(input: {
       balanceStroops: quote.balanceStroops,
       amountStroops,
       feeStroops,
+      balancesReady: input.balancesReady,
     }),
   };
 }

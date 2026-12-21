@@ -18,15 +18,19 @@ export type PrivatePaymentLinkView = {
   transactionId?: string;
 };
 
-export type InvoiceReceiptPage = Extract<ReceiptView, { heading: "Receipt" }>;
+export type InvoiceReceiptPage = Extract<
+  ReceiptView,
+  { heading: "Receipt" }
+> & {
+  spent: boolean;
+};
 
 export type OutgoingRecordPage = {
   heading: "Outgoing record";
   accountAddress: string;
   amount: string;
   asset: string;
-  noteKind: string;
-  nullifierPresence: "on the network" | "not on the network";
+  spent: boolean;
 };
 
 export type PaymentLinkPageModel =
@@ -34,9 +38,6 @@ export type PaymentLinkPageModel =
   | OutgoingRecordPage
   | InvoiceReceiptPage
   | { heading: "Unknown link" };
-
-const NULLIFIER_ON_NETWORK = "on the network";
-const NULLIFIER_NOT_ON_NETWORK = "not on the network";
 
 export function privatePaymentLinkView(
   read: PrivatePaymentLinkRead,
@@ -69,17 +70,14 @@ export async function readPaymentLinkForViewer(input: {
 
 function outgoingRecordPage(
   record: OutgoingRecord,
-  nullifierOnNetwork: boolean,
+  spent: boolean,
 ): OutgoingRecordPage {
   return {
     heading: "Outgoing record",
     accountAddress: record.accountAddress,
     amount: record.amount,
     asset: record.asset,
-    noteKind: record.noteKind,
-    nullifierPresence: nullifierOnNetwork
-      ? NULLIFIER_ON_NETWORK
-      : NULLIFIER_NOT_ON_NETWORK,
+    spent,
   };
 }
 
@@ -99,7 +97,7 @@ function invoiceReceiptPage(input: {
   openedInvoicePayment: OpenedInvoicePaymentNote;
   recomputeCommitment?: (note: OpenedInvoicePaymentNote) => string;
   viewer?: "payee" | "payer" | "stranger";
-}): InvoiceReceiptPage | undefined {
+}): Extract<ReceiptView, { heading: "Receipt" }> | undefined {
   if (
     !input.read.invoiceId ||
     (input.read.kind !== PRIVATE_NOTE_KIND &&
@@ -116,12 +114,13 @@ function invoiceReceiptPage(input: {
       recomputeCommitment: input.recomputeCommitment,
     });
   }
-  return receiptViewForViewer({
+  const view = receiptViewForViewer({
     isOwner: true,
     opened: input.openedInvoicePayment,
     commitmentCheck,
     viewer: input.viewer ?? "payee",
   });
+  return view.heading === "Receipt" ? view : undefined;
 }
 
 export async function paymentLinkPageAfterRead(input: {
@@ -140,15 +139,22 @@ export async function paymentLinkPageAfterRead(input: {
       viewer: input.viewer,
     });
     if (receipt) {
-      return receipt;
+      const nullifier = input.openedInvoicePayment.nullifier.trim();
+      const spent = nullifier
+        ? await nullifierIsOnNetwork({
+            nullifier,
+            lookupNullifier: input.lookupNullifier,
+          })
+        : false;
+      return { ...receipt, spent };
     }
   }
   if (input.read.known || !input.outgoingRecord) {
     return privatePaymentLinkView(input.read);
   }
-  const onNetwork = await nullifierIsOnNetwork({
+  const spent = await nullifierIsOnNetwork({
     nullifier: input.outgoingRecord.nullifier,
     lookupNullifier: input.lookupNullifier,
   });
-  return outgoingRecordPage(input.outgoingRecord, onNetwork);
+  return outgoingRecordPage(input.outgoingRecord, spent);
 }

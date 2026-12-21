@@ -1,6 +1,5 @@
 import {
   freezeAddressRevealChoice,
-  nextAttemptAddressRevealChoice,
   revealedAccountAddressForNote,
   type AddressRevealChoice,
 } from "./address-reveal-choice";
@@ -140,6 +139,6 @@ export async function completeInvoicePublicPayment(input: {
     paymentLinkUrl: presented.paymentLinkUrl,
     linkId: presented.linkId,
     reveal: freezeAddressRevealChoice(input.reveal),
-    nextReveal: nextAttemptAddressRevealChoice(),
+    nextReveal: freezeAddressRevealChoice(input.reveal),
   };
 }

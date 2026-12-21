@@ -7,6 +7,7 @@ export type InvoiceDraft = {
   asset: string;
   amount: string;
   description: string;
+  addressReveal: boolean;
 };
 
 export type SignInvoiceCreate = (input: {
@@ -20,6 +21,7 @@ export type PostInvoice = (input: {
   asset: string;
   amount: string;
   description: string;
+  addressReveal: boolean;
   time: string;
   signature: string;
 }) => Promise<{ invoiceId: string }>;
@@ -59,6 +61,7 @@ function normalizedDraft(draft: InvoiceDraft): InvoiceDraft {
     asset: draft.asset.trim(),
     amount: draft.amount.trim(),
     description: draft.description,
+    addressReveal: draft.addressReveal,
   };
 }
 
@@ -90,6 +93,7 @@ export async function createInvoiceFlow(input: {
     asset: draft.asset,
     amount: draft.amount,
     description: draft.description,
+    addressReveal: draft.addressReveal,
     time,
   });
   const signature = await input.sign({ message, accountAddress });
@@ -102,6 +106,7 @@ export async function createInvoiceFlow(input: {
       asset: draft.asset,
       amount: draft.amount,
       description: draft.description,
+      addressReveal: draft.addressReveal,
       time,
       signature,
     });

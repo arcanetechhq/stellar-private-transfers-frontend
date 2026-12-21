@@ -10,6 +10,7 @@ function expectKnownInvoiceShowsTheThreeFieldsAndNoAccount(): void {
     asset: ASSET,
     amount: AMOUNT,
     description: DESCRIPTION,
+    addressReveal: true,
   });
 
   expect(view).toEqual({
@@ -17,6 +18,7 @@ function expectKnownInvoiceShowsTheThreeFieldsAndNoAccount(): void {
     asset: ASSET,
     amount: AMOUNT,
     description: DESCRIPTION,
+    addressReveal: true,
   });
   expect(view).not.toHaveProperty("accountAddress");
   expect(view).not.toHaveProperty("privateAddress");
@@ -28,6 +30,7 @@ function expectEmptyDescriptionIsKept(): void {
     asset: ASSET,
     amount: AMOUNT,
     description: "",
+    addressReveal: true,
   });
 
   expect(view).toEqual({
@@ -35,6 +38,7 @@ function expectEmptyDescriptionIsKept(): void {
     asset: ASSET,
     amount: AMOUNT,
     description: "",
+    addressReveal: true,
   });
 }
 

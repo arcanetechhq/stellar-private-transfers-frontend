@@ -22,6 +22,13 @@ import { isNoSidebarRoute } from "@/widgets/settings-layout";
 import { useMainLayoutModel } from "../lib/use-main-layout-model";
 import { useMainLayoutSidebarState } from "../lib/use-main-layout-sidebar-state";
 
+function isPublicReadableRoute(pathname: string): boolean {
+  if (pathname.startsWith("/payment-links/")) {
+    return true;
+  }
+  return pathname.startsWith("/invoices/") && pathname !== "/invoices/new";
+}
+
 export function MainLayout() {
   return (
     <StellarWalletModalProvider>
@@ -40,7 +47,9 @@ function MainLayoutBody() {
   const isWalletKitLoaded = useAppSelector(selectIsWalletKitLoaded);
   const { shouldShowMainApp } = useWalletOnboarding();
 
-  const showMainApp = isWalletConnected && shouldShowMainApp;
+  const showMainApp =
+    (isWalletConnected && shouldShowMainApp) ||
+    isPublicReadableRoute(model.location.pathname);
 
   return (
     <>

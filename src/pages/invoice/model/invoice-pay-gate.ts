@@ -38,6 +38,7 @@ export function invoicePayGate(input: {
   balanceStroops: bigint;
   amountStroops: bigint;
   feeStroops: bigint | undefined;
+  balancesReady?: boolean;
 }): InvoicePayGate {
   if (!input.walletConnected) {
     return { source: "none", canPay: false, reason: "not_connected" };
@@ -54,7 +55,7 @@ export function invoicePayGate(input: {
       offeredSources,
     };
   }
-  if (input.feeStroops === undefined) {
+  if (input.balancesReady === false || input.feeStroops === undefined) {
     return {
       source,
       canPay: false,

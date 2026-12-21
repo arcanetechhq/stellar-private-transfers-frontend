@@ -7,7 +7,8 @@ import { paymentLinkPageAfterRead } from "@/shared/lib/payment-link/private-paym
 import { invoiceEscrowClaimChannel } from "./invoice-escrow-claim-channel";
 
 const INVOICE_ID = "invoice-unregistered-1";
-const LINK_ID = "ccddeeffccddeeffccddeeffccddeeffccddeeffccddeeffccddeeffccddeeff";
+const LINK_ID =
+  "ccddeeffccddeeffccddeeffccddeeffccddeeffccddeeffccddeeffccddeeff";
 const PAYER = "GPAYERACCOUNTADDRESS000000000000000000000000000000000000";
 const ASSET = "CASSET";
 
@@ -50,6 +51,7 @@ async function expectEscrowReceiptHidesAddressUntilOpenableAndDoesNotReceive(): 
     revealedAccountAddress: PAYER,
     showRead: false,
     showReceive: false,
+    spent: false,
   });
   expect(
     assessReceiptCommitment({

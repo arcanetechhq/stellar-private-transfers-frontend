@@ -2,7 +2,6 @@ import type { OutgoingRecordStore } from "@/shared/lib/payment-link/outgoing-rec
 import type { SealedPrivateNote } from "@/shared/lib/payment-link/sealed-private-note";
 import {
   freezeAddressRevealChoice,
-  nextAttemptAddressRevealChoice,
   revealedAccountAddressForNote,
   type AddressRevealChoice,
 } from "./address-reveal-choice";
@@ -86,7 +85,7 @@ function presentedOutcome(
     paymentLinkUrl: presented.paymentLinkUrl,
     linkId: presented.linkId,
     reveal: freezeAddressRevealChoice(reveal),
-    nextReveal: nextAttemptAddressRevealChoice(),
+    nextReveal: freezeAddressRevealChoice(reveal),
   };
 }
 
@@ -155,6 +154,27 @@ async function presentPrivateOrEscrowLink(input: {
   return presentedOutcome(presented, input.reveal);
 }
 
+function invoicePaymentLinkId(input: {
+  chosenLinkId: string | undefined;
+  recipientCommitment: string;
+}): string {
+  const commitmentLinkId = input.recipientCommitment.trim().toLowerCase().replace(/^0x/u, "");
+  return input.chosenLinkId ?? (commitmentLinkId || newInvoicePaymentLinkId());
+}
+
+function captureSubmittedTransfer(input: {
+  submitted: Awaited<ReturnType<InvoicePrivatePaymentSubmit>>;
+  recipientAccountAddress: string;
+}): CapturedTransfer {
+  return {
+    payeeAccountAddress: input.recipientAccountAddress,
+    recipientNullifier: input.submitted.recipientNullifier,
+    recipientCommitment: input.submitted.recipientCommitment,
+    txId: input.submitted.txId,
+    ...(input.submitted.escrowNonce ? { escrowNonce: input.submitted.escrowNonce } : {}),
+  };
+}
+
 export async function completeInvoicePrivatePayment(input: {
   gate: InvoicePayGate;
   invoiceId: string;
@@ -179,10 +199,7 @@ export async function completeInvoicePrivatePayment(input: {
   newLinkId?: () => string;
 }): Promise<CompleteInvoicePrivatePaymentOutcome> {
   const chosenLinkId = input.newLinkId?.();
-  const revealedAccountAddress = revealedAccountAddressForNote({
-    reveal: input.reveal,
-    payerAccountAddress: input.payerAccountAddress,
-  });
+  const revealedAccountAddress = revealedAccountAddressForNote({ reveal: input.reveal, payerAccountAddress: input.payerAccountAddress });
   let captured: CapturedTransfer | undefined;
   const paid = await payInvoiceFromPrivateBalance({
     gate: input.gate,
@@ -202,27 +219,20 @@ export async function completeInvoicePrivatePayment(input: {
           ...(revealedAccountAddress ? { revealedAccountAddress } : {}),
         }),
       });
-      captured = {
-        payeeAccountAddress: arguments_.recipientAccountAddress,
-        recipientNullifier: submitted.recipientNullifier,
-        recipientCommitment: submitted.recipientCommitment,
-        txId: submitted.txId,
-        ...(submitted.escrowNonce
-          ? { escrowNonce: submitted.escrowNonce }
-          : {}),
-      };
+      captured = captureSubmittedTransfer({
+        submitted,
+        recipientAccountAddress: arguments_.recipientAccountAddress,
+      });
       return { txId: submitted.txId };
     },
   });
   if (paid.kind !== "success" || !captured) {
     return paid.kind === "success" ? { kind: "not_built" } : paid;
   }
-  const commitmentLinkId = captured.recipientCommitment
-    .trim()
-    .toLowerCase()
-    .replace(/^0x/u, "");
-  const paymentLinkId =
-    chosenLinkId ?? (commitmentLinkId || newInvoicePaymentLinkId());
+  const paymentLinkId = invoicePaymentLinkId({
+    chosenLinkId,
+    recipientCommitment: captured.recipientCommitment,
+  });
   const userData = {
     invoiceId: input.invoiceId,
     paymentLinkId,

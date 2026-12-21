@@ -1,4 +1,4 @@
-import { resetCoinState } from "@/entities/coin/model/coin-slice.js";
+import { resetCoinState } from "@/entities/coin";
 import {
   loadInterestDeposits,
   replaceInterestDeposits,
@@ -13,8 +13,11 @@ import { loadTransactionState } from "@/entities/transaction";
 import {
   replaceTransactionItems,
   resetForWalletChange as resetTransactionsForWalletChange,
-} from "@/entities/transaction/model/transaction.js";
+} from "@/entities/transaction";
 import { hydrateReduxPrivacySdkState } from "@arcanetech/privacy-sdk-state-redux";
+import { loadPrivateAddressState } from "@/entities/private-address";
+import { loadPrivacySdkState } from "@/entities/privacy-sdk-state";
+import { mergeLegacyPrivateAddressIntoSdkBranch } from "@/shared/lib/privacy-sdk/wallet-private-address-sdk-branch.js";
 import type { AppDispatch } from "./store.js";
 
 type DispatchAction = Parameters<AppDispatch>[0];
@@ -24,6 +27,15 @@ export function hydrateWalletScopedState(
   publicKey: string,
 ): void {
   dispatch(hydrateSeenTags(loadSeenTags(publicKey)));
+  dispatch(
+    hydrateReduxPrivacySdkState(
+      mergeLegacyPrivateAddressIntoSdkBranch({
+        branch: loadPrivacySdkState(publicKey) ?? {},
+        owner: publicKey,
+        legacy: loadPrivateAddressState(publicKey),
+      }),
+    ) as unknown as DispatchAction,
+  );
 }
 
 export function restoreWalletLocalSlices(

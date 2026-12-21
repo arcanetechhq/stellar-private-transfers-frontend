@@ -20,6 +20,7 @@ type RecordedPost = {
   asset: string;
   amount: string;
   description: string;
+  addressReveal: boolean;
   time: string;
   signature: string;
   apiBaseUrl: string;
@@ -66,7 +67,12 @@ async function expectConnectedAccountCreatesAnInvoiceAndShareLink(): Promise<
 
   const result = await createInvoiceFlow({
     accountAddress: ACCOUNT,
-    draft: { asset: ASSET, amount: AMOUNT, description: DESCRIPTION },
+    draft: {
+      asset: ASSET,
+      amount: AMOUNT,
+      description: DESCRIPTION,
+      addressReveal: true,
+    },
     now: () => NOW,
     apiBaseUrl: API_BASE_URL,
     appOrigin: APP_ORIGIN,
@@ -88,6 +94,7 @@ async function expectConnectedAccountCreatesAnInvoiceAndShareLink(): Promise<
     asset: ASSET,
     amount: AMOUNT,
     description: DESCRIPTION,
+    addressReveal: true,
     time: NOW.toISOString(),
     signature: SIGNATURE,
   });
@@ -101,7 +108,7 @@ async function expectEmptyDescriptionIsAccepted(): Promise<void> {
 
   const result = await createInvoiceFlow({
     accountAddress: ACCOUNT,
-    draft: { asset: ASSET, amount: AMOUNT, description: "" },
+    draft: { asset: ASSET, amount: AMOUNT, description: "", addressReveal: true },
     now: () => NOW,
     apiBaseUrl: API_BASE_URL,
     appOrigin: APP_ORIGIN,
@@ -120,7 +127,12 @@ async function expectAnUnconnectedAccountCannotCreate(): Promise<void> {
   await expect(
     createInvoiceFlow({
       accountAddress: undefined,
-      draft: { asset: ASSET, amount: AMOUNT, description: DESCRIPTION },
+      draft: {
+      asset: ASSET,
+      amount: AMOUNT,
+      description: DESCRIPTION,
+      addressReveal: true,
+    },
       now: () => NOW,
       apiBaseUrl: API_BASE_URL,
       appOrigin: APP_ORIGIN,
@@ -141,7 +153,12 @@ async function expectANonPositiveAmountIsRefusedWithoutASignature(): Promise<voi
     await expect(
       createInvoiceFlow({
         accountAddress: ACCOUNT,
-        draft: { asset: ASSET, amount, description: DESCRIPTION },
+        draft: {
+          asset: ASSET,
+          amount,
+          description: DESCRIPTION,
+          addressReveal: true,
+        },
         now: () => NOW,
         apiBaseUrl: API_BASE_URL,
         appOrigin: APP_ORIGIN,
@@ -162,7 +179,12 @@ async function expectAMissingAssetIsRefusedWithoutASignature(): Promise<void> {
   await expect(
     createInvoiceFlow({
       accountAddress: ACCOUNT,
-      draft: { asset: "", amount: AMOUNT, description: DESCRIPTION },
+      draft: {
+        asset: "",
+        amount: AMOUNT,
+        description: DESCRIPTION,
+        addressReveal: true,
+      },
       now: () => NOW,
       apiBaseUrl: API_BASE_URL,
       appOrigin: APP_ORIGIN,
@@ -181,7 +203,12 @@ async function expectAServerRefusalSurfaces(): Promise<void> {
   await expect(
     createInvoiceFlow({
       accountAddress: ACCOUNT,
-      draft: { asset: ASSET, amount: AMOUNT, description: DESCRIPTION },
+      draft: {
+      asset: ASSET,
+      amount: AMOUNT,
+      description: DESCRIPTION,
+      addressReveal: true,
+    },
       now: () => NOW,
       apiBaseUrl: API_BASE_URL,
       appOrigin: APP_ORIGIN,

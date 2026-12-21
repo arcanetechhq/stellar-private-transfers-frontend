@@ -5,6 +5,7 @@ export type InvoiceRead =
       asset: string;
       amount: string;
       description: string;
+      addressReveal: boolean;
     };
 
 export type InvoiceFetch = (
@@ -35,6 +36,7 @@ export function invoiceCreateProofMessage(input: {
   asset: string;
   amount: string;
   description: string;
+  addressReveal: boolean;
   time: string;
 }): string {
   return [
@@ -43,6 +45,7 @@ export function invoiceCreateProofMessage(input: {
     input.asset,
     input.amount,
     input.description,
+    input.addressReveal ? "reveal" : "hide",
     input.time,
   ].join("\n");
 }
@@ -53,6 +56,7 @@ export async function postInvoice(input: {
   asset: string;
   amount: string;
   description: string;
+  addressReveal: boolean;
   time: string;
   signature: string;
   fetchInvoice?: InvoiceFetch;
@@ -67,6 +71,7 @@ export async function postInvoice(input: {
         asset: input.asset,
         amount: input.amount,
         description: input.description,
+        addressReveal: input.addressReveal,
         time: input.time,
         signature: input.signature,
       }),
@@ -151,6 +156,7 @@ function parseInvoiceRead(text: string): InvoiceRead {
       asset?: unknown;
       amount?: unknown;
       description?: unknown;
+      addressReveal?: unknown;
     };
     if (
       typeof parsed.asset !== "string" ||
@@ -167,6 +173,7 @@ function parseInvoiceRead(text: string): InvoiceRead {
       asset: parsed.asset,
       amount: parsed.amount,
       description: parsed.description,
+      addressReveal: parsed.addressReveal !== false,
     };
   } catch {
     return { known: false };

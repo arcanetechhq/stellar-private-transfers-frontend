@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { store, useAppDispatch, useAppSelector } from "@/store";
+import { useAppDispatch, useAppSelector } from "@/store";
 import { useGetAssetsQuery } from "@/entities/asset";
 import { selectWalletPublicKey } from "@/entities/wallet";
 import { useWalletPrivateAddress } from "@/features/register-private-address";
@@ -15,7 +15,6 @@ import {
 } from "@/shared/lib/payment-link/private-payment-link-view";
 import { decryptStellarOutputNote } from "@/shared/lib/private-data/decrypt-output-note";
 import { recomputeOpenedNoteCommitment } from "@/shared/lib/invoice/recompute-opened-note-commitment";
-import { readWalletScalarFromState } from "@/shared/lib/privacy-sdk/read-wallet-scalar-from-state.js";
 import { tryGetPrivacySdkClient } from "@/shared/lib/privacy-sdk/transact-context.js";
 import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environment";
 import { nullifierOnNetwork } from "./nullifier-on-network";
@@ -51,16 +50,12 @@ async function readKnownNote(input: {
 async function lookupStoredNullifier(input: {
   nullifier: string;
   walletPublicKey: string;
-  privateAddress: string;
+  spendScalarHex: string;
 }): Promise<boolean> {
   return nullifierOnNetwork({
     nullifier: input.nullifier,
     walletPublicKey: input.walletPublicKey,
-    privKeyScalarHex: readWalletScalarFromState({
-      getState: store.getState,
-      publicKey: input.walletPublicKey,
-      privateAddressStpl1: input.privateAddress,
-    }),
+    privKeyScalarHex: input.spendScalarHex,
     check: async (query) => {
       const client = tryGetPrivacySdkClient();
       if (!client) {
@@ -73,8 +68,7 @@ async function lookupStoredNullifier(input: {
 
 async function decryptOpenedPrivateNote(input: {
   read: PrivatePaymentLinkRead;
-  publicKey: string;
-  privateAddress: string;
+  spendScalarHex: string;
 }): Promise<
   | {
       secret: string;
@@ -92,11 +86,7 @@ async function decryptOpenedPrivateNote(input: {
   if (!input.read.known || input.read.kind !== PRIVATE_NOTE_KIND) {
     return undefined;
   }
-  const recipientScalarHex = readWalletScalarFromState({
-    getState: store.getState,
-    publicKey: input.publicKey,
-    privateAddressStpl1: input.privateAddress,
-  });
+  const recipientScalarHex = input.spendScalarHex.trim();
   if (!recipientScalarHex) {
     return undefined;
   }
@@ -136,13 +126,13 @@ async function loadPaymentLinkPage(input: {
   linkId: string;
   publicKey: string;
   privateAddress: string;
+  spendScalarHex: string;
 }): Promise<PaymentLinkPageModel> {
   const read = await readKnownNote(input);
   const outgoingRecord = thisClientOutgoingRecords().read(input.linkId);
   const decrypted = await decryptOpenedPrivateNote({
     read,
-    publicKey: input.publicKey,
-    privateAddress: input.privateAddress,
+    spendScalarHex: input.spendScalarHex,
   });
   const openedInvoicePayment = openedInvoiceReceiptFromRead({
     linkId: input.linkId,
@@ -180,7 +170,7 @@ async function loadPaymentLinkPage(input: {
       lookupStoredNullifier({
         nullifier,
         walletPublicKey: input.publicKey,
-        privateAddress: input.privateAddress,
+        spendScalarHex: input.spendScalarHex,
       }),
   });
 }
@@ -205,13 +195,17 @@ export function useReadPaymentLink(linkId: string): {
   async function readNote(): Promise<void> {
     setBusy(true);
     try {
+      const spendScalarHex = await ensureWalletScalar();
       setView(
         await loadPaymentLinkPage({
           linkId,
           publicKey,
           privateAddress: privateAddressStpl1,
+          spendScalarHex,
         }),
       );
+    } catch {
+      setView({ heading: "Unknown link" });
     } finally {
       setBusy(false);
     }
@@ -221,7 +215,12 @@ export function useReadPaymentLink(linkId: string): {
     if (view.heading !== "escrow note") {
       return;
     }
-    if (!view.nonce || !view.transactionId || !publicKey || !privateAddressStpl1) {
+    if (
+      !view.nonce ||
+      !view.transactionId ||
+      !publicKey ||
+      !privateAddressStpl1
+    ) {
       return;
     }
     setBusy(true);
@@ -248,7 +247,8 @@ export function useReadPaymentLink(linkId: string): {
   }
 
   useEffect(() => {
-    if (!privateAddressStpl1) {
+    if (!publicKey || !privateAddressStpl1) {
+      setView({ heading: "Unknown link" });
       return;
     }
     void readNote();

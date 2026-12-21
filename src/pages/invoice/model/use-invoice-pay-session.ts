@@ -9,11 +9,7 @@ import {
 import { useAppDispatch, useAppSelector } from "@/store";
 import { selectWalletPublicKey } from "@/entities/wallet";
 import { useWalletPrivateAddress } from "@/features/register-private-address";
-import {
-  initialAddressRevealChoice,
-  setAddressRevealOn,
-  type AddressRevealChoice,
-} from "./address-reveal-choice";
+import { type AddressRevealChoice } from "./address-reveal-choice";
 import {
   defaultInvoicePaySource,
   type InvoicePayGate,
@@ -69,10 +65,14 @@ function isLinkPresented(
   return outcome.kind === "link_presented";
 }
 
-export function useInvoicePaySession(
-  hasPrivateAddress: boolean,
-  invoiceId?: string,
-) {
+export function useInvoicePaySession(input: {
+  hasPrivateAddress: boolean;
+  invoiceId?: string;
+  addressReveal?: boolean;
+}) {
+  const hasPrivateAddress = input.hasPrivateAddress;
+  const invoiceId = input.invoiceId;
+  const addressReveal = input.addressReveal ?? true;
   const lockStorage = browserInvoicePayLockStorage();
   const [selectedSource, setSelectedSource] = useState<InvoicePaySource>(() =>
     defaultInvoicePaySource(hasPrivateAddress),
@@ -85,7 +85,10 @@ export function useInvoicePaySession(
       initialInvoicePayLock();
   });
   const [errorMessage, setErrorMessage] = useState<string | undefined>();
-  const [reveal, setReveal] = useState(initialAddressRevealChoice());
+  const [reveal, setReveal] = useState<AddressRevealChoice>({
+    on: addressReveal,
+    frozen: true,
+  });
   const [paymentsEpoch, setPaymentsEpoch] = useState(0);
   useEffect(() => {
     setSelectedSource(defaultInvoicePaySource(hasPrivateAddress));
@@ -110,8 +113,8 @@ export function useInvoicePaySession(
     },
     [lock],
   );
-  const onRevealChange = useCallback((on: boolean) => {
-    setReveal((current) => setAddressRevealOn(current, on));
+  const onRevealChange = useCallback(() => {
+    return;
   }, []);
   return {
     selectedSource,

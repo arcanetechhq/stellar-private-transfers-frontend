@@ -2,7 +2,6 @@ import type { OutgoingRecordStore } from "@/shared/lib/payment-link/outgoing-rec
 import type { SealedPrivateNote } from "@/shared/lib/payment-link/sealed-private-note";
 import {
   freezeAddressRevealChoice,
-  nextAttemptAddressRevealChoice,
   revealedAccountAddressForNote,
   type AddressRevealChoice,
 } from "./address-reveal-choice";
@@ -157,7 +156,7 @@ async function presentRegisteredPublicPaymentLink(input: {
     paymentLinkUrl: presented.paymentLinkUrl,
     linkId: presented.linkId,
     reveal: freezeAddressRevealChoice(input.payment.reveal),
-    nextReveal: nextAttemptAddressRevealChoice(),
+    nextReveal: freezeAddressRevealChoice(input.payment.reveal),
   };
 }
 

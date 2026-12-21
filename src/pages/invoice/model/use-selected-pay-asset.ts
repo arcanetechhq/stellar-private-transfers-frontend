@@ -4,8 +4,10 @@ import {
   selectFinalizedAggregatesForPrivateAddress,
   withZeroAmountPrivateAssetRows,
 } from "@/entities/coin";
-import { useGetAssetsQuery } from "@/entities/asset";
-import { buildPrivateTransferAssets } from "@/entities/asset/lib/private-asset-list";
+import {
+  buildPrivateTransferAssets,
+  useGetAssetsQuery,
+} from "@/entities/asset";
 import { amountInputToStroops } from "@/shared/lib/stellar/stroops.js";
 import { ZERO_STROOPS } from "@/shared/lib/privacy-sdk/constants.js";
 

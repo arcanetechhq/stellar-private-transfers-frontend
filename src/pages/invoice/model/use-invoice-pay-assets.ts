@@ -1,25 +1,25 @@
 import { useMemo } from "react";
 import { useAppSelector } from "@/store";
+import { selectWalletPublicKey } from "@/entities/wallet";
 import {
   selectFinalizedAggregatesForPrivateAddress,
   withZeroAmountPrivateAssetRows,
 } from "@/entities/coin";
 import {
+  buildPrivateTransferAssets,
   useAssetsWithTrustlines,
   useGetAssetsQuery,
-  type AssetWithTrustline,
 } from "@/entities/asset";
-import { buildPrivateTransferAssets } from "@/entities/asset/lib/private-asset-list";
 import { amountInputToStroops } from "@/shared/lib/stellar/stroops.js";
 import { ZERO_STROOPS } from "@/shared/lib/privacy-sdk/constants.js";
-import { computeDepositSpendableBalanceStroops } from "@/shared/lib/deposit/compute-deposit-spendable-balance";
+import {
+  catalogAssetMatchesInvoice,
+  publicPayBalancesReady,
+  selectedPublicPayAssetFromTrustlines,
+  type SelectedPayAsset,
+} from "./selected-public-pay-asset";
 
-export type SelectedPayAsset = {
-  assetId: string;
-  clientContract: string | null;
-  decimals: number | null | undefined;
-  balanceStroops: bigint;
-};
+export type { SelectedPayAsset } from "./selected-public-pay-asset";
 
 export function useSelectedPrivatePayAsset(input: {
   senderPrivateAddress: string;
@@ -41,8 +41,8 @@ export function useSelectedPrivatePayAsset(input: {
     [aggregatesWithZeros, assetCatalog],
   );
   return useMemo(() => {
-    const matched = privateAssets.find(
-      (asset) => (asset.clientContract ?? "") === input.invoiceAsset,
+    const matched = privateAssets.find((asset) =>
+      catalogAssetMatchesInvoice(asset.clientContract, input.invoiceAsset),
     );
     if (!matched) {
       return;
@@ -57,26 +57,17 @@ export function useSelectedPrivatePayAsset(input: {
   }, [privateAssets, input.invoiceAsset]);
 }
 
-export function useSelectedPublicPayAsset(input: {
-  invoiceAsset: string;
-}): SelectedPayAsset | undefined {
-  const { assets } = useAssetsWithTrustlines();
-  return useMemo(() => {
-    const matched = assets.find(
-      (asset: AssetWithTrustline) =>
-        (asset.clientContract ?? "") === input.invoiceAsset,
-    );
-    if (!matched) {
-      return;
-    }
-    return {
-      assetId: matched.assetId,
-      clientContract: matched.clientContract,
-      decimals: matched.decimals,
-      balanceStroops: computeDepositSpendableBalanceStroops(
-        matched,
-        matched.balance,
-      ),
-    };
-  }, [assets, input.invoiceAsset]);
+export function useSelectedPublicPayAsset(input: { invoiceAsset: string }): {
+  asset: SelectedPayAsset | undefined;
+  balancesReady: boolean;
+} {
+  const publicKey = useAppSelector(selectWalletPublicKey);
+  const { assets } = useAssetsWithTrustlines(publicKey);
+  return useMemo(
+    () => ({
+      asset: selectedPublicPayAssetFromTrustlines(assets, input.invoiceAsset),
+      balancesReady: publicPayBalancesReady(assets, input.invoiceAsset),
+    }),
+    [assets, input.invoiceAsset],
+  );
 }

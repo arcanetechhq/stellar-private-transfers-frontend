@@ -1,5 +1,7 @@
 export {
   addTransaction,
+  replaceTransactionId,
+  replaceTransactionItems,
   resetForWalletChange,
   transactionReducer,
   selectTransactions,
