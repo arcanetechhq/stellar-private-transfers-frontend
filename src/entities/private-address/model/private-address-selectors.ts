@@ -57,3 +57,9 @@ export const selectAllPrivateAddressNonces = createSelector(
   [selectPrivateAddressByNonceMap],
   (byNonce) => Object.keys(byNonce),
 );
+
+export const selectOwnPrivateAddresses = createSelector(
+  [selectPrivateAddressByNonceMap],
+  (byNonce) =>
+    Object.values(byNonce).map((entry) => entry.privateAddress.trim()),
+);

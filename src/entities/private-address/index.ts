@@ -8,6 +8,7 @@ export {
   selectAllPrivateAddressNonces,
   selectDefaultNonce,
   selectNonceByPrivateAddress,
+  selectOwnPrivateAddresses,
   selectScalarByNonce,
   selectScalarByPrivateAddress,
   selectPrivateAddressByNonce,

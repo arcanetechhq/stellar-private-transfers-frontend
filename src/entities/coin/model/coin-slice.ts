@@ -94,13 +94,17 @@ export const selectPrivateAddressesWithCoins = (
   return [...unique];
 };
 
-export const selectFirstPrivateAddressWithFinalizedCoins = createSelector(
-  [selectCoinItems],
-  (items): string | undefined => {
-    const item = items.find((coin) => coin.status === "finalized");
-    return privateAddressKey(item?.privateAddress);
-  },
-);
+export const selectFirstPrivateAddressWithFinalizedCoins = (
+  state: CoinRootState,
+  ownPrivateAddresses: readonly string[],
+): string | undefined => {
+  const item = state.coin.items.find(
+    (coin) =>
+      coin.status === "finalized" &&
+      ownPrivateAddresses.includes(coin.privateAddress.trim()),
+  );
+  return privateAddressKey(item?.privateAddress);
+};
 
 const EMPTY_FINALIZED_AGGREGATES: AggregatedPrivateAssetRow[] = [];
 

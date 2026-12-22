@@ -6,6 +6,7 @@ import {
 } from "@/entities/coin";
 import {
   selectDefaultNonce,
+  selectOwnPrivateAddresses,
   selectPrivateAddressByNonce,
 } from "@/entities/private-address";
 
@@ -40,7 +41,12 @@ function usePrivateBalance(assetId: string): {
     (state) =>
       selectPrivateAddressByNonce(defaultNonce ?? "")(state)?.privateAddress,
   );
-  const fallback = useAppSelector(selectFirstPrivateAddressWithFinalizedCoins);
+  const fallback = useAppSelector((state) =>
+    selectFirstPrivateAddressWithFinalizedCoins(
+      state,
+      selectOwnPrivateAddresses(state),
+    ),
+  );
   const selectedRows = useAppSelector((state) =>
     selectFinalizedAggregatesForPrivateAddress(state, selected?.trim()),
   );

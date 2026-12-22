@@ -8,6 +8,7 @@ import {
 import { selectInterestDepositHoldings } from "@/entities/interest-deposit";
 import {
   selectDefaultNonce,
+  selectOwnPrivateAddresses,
   selectPrivateAddressByNonce,
 } from "@/entities/private-address";
 import { getRequiredPrivacyPoolContractId } from "@/shared/stellar/stellar-network-environment";
@@ -22,8 +23,11 @@ export function usePrivateAssetTableModel() {
       state,
     )?.privateAddress.trim(),
   );
-  const fallbackPrivateAddress = useAppSelector(
-    selectFirstPrivateAddressWithFinalizedCoins,
+  const fallbackPrivateAddress = useAppSelector((state) =>
+    selectFirstPrivateAddressWithFinalizedCoins(
+      state,
+      selectOwnPrivateAddresses(state),
+    ),
   );
   const selectedAggregates = useAppSelector((state) =>
     selectFinalizedAggregatesForPrivateAddress(state, selectedPrivateAddress),

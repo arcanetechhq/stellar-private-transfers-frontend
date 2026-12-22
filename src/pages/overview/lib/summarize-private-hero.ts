@@ -5,11 +5,16 @@ export function summarizePrivateHero(
     status: string;
     assetId: string;
     amountDisplay: number;
+    privateAddress: string;
   }[],
+  ownPrivateAddresses: readonly string[],
 ): { privateAssetCount: number; totalUsdBalance: number } {
   const privateAmountByAssetId = new Map<string, number>();
   for (const item of items) {
-    if (item.status !== "finalized") {
+    if (
+      item.status !== "finalized" ||
+      !ownPrivateAddresses.includes(item.privateAddress.trim())
+    ) {
       continue;
     }
     const current = privateAmountByAssetId.get(item.assetId) ?? 0;

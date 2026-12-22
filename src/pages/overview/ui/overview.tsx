@@ -1,6 +1,8 @@
 import React from "react";
+import { shallowEqual } from "react-redux";
 import { useAppSelector } from "@/store";
 import { selectCoinItems } from "@/entities/coin";
+import { selectOwnPrivateAddresses } from "@/entities/private-address";
 import {
   selectAreTransactionsLoaded,
   selectTransactions,
@@ -20,11 +22,15 @@ function formatUsdBalance(value: number): string {
 
 export function Overview() {
   const privateCoinItems = useAppSelector(selectCoinItems);
+  const ownPrivateAddresses = useAppSelector(
+    selectOwnPrivateAddresses,
+    shallowEqual,
+  );
   const transactions = useAppSelector(selectTransactions);
   const transactionsLoaded = useAppSelector(selectAreTransactionsLoaded);
   const { pendingAssetClaims, claimControls } = useOverviewEscrowClaims();
   const { privateAssetCount, totalUsdBalance } =
-    summarizePrivateHero(privateCoinItems);
+    summarizePrivateHero(privateCoinItems, ownPrivateAddresses);
 
   return (
     <React.Fragment>
