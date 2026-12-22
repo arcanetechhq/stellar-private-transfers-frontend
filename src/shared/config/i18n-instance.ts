@@ -19,6 +19,7 @@ import enDataExport from "./locales/en/dataExport.json";
 import enKyt from "./locales/en/kyt.json";
 import enPendingClaims from "./locales/en/pending-claims.json";
 import enRelay from "./locales/en/relay.json";
+import enSwap from "./locales/en/swap.json";
 import enPlacement from "./locales/en/placement.json";
 
 const NAMESPACES = [
@@ -42,6 +43,7 @@ const NAMESPACES = [
   "pendingClaims",
   "relay",
   "placement",
+  "swap",
 ] as const;
 
 i18n.use(initReactI18next).init({
@@ -72,6 +74,7 @@ i18n.use(initReactI18next).init({
       pendingClaims: enPendingClaims,
       relay: enRelay,
       placement: enPlacement,
+      swap: enSwap,
     },
   },
 });

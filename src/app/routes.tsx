@@ -5,6 +5,7 @@ import { Overview } from "@/pages/overview";
 import { CreateTransfer } from "@/pages/create-transfer";
 import { CreateDeposit } from "@/pages/create-deposit";
 import { CreateWithdrawal } from "@/pages/create-withdrawal";
+import { NewSwap, SwapSessionPage } from "@/pages/private-swap";
 import { TransferSuccess } from "@/pages/transfer-success";
 import { TransactionsPage } from "@/pages/transactions";
 import { Contacts, AddContactPage, EditContactPage } from "@/pages/contacts";
@@ -31,6 +32,8 @@ export const router = createBrowserRouter([
       { path: "create-transfer", Component: CreateTransfer },
       { path: "deposit", Component: CreateDeposit },
       { path: "withdraw", Component: CreateWithdrawal },
+      { path: "swap", Component: NewSwap },
+      { path: "swap/:swapId", Component: SwapSessionPage },
       { path: "place", Component: PlaceProtocols },
       { path: "place/blend", Component: PlaceBlend },
       { path: "place/xccy", Component: PlaceXccy },

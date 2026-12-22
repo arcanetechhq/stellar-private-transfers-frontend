@@ -6,6 +6,7 @@ import {
   Bolt,
   Home,
   LogIn,
+  Repeat2,
   UserCircleIcon,
 } from "lucide-react";
 import { disconnectStellarWallet } from "@/features/stellar-wallet-connect";
@@ -34,6 +35,11 @@ export function useMainLayoutModel() {
   const navigation = useMemo(
     (): MainLayoutNavItem[] => [
       { name: translate("navigation:home"), icon: Home, href: "/" },
+      {
+        name: translate("navigation:swap"),
+        icon: Repeat2,
+        href: "/swap",
+      },
       {
         name: translate("navigation:transactions"),
         icon: ArrowLeftRight,
