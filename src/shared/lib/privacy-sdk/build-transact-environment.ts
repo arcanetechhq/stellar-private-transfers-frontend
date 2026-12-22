@@ -82,7 +82,7 @@ export function buildStellarTransactEnvironment(): StellarTransactEnvironment {
   const zkArtifactBaseUrl = readClientEnvironment("VITE_ZK_ARTIFACT_BASE_URL");
   return {
     network: {
-      id: "stellar-testnet",
+      id: "stellar-testnet-default",
       rpcUrl: sorobanRpcUrl,
       networkPassphrase,
       poolContract: readRequiredContractEnvironment("VITE_POOL_CONTRACT"),

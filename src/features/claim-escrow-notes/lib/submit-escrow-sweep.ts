@@ -25,6 +25,8 @@ function requireSweepSubmitArtifacts(prepared: StellarPreparedOperation): {
   >["applicationIdsPlaintext"];
   ciphertextHex?: string;
   outputNoteEphemeralScalars?: string[];
+  zkConfigNonce?: bigint;
+  spendBindingEvidence?: string;
 } {
   const artifacts = prepared.transactArtifacts;
   const proofHex = readTrimmedArtifact(artifacts, "proofHex");
@@ -44,6 +46,19 @@ function requireSweepSubmitArtifacts(prepared: StellarPreparedOperation): {
     ...(outputNoteEphemeralScalars
       ? { outputNoteEphemeralScalars: [...outputNoteEphemeralScalars] }
       : {}),
+    ...optionalSpendBinding(artifacts),
+  };
+}
+
+function optionalSpendBinding(
+  artifacts: NonNullable<StellarPreparedOperation["transactArtifacts"]>,
+): { zkConfigNonce?: bigint; spendBindingEvidence?: string } {
+  const spendBindingEvidence = artifacts.spendBindingEvidence?.trim();
+  return {
+    ...(artifacts.zkConfigNonce === undefined
+      ? {}
+      : { zkConfigNonce: artifacts.zkConfigNonce }),
+    ...(spendBindingEvidence ? { spendBindingEvidence } : {}),
   };
 }
 
@@ -65,6 +80,12 @@ async function submitSweepDirect(
       : {}),
     ...(artifacts.outputNoteEphemeralScalars
       ? { outputNoteEphemeralScalars: artifacts.outputNoteEphemeralScalars }
+      : {}),
+    ...(artifacts.zkConfigNonce === undefined
+      ? {}
+      : { zkConfigNonce: artifacts.zkConfigNonce }),
+    ...(artifacts.spendBindingEvidence
+      ? { spendBindingEvidence: artifacts.spendBindingEvidence }
       : {}),
     networkPassphrase: environment.network.networkPassphrase,
     sorobanRpcUrl: environment.network.rpcUrl,
