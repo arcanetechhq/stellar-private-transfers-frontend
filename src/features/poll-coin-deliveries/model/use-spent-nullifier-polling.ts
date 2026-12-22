@@ -9,6 +9,7 @@ import { selectCoinItems, type CoinWithMetadata } from "@/entities/coin";
 import { selectWalletPublicKey } from "@/entities/wallet";
 import { readWalletScalarFromState } from "@/shared/lib/privacy-sdk/read-wallet-scalar-from-state.js";
 import { tryGetPrivacySdkClient } from "@/shared/lib/privacy-sdk/transact-context.js";
+import { pollOneAtATime } from "../lib/poll-one-at-a-time.js";
 import { pollSpentNullifiersForCoins } from "./poll-spent-nullifiers.js";
 
 const POLL_INTERVAL_MS = 3000;
@@ -70,14 +71,6 @@ export function useSpentNullifierPolling(): void {
         dispatch: dispatchReference.current,
       });
 
-    const intervalId = globalThis.setInterval(() => {
-      void tick();
-    }, POLL_INTERVAL_MS);
-
-    void tick();
-
-    return () => {
-      globalThis.clearInterval(intervalId);
-    };
+    return pollOneAtATime(tick, POLL_INTERVAL_MS);
   }, [publicKey]);
 }

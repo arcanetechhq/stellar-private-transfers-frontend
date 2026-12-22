@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { selectCoinItems } from "@/entities/coin";
 import {
@@ -8,6 +8,7 @@ import {
 import { selectTransactions } from "@/entities/transaction";
 import { selectWalletPublicKey } from "@/entities/wallet";
 import { readPrivateDataOriginFromEnvironment } from "@/shared/stellar/read-private-data-origin";
+import { pollOneAtATime } from "../lib/poll-one-at-a-time.js";
 import { receiveOutputNotes } from "./receive-output-notes.js";
 
 const POLL_INTERVAL_MS = 12_000;
@@ -46,37 +47,32 @@ export function usePollAssetDeliveries({
     Boolean(publicKey) &&
     isTagsHydrated;
 
+  const latest = useRef({ seenTags, coinItems, localTransactions });
+  latest.current = { seenTags, coinItems, localTransactions };
+
   useEffect(() => {
     if (!canPoll || !origin || !publicKey) {
       return undefined;
     }
-    let stopped = false;
-    const tick = () => {
-      if (stopped) {
-        return;
-      }
-      void receiveOutputNotes({
-        origin,
-        privateAddress,
-        lookupAsset,
-        recipientScalarHex,
-        assetId,
-        poolContract,
-        publicKey,
-        seenTags,
-        coinItems,
-        localTransactionIds: localTransactions.map(
-          (transaction) => transaction.id,
-        ),
-        dispatch,
-      });
-    };
-    tick();
-    const timer = setInterval(tick, POLL_INTERVAL_MS);
-    return () => {
-      stopped = true;
-      clearInterval(timer);
-    };
+    return pollOneAtATime(
+      () =>
+        receiveOutputNotes({
+          origin,
+          privateAddress,
+          lookupAsset,
+          recipientScalarHex,
+          assetId,
+          poolContract,
+          publicKey,
+          seenTags: latest.current.seenTags,
+          coinItems: latest.current.coinItems,
+          localTransactionIds: latest.current.localTransactions.map(
+            (transaction) => transaction.id,
+          ),
+          dispatch,
+        }),
+      POLL_INTERVAL_MS,
+    );
   }, [
     canPoll,
     origin,
@@ -86,9 +82,6 @@ export function usePollAssetDeliveries({
     recipientScalarHex,
     assetId,
     poolContract,
-    seenTags,
-    coinItems,
-    localTransactions,
     dispatch,
   ]);
 }
