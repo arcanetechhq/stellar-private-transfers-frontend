@@ -1,19 +1,15 @@
 import { Address, StrKey, xdr } from "@stellar/stellar-sdk";
 
 const BIGINT_SHIFT_64 = 64n;
-const TRANSACTION_META_SWITCH_SOROBAN_V3 = 3;
-const TRANSACTION_META_SWITCH_SOROBAN_V4 = 4;
 const MIN_TRANSFER_EVENT_TOPIC_COUNT = 3;
-const CONTRACT_EVENT_BODY_V0 = 0;
 
 function extractSymbolFromScValue(value: xdr.ScVal): string | undefined {
   try {
-    const variant = value.switch().name;
-    if (variant === "scvSymbol") {
-      return value.sym().toString();
+    if (value.type === "scvSymbol") {
+      return value.sym.toString();
     }
-    if (variant === "scvString") {
-      return value.str().toString();
+    if (value.type === "scvString") {
+      return value.str.toString();
     }
   } catch {
     return undefined;
@@ -23,21 +19,18 @@ function extractSymbolFromScValue(value: xdr.ScVal): string | undefined {
 
 function extractAmountFromScValue(value: xdr.ScVal): string | undefined {
   try {
-    const variant = value.switch().name;
-    if (variant === "scvString") {
-      return value.str().toString();
+    if (value.type === "scvString") {
+      return value.str.toString();
     }
-    if (variant === "scvI128") {
-      const parts = value.i128();
-      const hi = BigInt(parts.hi().toString());
-      const lo = BigInt(parts.lo().toString());
-      return ((hi << BIGINT_SHIFT_64) + lo).toString();
+    if (value.type === "scvI128") {
+      const parts = value.i128;
+      return ((parts.hi << BIGINT_SHIFT_64) + parts.lo).toString();
     }
-    if (variant === "scvI64") {
-      return value.i64().toString();
+    if (value.type === "scvI64") {
+      return value.i64.toString();
     }
-    if (variant === "scvU64") {
-      return value.u64().toString();
+    if (value.type === "scvU64") {
+      return value.u64.toString();
     }
   } catch {
     return undefined;
@@ -50,11 +43,11 @@ function contractIdToString(contractId: Buffer): string {
 }
 
 function scAddressToContractString(address: xdr.ScAddress): string | undefined {
-  if (address.switch().name !== "scAddressTypeContract") {
+  if (address.type !== "scAddressTypeContract") {
     return undefined;
   }
   try {
-    return contractIdToString(address.contractId());
+    return contractIdToString(Buffer.from(address.contractId.toBytes()));
   } catch {
     return undefined;
   }
@@ -62,27 +55,26 @@ function scAddressToContractString(address: xdr.ScAddress): string | undefined {
 
 function pushSorobanV3ContractEvents(
   out: xdr.ContractEvent[],
-  meta: xdr.TransactionMeta,
+  v3: xdr.TransactionMetaV3,
 ) {
-  const soroban = meta.v3().sorobanMeta();
+  const soroban = v3.sorobanMeta;
   if (!soroban) {
     return;
   }
-  for (const event of soroban.events()) {
+  for (const event of soroban.events) {
     out.push(event);
   }
 }
 
 function pushSorobanV4ContractEvents(
   out: xdr.ContractEvent[],
-  meta: xdr.TransactionMeta,
+  v4: xdr.TransactionMetaV4,
 ) {
-  const v4 = meta.v4();
-  for (const txEvent of v4.events()) {
-    out.push(txEvent.event());
+  for (const txEvent of v4.events) {
+    out.push(txEvent.event);
   }
-  for (const op of v4.operations()) {
-    for (const event of op.events()) {
+  for (const op of v4.operations) {
+    for (const event of op.events) {
       out.push(event);
     }
   }
@@ -90,12 +82,11 @@ function pushSorobanV4ContractEvents(
 
 function collectContractEventsFromMeta(meta: xdr.TransactionMeta): xdr.ContractEvent[] {
   const out: xdr.ContractEvent[] = [];
-  const code = meta.switch();
-  if (code === TRANSACTION_META_SWITCH_SOROBAN_V3) {
-    pushSorobanV3ContractEvents(out, meta);
+  if (meta.type === "v3") {
+    pushSorobanV3ContractEvents(out, meta.v3);
   }
-  if (code === TRANSACTION_META_SWITCH_SOROBAN_V4) {
-    pushSorobanV4ContractEvents(out, meta);
+  if (meta.type === "v4") {
+    pushSorobanV4ContractEvents(out, meta.v4);
   }
   return out;
 }
@@ -120,15 +111,15 @@ function tryParseTransferFromEvent(
   event: xdr.ContractEvent,
   poolContractId: string,
 ): string | undefined {
-  if (event.type().name !== "contract") {
+  if (event.type.name !== "contract") {
     return undefined;
   }
-  const body = event.body();
-  if (body.switch() !== CONTRACT_EVENT_BODY_V0) {
+  const body = event.body;
+  if (body.type !== "v0") {
     return undefined;
   }
-  const v0 = body.v0();
-  const topics = v0.topics();
+  const v0 = body.v0;
+  const topics = v0.topics;
   if (!Array.isArray(topics) || topics.length < MIN_TRANSFER_EVENT_TOPIC_COUNT) {
     return undefined;
   }
@@ -143,7 +134,7 @@ function tryParseTransferFromEvent(
   if (parties.from !== poolContractId && parties.to !== poolContractId) {
     return undefined;
   }
-  return extractAmountFromScValue(v0.data());
+  return extractAmountFromScValue(v0.data);
 }
 
 export function tryExtractTransferAmountRawFromMeta(
@@ -169,47 +160,45 @@ export function tryExtractTransferAmountRawFromMeta(
 function firstInvokeContractFromHostFunction(
   hostFunction: xdr.HostFunction,
 ): xdr.InvokeContractArgs | undefined {
-  if (hostFunction.switch().name !== "hostFunctionTypeInvokeContract") {
+  if (hostFunction.type !== "hostFunctionTypeInvokeContract") {
     return undefined;
   }
-  return hostFunction.invokeContract();
+  return hostFunction.invokeContract;
 }
 
 function contractIdFromInvokeHostOperation(
   op: xdr.Operation,
 ): string | undefined {
-  const body = op.body();
-  if (body.switch().name !== "invokeHostFunction") {
+  const body = op.body;
+  if (body.type !== "invokeHostFunction") {
     return undefined;
   }
-  const invoke = body.invokeHostFunctionOp();
-  const hostFunction = invoke.hostFunction();
+  const invoke = body.invokeHostFunctionOp;
+  const hostFunction = invoke.hostFunction;
   const invokeContract = firstInvokeContractFromHostFunction(hostFunction);
   if (!invokeContract) {
     return undefined;
   }
-  return scAddressToContractString(invokeContract.contractAddress());
+  return scAddressToContractString(invokeContract.contractAddress);
 }
 
 function operationsFromEnvelope(
   envelope: xdr.TransactionEnvelope,
 ): xdr.Operation[] {
-  const kind = envelope.switch().name;
-  if (kind === "envelopeTypeTx") {
-    return [...envelope.v1().tx().operations()];
+  if (envelope.type === "envelopeTypeTx") {
+    return [...envelope.v1.tx.operations];
   }
-  if (kind === "envelopeTypeTxV0") {
-    return [...envelope.v0().tx().operations()];
+  if (envelope.type === "envelopeTypeTxV0") {
+    return [...envelope.v0.tx.operations];
   }
-  if (kind === "envelopeTypeTxFeeBump") {
-    const inner = envelope.feeBump().tx().innerTx();
-    return operationsFromInnerTx(inner);
+  if (envelope.type === "envelopeTypeTxFeeBump") {
+    return operationsFromInnerTx(envelope.feeBump.tx.innerTx);
   }
   return [];
 }
 
 function operationsFromInnerTx(inner: xdr.FeeBumpTransactionInnerTx): xdr.Operation[] {
-  return [...inner.v1().tx().operations()];
+  return [...inner.v1.tx.operations];
 }
 
 export function extractInvokedPoolContractFromEnvelope(

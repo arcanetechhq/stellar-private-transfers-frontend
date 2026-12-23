@@ -27,5 +27,5 @@ export async function buildChangeTrustTx(
     .setTimeout(TRANSACTION_TIMEOUT)
     .build();
 
-  return transaction.toXDR();
+  return transaction.toXdr();
 }
