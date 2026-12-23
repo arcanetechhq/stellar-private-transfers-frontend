@@ -30,6 +30,21 @@ export function defaultInvoicePaySource(
   return hasPrivateAddress ? "private" : "public";
 }
 
+export function invoicePaySourceOnPrivateAddressChange(input: {
+  hasPrivateAddress: boolean;
+  selectedSource: InvoicePaySource;
+  sourceChosenByPayer: boolean;
+}): InvoicePaySource {
+  const offeredSources = offeredInvoicePaySources(input.hasPrivateAddress);
+  if (
+    input.sourceChosenByPayer &&
+    offeredSources.includes(input.selectedSource)
+  ) {
+    return input.selectedSource;
+  }
+  return defaultInvoicePaySource(input.hasPrivateAddress);
+}
+
 export function invoicePayGate(input: {
   walletConnected: boolean;
   hasPrivateAddress: boolean;

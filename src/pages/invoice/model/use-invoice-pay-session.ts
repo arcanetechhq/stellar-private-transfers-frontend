@@ -12,6 +12,7 @@ import { useWalletPrivateAddress } from "@/features/register-private-address";
 import { type AddressRevealChoice } from "./address-reveal-choice";
 import {
   defaultInvoicePaySource,
+  invoicePaySourceOnPrivateAddressChange,
   type InvoicePayGate,
   type InvoicePaySource,
 } from "./invoice-pay-gate";
@@ -77,6 +78,7 @@ export function useInvoicePaySession(input: {
   const [selectedSource, setSelectedSource] = useState<InvoicePaySource>(() =>
     defaultInvoicePaySource(hasPrivateAddress),
   );
+  const [sourceChosenByPayer, setSourceChosenByPayer] = useState(false);
   const [lock, setLock] = useState<InvoicePayLock>(() => {
     if (!invoiceId || !lockStorage) {
       return initialInvoicePayLock();
@@ -91,8 +93,14 @@ export function useInvoicePaySession(input: {
   });
   const [paymentsEpoch, setPaymentsEpoch] = useState(0);
   useEffect(() => {
-    setSelectedSource(defaultInvoicePaySource(hasPrivateAddress));
-  }, [hasPrivateAddress]);
+    setSelectedSource((current) =>
+      invoicePaySourceOnPrivateAddressChange({
+        hasPrivateAddress,
+        selectedSource: current,
+        sourceChosenByPayer,
+      }),
+    );
+  }, [hasPrivateAddress, sourceChosenByPayer]);
   useEffect(() => {
     if (!invoiceId || !lockStorage) {
       return;
@@ -108,6 +116,7 @@ export function useInvoicePaySession(input: {
       if (lock === "locked") {
         return;
       }
+      setSourceChosenByPayer(true);
       setSelectedSource(source);
       setErrorMessage(undefined);
     },
