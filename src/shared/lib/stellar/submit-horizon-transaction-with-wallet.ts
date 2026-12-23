@@ -18,7 +18,7 @@ export async function submitHorizonTransactionWithWallet(
     networkPassphrase: input.networkPassphrase,
     address: input.publicKey,
   });
-  const transaction = TransactionBuilder.fromXDR(
+  const transaction = TransactionBuilder.fromXdr(
     signedTxXdr,
     input.networkPassphrase,
   );

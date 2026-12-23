@@ -141,7 +141,7 @@ function storageKey(input: {
     new xdr.LedgerKeyContractData({
       contract: new Address(input.contractId).toScAddress(),
       key: xdr.ScVal.scvVec([xdr.ScVal.scvSymbol(input.variant), input.field]),
-      durability: xdr.ContractDataDurability.persistent(),
+      durability: xdr.ContractDataDurability.persistent,
     }),
   );
 }
@@ -150,12 +150,15 @@ function entryValue(
   entries: readonly { key: xdr.LedgerKey; val: xdr.LedgerEntryData }[],
   key: xdr.LedgerKey,
 ): xdr.ScVal | undefined {
-  const wanted = key.toXDR("base64");
-  const found = entries.find((entry) => entry.key.toXDR("base64") === wanted);
-  if (!found || found.val.switch() !== xdr.LedgerEntryType.contractData()) {
+  const wanted = key.toXdr("base64");
+  const found = entries.find((entry) => entry.key.toXdr("base64") === wanted);
+  if (!found) {
     return undefined;
   }
-  return found.val.contractData().val();
+  if (found.val.type !== "contractData") {
+    return undefined;
+  }
+  return found.val.contractData.val;
 }
 
 async function simulate(input: {
