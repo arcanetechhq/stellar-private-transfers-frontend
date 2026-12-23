@@ -9,27 +9,27 @@ const packageJson = JSON.parse(
 };
 
 describe("privacy SDK dependency range", () => {
-  it("depends on privacy-sdk-stellar 0.8.6 so install pulls zk-sdk 0.16.0", () => {
+  it("depends on privacy-sdk-stellar 0.9.0 so install pulls zk-sdk 0.16.0", () => {
     expect(packageJson.dependencies?.["@arcanetech/privacy-sdk-stellar"]).toBe(
-      "0.8.6",
+      "0.9.0",
     );
   });
 
   it("depends on the published Blend and xccy packages", () => {
     expect(packageJson.dependencies?.["@arcanetech/privacy-sdk-blend"]).toBe(
-      "0.1.3",
+      "0.1.4",
     );
     expect(packageJson.dependencies?.["@arcanetech/privacy-sdk-xccy"]).toBe(
-      "0.1.3",
+      "0.1.4",
     );
   });
 
-  it("depends on the 0.x privacy SDK packages published with stellar 0.8.6", () => {
+  it("depends on the 0.x privacy SDK packages published with stellar 0.9.0", () => {
     expect(packageJson.dependencies?.["@arcanetech/privacy-sdk-core"]).toBe(
       "0.5.0",
     );
     expect(packageJson.dependencies?.["@arcanetech/privacy-sdk-relay"]).toBe(
-      "0.2.5",
+      "0.3.0",
     );
     expect(
       packageJson.dependencies?.["@arcanetech/privacy-sdk-state-redux"],
