@@ -138,6 +138,17 @@
   transform: translate(4px, 2px);
 }
 
+.balance-card__actions[data-count='4'] {
+  grid-template-columns: repeat(3, minmax(110px, 1fr)) 40px;
+  width: min(455px, 100%);
+}
+
+.balance-card__more-button {
+  width: 40px;
+  min-width: 40px;
+  padding: 0;
+}
+
 .balance-card__actions[data-count='1'] {
   grid-template-columns: minmax(0, 1fr);
   width: min(220px, 100%);

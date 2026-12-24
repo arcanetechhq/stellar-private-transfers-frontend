@@ -1,9 +1,8 @@
 import { StellarWalletsKit } from "@creit-tech/stellar-wallets-kit/sdk";
 import type { RootState } from "@/store";
-import {
-  readPrivateAddressRecordFromStorage,
-} from "./persist-private-address";
+import { readPrivateAddressRecordFromStorage } from "./persist-private-address";
 import { selectPrivateAddressByNonce } from "../model/private-address-selectors";
+import { readPersistedWalletScalarHex } from "@/shared/lib/privacy-sdk/read-wallet-scalar-from-state.js";
 import type { PrivateAddressNonceEntry } from "../model/types";
 import { buildPrivateAddressSignMessage } from "@/shared/lib/privacy-sdk/index.js";
 import { recipientScalarHexFromStellarSignature } from "@/shared/lib/private-address/recipient-scalar-hex";
@@ -129,6 +128,13 @@ async function resolveScalarWithoutSigning(
     nonce: trimmed,
   });
   if (fromSdk) {
+    return { ok: true };
+  }
+  const fromPersisted = readPersistedWalletScalarHex({
+    publicKey,
+    nonce: trimmed,
+  });
+  if (fromPersisted) {
     return { ok: true };
   }
   const view = readWalletPrivateAddressViewFromSdkState({

@@ -1,4 +1,5 @@
 import React from "react";
+import { isStellarAddress } from "@/entities/asset";
 import type { OverviewPrivateAssetRow } from "../lib/private-asset-row-holding";
 import { PrivateAssetRow } from "./private-asset-row";
 import {
@@ -78,7 +79,11 @@ function buildPendingRowModel(parameters: {
     claimId: parameters.claim.claimId,
     transactionId: parameters.claim.transactionId,
     assetId: parameters.claim.assetId,
-    assetName: meta?.name ?? parameters.claim.assetId,
+    assetName:
+      meta?.name ??
+      (isStellarAddress(parameters.claim.assetId)
+        ? ""
+        : parameters.claim.assetId),
     logoUrl: meta?.logoUrl,
     amountDisplay: parameters.claim.amountDisplay,
     usdAmount: parameters.claim.amountDisplay * usdPrice,
@@ -99,7 +104,9 @@ function renderAssetRows(parameters: {
       <PrivateAssetRow
         key={row.assetId}
         row={row}
-        assetName={meta?.name ?? row.assetId}
+        assetName={
+          meta?.name ?? (isStellarAddress(row.assetId) ? "" : row.assetId)
+        }
         logoUrl={meta?.logoUrl ?? undefined}
         usdAmount={usdAmount}
         interestDepositUnderlying={row.interestDepositUnderlying}

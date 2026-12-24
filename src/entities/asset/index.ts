@@ -8,6 +8,15 @@ export {
   useAssetLookup,
   useAssetByPoolContract,
 } from "./model/use-asset-lookup";
+export {
+  useCatalogAsset,
+  useCatalogAssetIdentity,
+} from "./model/use-catalog-asset";
+export { findCatalogAsset, isStellarAddress } from "./lib/find-catalog-asset";
+export {
+  catalogAssetIdentity,
+  type CatalogAssetIdentity,
+} from "./lib/catalog-asset-identity";
 
 export {
   assetApi,

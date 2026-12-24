@@ -40,6 +40,15 @@ export type SpendKeyOnboarding = {
   publicKeyYHex: string;
 };
 
+function paymentLinkPackage(paymentLinkTransfer: true | undefined): {
+  paymentLinkTransfer?: true;
+} {
+  if (paymentLinkTransfer !== true) {
+    return {};
+  }
+  return { paymentLinkTransfer: true };
+}
+
 function attachSpendKeyOnboarding(
   relayPackage: RelayPackageJson,
   onboarding: SpendKeyOnboarding | undefined,
@@ -73,21 +82,25 @@ export async function routePreparedTransact(input: {
   prepared: StellarPreparedOperation;
   display: SafeDisplayMetadata;
   escrowSend?: boolean;
+  paymentLinkTransfer?: true;
   placementEnvelope?: string;
   placementSetup?: string;
   spendKeyOnboarding?: SpendKeyOnboarding;
 }): Promise<{ txId: string; coinDeliveryWarning?: string }> {
   const prepared = preparedForSubmission(input.prepared, input.escrowSend);
-  const relayPackage = attachSpendKeyOnboarding(
-    attachPlacementSetup(
-      attachPlacementEnvelope(
-        inspectPreparedRelayPackage(prepared),
-        input.placementEnvelope,
+  const relayPackage = {
+    ...attachSpendKeyOnboarding(
+      attachPlacementSetup(
+        attachPlacementEnvelope(
+          inspectPreparedRelayPackage(prepared),
+          input.placementEnvelope,
+        ),
+        input.placementSetup,
       ),
-      input.placementSetup,
+      input.spendKeyOnboarding,
     ),
-    input.spendKeyOnboarding,
-  );
+    ...paymentLinkPackage(input.paymentLinkTransfer),
+  };
   const outbox = deliveryOutboxFromRecords(prepared.outputRecords);
   const operationId = crypto.randomUUID();
   registerDirectSubmitter(operationId, input.ports.submitDirect);

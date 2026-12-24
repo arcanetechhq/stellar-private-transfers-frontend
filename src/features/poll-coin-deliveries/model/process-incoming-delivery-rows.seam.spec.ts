@@ -15,7 +15,11 @@ import {
   selectSeenTagsForAsset,
 } from "@/entities/coin-deliveries/model/coin-delivery.js";
 
-jest.mock("@/entities/transaction/model/transaction.js", () => {
+jest.mock("@arcanetech/privacy-sdk-stellar", () =>
+  jest.requireActual("../../../../test-shims/privacy-sdk-stellar.ts"),
+);
+
+jest.mock("@/entities/transaction", () => {
   const { createAction } = jest.requireActual(
     "@reduxjs/toolkit",
   ) as typeof import("@reduxjs/toolkit");
@@ -23,6 +27,18 @@ jest.mock("@/entities/transaction/model/transaction.js", () => {
     addTransaction: createAction("transaction/addTransaction"),
   };
 });
+
+jest.mock("@/shared/stellar/stellar-network-environment.js", () => ({
+  getRequiredApiBaseUrl: () => "http://transfers.example",
+}));
+
+jest.mock("@/shared/lib/payment-link/read-owned-payment-link.js", () => ({
+  readOwnedPrivatePaymentLink: jest.fn(async () => ({ known: false })),
+}));
+
+jest.mock("@/shared/lib/payment-link/sign-payment-link-proof.js", () => ({
+  signPaymentLinkProof: async () => "c2ln",
+}));
 
 import {
   processIncomingDeliveryRows,

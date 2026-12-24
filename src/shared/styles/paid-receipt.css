@@ -1,0 +1,105 @@
+.pl-public:has(.pl-success) {
+  padding-block: clamp(10px, 5dvh - 20px, 22px);
+}
+
+.pl-checkout:has(.pl-success) {
+  row-gap: clamp(8px, 5dvh - 21px, 18px);
+}
+
+.pl-checkout:has(.pl-success) > .pl-secondary {
+  width: fit-content;
+  justify-self: center;
+  padding-inline: 8px;
+  gap: 6px;
+  border-color: transparent;
+  background: transparent;
+  font-size: 13px;
+}
+
+.pl-checkout:has(.pl-success) > .pl-secondary:hover {
+  color: var(--text);
+  background: var(--surface-high);
+}
+
+@media (min-width: 400px), (max-height: 680px) {
+  .pl-checkout:has(.pl-success) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 4px;
+  }
+  .pl-checkout:has(.pl-success) :is(.pl-wordmark, .pl-payment) {
+    grid-column: 1 / -1;
+  }
+  .pl-checkout:has(.pl-success) > .pl-secondary {
+    grid-area: 3 / 2;
+  }
+  .pl-checkout:has(.pl-success) > .pl-foot {
+    grid-area: 3 / 1;
+    justify-content: flex-start;
+    padding-left: 6px;
+  }
+  .pl-checkout:has(.pl-success) .pl-foot svg { flex: none; }
+}
+
+@media (max-width: 399px) and (max-height: 680px) {
+}
+
+@media (max-height: 810px) {
+  .pl-success {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 2px 0 0;
+  }
+  .pl-success > span {
+    width: 32px;
+    height: 32px;
+    margin: 0;
+  }
+  .pl-success svg { width: 19px; height: 19px; }
+  .pl-success p { flex-basis: 100%; text-wrap: balance; }
+  .pl-payment.ui-card:has(.pl-success) {
+    gap: clamp(12px, 5dvh - 17px, 20px);
+    padding-block: clamp(14px, 5dvh - 14px, 20px);
+  }
+  .pl-success + .pl-ticket {
+    min-height: clamp(180px, 50dvh - 106px, 244px);
+    padding-block: clamp(14px, 5dvh - 14px, 24px);
+    gap: clamp(12px, 5dvh - 16px, 22px);
+  }
+  .pl-success + .pl-ticket .pl-ticket-bottom {
+    min-height: auto;
+    padding-top: 12px;
+  }
+  .pl-success ~ .pl-info { gap: 6px; }
+}
+
+@media (max-width: 399px) {
+  .pl-checkout:has(.pl-success) { row-gap: 8px; }
+  .pl-success h1 { font-size: 21px; }
+  .pl-success + .pl-ticket .pl-total[data-long=true] { font-size: clamp(22px, 6.6vw, 26px); }
+  .pl-success p { text-wrap: balance; }
+}
+
+@media (max-height: 610px) {
+  .pl-checkout:has(.pl-success) .pl-wordmark { width: 100px; height: 24px; }
+  .pl-success + .pl-ticket { padding-block: 12px; gap: 10px; min-height: auto; }
+  .pl-success + .pl-ticket .pl-ticket-bottom { padding-top: 8px; }
+  .pl-success ~ .pl-info { gap: 4px; }
+  .pl-public:has(.pl-success) { padding-block: 6px; }
+  .pl-payment.ui-card:has(.pl-success) { gap: 10px; padding-block: 12px; }
+}
+
+@media (max-height: 565px) and (min-width: 600px) {
+  .pl-checkout:has(.pl-success) { width: min(760px, 100%); }
+  .pl-payment.ui-card:has(.pl-success) {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 20px;
+  }
+  .pl-success { grid-area: 1 / 2; }
+  .pl-success h1 { font-size: 21px; }
+  .pl-success + .pl-ticket .pl-total[data-long=true] { font-size: 23px; }
+  .pl-success + .pl-ticket { grid-area: 1 / 1 / 4; align-self: stretch; }
+}

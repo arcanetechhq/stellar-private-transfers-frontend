@@ -48,6 +48,8 @@ export function CreateTransfer(): React.JSX.Element {
             isSubmitting={transfer.isSubmitting}
             noteLimitAlert={transfer.noteLimitAlert}
             excludeStellarAddress={transfer.publicKey ?? undefined}
+            linkGeneration={transfer.linkGeneration}
+            onLinkGenerationChange={transfer.setLinkGeneration}
             onAmountChange={transfer.handleAmountChange}
             onRecipientChange={transfer.setRecipient}
             onTokenSelect={transfer.handleTokenSelect}
