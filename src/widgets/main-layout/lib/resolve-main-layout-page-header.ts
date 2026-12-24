@@ -64,6 +64,24 @@ const ROUTE_RULES: RouteRule[] = [
     backTo: "/",
   },
   {
+    match: (pathname) => pathname === "/payment-links",
+    titleKey: "linksTitle",
+    titleNamespace: "paymentLinks",
+    backTo: "/",
+  },
+  {
+    match: (pathname) => pathname.startsWith("/pay/"),
+    titleKey: "checkoutTitle",
+    titleNamespace: "paymentLinks",
+    backTo: "/",
+  },
+  {
+    match: (pathname) => pathname.startsWith("/payment-links/"),
+    titleKey: "paymentLinkTitle",
+    titleNamespace: "invoice",
+    backTo: "/",
+  },
+  {
     match: (pathname) => pathname === "/contacts/new",
     titleKey: "pageTitleAddContact",
     titleNamespace: "contacts",

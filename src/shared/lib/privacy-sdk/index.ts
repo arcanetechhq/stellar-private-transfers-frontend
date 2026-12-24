@@ -75,6 +75,12 @@ export type { CoinData, StateFile } from "./types.js";
 
 export { getConfiguredPrivacyPoolService as getPrivacyPoolService } from "./transact-context.js";
 
+export {
+  PrivacySdkClientProvider,
+  usePrivacySdkClient,
+} from "./privacy-sdk-client-context.js";
+export type { PrivacySdkContextValue } from "./privacy-sdk-client-context.js";
+
 export function privacyPoolService() {
   return getConfiguredPrivacyPoolService();
 }

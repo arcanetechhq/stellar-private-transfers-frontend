@@ -664,6 +664,30 @@
   opacity: 0.9;
 }
 
+.generate-link-choice {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.generate-link-choice span {
+  color: var(--text);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.payment-link-pass,
+.sealed-private-note {
+  margin: var(--space-3) 0 0;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
 .send-money-summary-row {
   display: flex;
   min-height: 44px;

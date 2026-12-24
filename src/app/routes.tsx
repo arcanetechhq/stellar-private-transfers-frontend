@@ -6,11 +6,17 @@ import { CreateTransfer } from "@/pages/create-transfer";
 import { CreateDeposit } from "@/pages/create-deposit";
 import { CreateWithdrawal } from "@/pages/create-withdrawal";
 import { TransferSuccess } from "@/pages/transfer-success";
+import {
+  InvoiceCheckoutPage,
+  InvoiceConfirmPage,
+  PaymentLinksPage,
+} from "@/pages/invoice";
 import { TransactionsPage } from "@/pages/transactions";
 import { Contacts, AddContactPage, EditContactPage } from "@/pages/contacts";
 import { About } from "@/pages/about";
 import { PrivacyPolicy } from "@/pages/privacy-policy";
 import { NotFound } from "@/pages/not-found";
+import { PaymentLinkPage } from "@/pages/payment-link";
 import { PlaceProtocols } from "@/pages/place";
 import { PlaceBlend } from "@/pages/place-blend";
 import { PlaceXccy } from "@/pages/place-xccy";
@@ -21,8 +27,13 @@ import {
   SettingsNotifications,
 } from "@/pages/settings";
 import { SettingsLayout } from "@/widgets/settings-layout";
+import { PublicPaymentLayout } from "./public-payment-layout";
 
 export const router = createBrowserRouter([
+  {
+    Component: PublicPaymentLayout,
+    children: [{ path: "/pay/:invoiceId", Component: InvoiceCheckoutPage }],
+  },
   {
     path: "/",
     Component: MainLayout,
@@ -36,6 +47,9 @@ export const router = createBrowserRouter([
       { path: "place/xccy", Component: PlaceXccy },
       { path: "place/positions", Component: PlacePositions },
       { path: "transfer-success/:id", Component: TransferSuccess },
+      { path: "payment-links", Component: PaymentLinksPage },
+      { path: "pay/:invoiceId/confirm", Component: InvoiceConfirmPage },
+      { path: "payment-links/:linkId", Component: PaymentLinkPage },
       { path: "transactions", Component: TransactionsPage },
       { path: "contacts", Component: Contacts },
       { path: "contacts/new", Component: AddContactPage },

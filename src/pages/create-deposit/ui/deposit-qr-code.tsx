@@ -1,5 +1,6 @@
 import React from "react";
-import { QRCodeSVG } from "qrcode.react";
+import { useTranslation } from "react-i18next";
+import { PaymentQrCode } from "@/shared/ui/payment-qr-code";
 
 interface DepositQrCodeProperties {
   value: string;
@@ -8,16 +9,6 @@ interface DepositQrCodeProperties {
 export function DepositQrCode({
   value,
 }: DepositQrCodeProperties): React.JSX.Element {
-  return (
-    <QRCodeSVG
-      className="deposit-qr"
-      value={value}
-      size={200}
-      level="M"
-      bgColor="var(--deposit-qr-background, #f1f5f9)"
-      fgColor="#05070d"
-      role="img"
-      aria-label="Deposit QR code"
-    />
-  );
+  const { t: translate } = useTranslation("deposit");
+  return <PaymentQrCode value={value} label={translate("depositQrCode")} />;
 }

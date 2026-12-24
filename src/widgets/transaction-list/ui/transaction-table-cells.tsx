@@ -1,6 +1,10 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { getAssetUsdPrice, useAssetLookup } from "@/entities/asset";
+import {
+  catalogAssetIdentity,
+  getAssetUsdPrice,
+  useCatalogAsset,
+} from "@/entities/asset";
 import type { Transaction } from "@/entities/transaction";
 import { selectWalletPublicKey } from "@/entities/wallet";
 import { useAppSelector } from "@/store";
@@ -47,10 +51,12 @@ export function TransactionFromToCell({
   title,
 }: TransactionFromToCellProperties) {
   const { t: translate } = useTranslation("transactions");
-  const assetMap = useAssetLookup();
-  const asset = assetMap.get(transaction.assetId);
+  const identity = catalogAssetIdentity({
+    asset: useCatalogAsset(transaction.assetId),
+    identifier: transaction.assetId,
+  });
   const walletPublicKey = useAppSelector(selectWalletPublicKey);
-  const assetFallback = asset?.name ?? transaction.assetId.toUpperCase();
+  const assetFallback = identity.name;
   const subtitle = formatTransactionTableSubtitle({
     transaction,
     walletPublicKey,
@@ -72,8 +78,8 @@ export function TransactionFromToCell({
   return (
     <div className="transaction-from-to-cell">
       <AssetRowIcon
-        ticker={transaction.assetId.toUpperCase()}
-        logoUrl={asset?.logoUrl}
+        ticker={identity.ticker || identity.name}
+        logoUrl={identity.logoUrl}
       />
       <div className="transaction-from-to-cell__copy">
         <span className="transaction-from-to-cell__title">{title}</span>
@@ -131,9 +137,13 @@ export function TransactionAmountCell({
 }: TransactionAmountCellProperties) {
   const amountPrefix = getAmountPrefix(transaction.type, transaction.status);
   const tone = getAmountTone(transaction);
-  const usdAmount =
-    transaction.amount * getAssetUsdPrice(transaction.assetId);
-  const ticker = transaction.assetId.toUpperCase();
+  const identity = catalogAssetIdentity({
+    asset: useCatalogAsset(transaction.assetId),
+    identifier: transaction.assetId,
+  });
+  const priceAssetId = identity.ticker || transaction.assetId;
+  const usdAmount = transaction.amount * getAssetUsdPrice(priceAssetId);
+  const ticker = identity.ticker;
 
   return (
     <div className="transaction-amount-cell">

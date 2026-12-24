@@ -1,0 +1,51 @@
+.payment-link-review,
+.payment-link-review .send-money-card,
+.payment-link-review .send-review-modal__summary > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.payment-link-review .send-money-card {
+  padding: var(--space-5);
+  gap: var(--space-5);
+}
+
+.payment-link-review .send-review-details {
+  padding: var(--space-4);
+  gap: var(--space-4);
+}
+
+.payment-link-review .send-review-detail-row {
+  grid-template-columns: minmax(104px, 1fr) minmax(0, 2fr);
+}
+
+.payment-link-review .payment-link-review__address,
+.payment-link-review .send-review-detail-row .payment-link-review__address {
+  font: 14px/1.5 ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .payment-link-review .invoice-pay-controls {
+    flex-wrap: wrap;
+  }
+
+  .payment-link-review .send-money-card {
+    padding: var(--space-3);
+  }
+
+  .payment-link-review .send-review-detail-row {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+
+  .payment-link-review .send-review-detail-row span:last-child {
+    justify-self: start;
+    text-align: left;
+  }
+
+  .payment-link-review .send-review-modal__amount {
+    font-size: 26px;
+    line-height: 34px;
+  }
+}

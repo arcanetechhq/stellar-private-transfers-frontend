@@ -57,6 +57,8 @@
   "successTitle": "Deposit successful",
   "successDescription": "{{amount}} {{asset}} is being added to your private balance.",
   "successDetailNetwork": "Network",
+  "successDetailNetworkName": "Stellar",
   "successDetailSourceWallet": "Source wallet",
-  "depositAgain": "Deposit again"
+  "depositAgain": "Deposit again",
+  "depositQrCode": "Deposit QR code"
 }
