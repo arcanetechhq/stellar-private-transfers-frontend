@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowRight, Link2Off, Loader2, LockKeyhole } from "lucide-react";
+import { ArrowRight, Loader2, LockKeyhole } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { useAppDispatch, useAppSelector } from "@/store";
@@ -13,6 +13,8 @@ import {
 import Arcn from "@/shared/assets/logo-arcn";
 import { invoicePageView } from "../model/invoice-page-view";
 import { useInvoiceRead } from "../lib/use-invoice-read";
+import { formatInvoiceExpiry } from "../lib/format-invoice-expiry";
+import { InvoiceStatusPage } from "./invoice-status-page";
 import { PaymentSummary } from "./summary";
 import "@/shared/styles/payment-links.css";
 
@@ -75,23 +77,6 @@ function ContinuePayment(properties: { invoiceId: string }): React.JSX.Element {
   );
 }
 
-function UnavailableInvoice(): React.JSX.Element {
-  const { t: translate } = useTranslation("paymentLinks");
-  return (
-    <div
-      className="pl-confirmed pl-inactive"
-      role="alert"
-      data-testid="invoice-page"
-    >
-      <span>
-        <Link2Off size={22} />
-      </span>
-      <h1>{translate("missing")}</h1>
-      <p>{translate("missingHint")}</p>
-    </div>
-  );
-}
-
 function CheckoutOrder(properties: { invoiceId: string }): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
   const read = useInvoiceRead(properties.invoiceId);
@@ -106,8 +91,11 @@ function CheckoutOrder(properties: { invoiceId: string }): React.JSX.Element {
   }
   const view = invoicePageView(read);
   if (view.heading !== "Invoice") {
-    return <UnavailableInvoice />;
+    return <InvoiceStatusPage heading={view.heading} testId="invoice-page" />;
   }
+  const expiry = view.expiresAt
+    ? formatInvoiceExpiry(view.expiresAt)
+    : translate("noExpiry");
   return (
     <>
       <PaymentSummary
@@ -117,6 +105,12 @@ function CheckoutOrder(properties: { invoiceId: string }): React.JSX.Element {
         recipient=""
         noteTestId="invoice-description"
       />
+      <dl className="pl-info">
+        <div>
+          <dt>{translate("expiry")}</dt>
+          <dd data-testid="invoice-expires">{expiry}</dd>
+        </div>
+      </dl>
       <FrozenReveal addressReveal={view.addressReveal} />
       <ContinuePayment invoiceId={properties.invoiceId} />
     </>

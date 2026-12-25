@@ -73,12 +73,16 @@ export function CurrencyIcon(properties: { code: string }): React.JSX.Element {
 function AmountLabel(properties: {
   amount: string;
   assetId: string;
+  amountTestId?: string;
 }): React.JSX.Element {
   const [whole, fraction = "00"] = properties.amount.split(".");
   return (
     <div
       className="pl-total"
       data-long={properties.amount.length > LONG_AMOUNT_LENGTH}
+      {...(properties.amountTestId
+        ? { "data-testid": properties.amountTestId }
+        : {})}
     >
       <span
         className="pl-digits"
@@ -106,6 +110,7 @@ type TicketProperties = {
   amountLabel: string;
   formattedAmount: string;
   assetId: string;
+  amountTestId?: string;
   children: React.ReactNode;
 };
 
@@ -127,6 +132,7 @@ export function PaymentTicket(
         <AmountLabel
           amount={properties.formattedAmount}
           assetId={properties.assetId}
+          amountTestId={properties.amountTestId}
         />
       </div>
       <div className="pl-ticket-bottom">{properties.children}</div>

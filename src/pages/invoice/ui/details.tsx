@@ -9,6 +9,7 @@ import {
 } from "@/shared/ui/dialog";
 import { useCatalogAssetIdentity } from "@/entities/asset";
 import { formatInvoiceAmount } from "../lib/format-invoice-amount";
+import { formatInvoiceExpiry } from "../lib/format-invoice-expiry";
 import { ShareLink } from "./share";
 
 export function ShareDialog(properties: {
@@ -47,12 +48,16 @@ export function InvoiceDetails(properties: {
   amount: string;
   asset: string;
   description: string;
+  expiresAt: string | undefined;
   shareUrl: string;
   close: () => void;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
   const identity = useCatalogAssetIdentity(properties.asset);
   const ticker = identity.ticker || properties.asset;
+  const expiry = properties.expiresAt
+    ? formatInvoiceExpiry(properties.expiresAt)
+    : translate("noExpiry");
   return (
     <ShareDialog
       title={translate("ready")}
@@ -75,6 +80,12 @@ export function InvoiceDetails(properties: {
         qrTestId="invoice-share-qr"
         cardTestId="invoice-created-share"
       />
+      <dl className="pl-info">
+        <div>
+          <dt>{translate("expiry")}</dt>
+          <dd>{expiry}</dd>
+        </div>
+      </dl>
     </ShareDialog>
   );
 }

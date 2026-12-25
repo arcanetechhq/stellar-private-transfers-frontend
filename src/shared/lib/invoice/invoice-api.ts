@@ -1,12 +1,15 @@
 export type InvoiceRead =
-  | { known: false }
+  | { known: false; expired: boolean }
   | {
       known: true;
       asset: string;
       amount: string;
       description: string;
       addressReveal: boolean;
+      expiresAt: string | undefined;
     };
+
+const HTTP_GONE = 410;
 
 export type InvoiceFetch = (
   url: string,
@@ -37,6 +40,7 @@ export function invoiceCreateProofMessage(input: {
   amount: string;
   description: string;
   addressReveal: boolean;
+  expiresInDays: number;
   time: string;
 }): string {
   return [
@@ -46,6 +50,7 @@ export function invoiceCreateProofMessage(input: {
     input.amount,
     input.description,
     input.addressReveal ? "reveal" : "hide",
+    String(input.expiresInDays),
     input.time,
   ].join("\n");
 }
@@ -57,6 +62,7 @@ export async function postInvoice(input: {
   amount: string;
   description: string;
   addressReveal: boolean;
+  expiresInDays: number;
   time: string;
   signature: string;
   fetchInvoice?: InvoiceFetch;
@@ -72,6 +78,7 @@ export async function postInvoice(input: {
         amount: input.amount,
         description: input.description,
         addressReveal: input.addressReveal,
+        expiresInDays: input.expiresInDays,
         time: input.time,
         signature: input.signature,
       }),
@@ -144,10 +151,20 @@ export async function getInvoice(input: {
     `${input.apiBaseUrl}/invoices/${encodeURIComponent(input.invoiceId)}`,
     { method: "GET" },
   );
+  if (response.status === HTTP_GONE) {
+    return { known: false, expired: true };
+  }
   if (!response.ok) {
-    return { known: false };
+    return { known: false, expired: false };
   }
   return parseInvoiceRead(await response.text());
+}
+
+function parseExpiresAt(value: unknown): string | undefined {
+  if (typeof value !== "string" || value.length === 0) {
+    return undefined;
+  }
+  return value;
 }
 
 function parseInvoiceRead(text: string): InvoiceRead {
@@ -157,16 +174,17 @@ function parseInvoiceRead(text: string): InvoiceRead {
       amount?: unknown;
       description?: unknown;
       addressReveal?: unknown;
+      expiresAt?: unknown;
     };
     if (
       typeof parsed.asset !== "string" ||
       typeof parsed.amount !== "string" ||
       typeof parsed.description !== "string"
     ) {
-      return { known: false };
+      return { known: false, expired: false };
     }
     if (parsed.asset.length === 0 || parsed.amount.length === 0) {
-      return { known: false };
+      return { known: false, expired: false };
     }
     return {
       known: true,
@@ -174,8 +192,9 @@ function parseInvoiceRead(text: string): InvoiceRead {
       amount: parsed.amount,
       description: parsed.description,
       addressReveal: parsed.addressReveal !== false,
+      expiresAt: parseExpiresAt(parsed.expiresAt),
     };
   } catch {
-    return { known: false };
+    return { known: false, expired: false };
   }
 }

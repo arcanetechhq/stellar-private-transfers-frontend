@@ -17,13 +17,17 @@ type FormState = {
   amount: string;
   description: string;
   addressReveal: boolean;
+  expiresInDays: number;
 };
+
+const DEFAULT_EXPIRES_IN_DAYS = 7;
 
 const EMPTY: FormState = {
   asset: "",
   amount: "",
   description: "",
   addressReveal: true,
+  expiresInDays: DEFAULT_EXPIRES_IN_DAYS,
 };
 
 function invoiceAssets(assets: AssetWithTrustline[]): AssetWithTrustline[] {
@@ -95,6 +99,8 @@ export function useCreateInvoiceForm() {
     setForm((current) => ({ ...current, description }));
   const setAddressReveal = (addressReveal: boolean) =>
     setForm((current) => ({ ...current, addressReveal }));
+  const setExpiresInDays = (expiresInDays: number) =>
+    setForm((current) => ({ ...current, expiresInDays }));
 
   const submit = async (): Promise<void> => {
     if (submitting) {
@@ -129,6 +135,7 @@ export function useCreateInvoiceForm() {
     setAmount,
     setDescription,
     setAddressReveal,
+    setExpiresInDays,
     submit,
     submitting,
     canSubmit,

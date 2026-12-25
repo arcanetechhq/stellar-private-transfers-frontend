@@ -1,6 +1,7 @@
 import { useWalletPrivateAddress } from "@/features/register-private-address";
 import { i18n } from "@/shared/config/i18n-instance";
 import type { InvoiceRead } from "@/shared/lib/invoice/invoice-api";
+import { stroopsToAmountInputString } from "@/shared/lib/stellar/stroops";
 import { ordinaryUnregisteredNotice } from "@/shared/lib/transfer/ordinary-unregistered-notice";
 import type { AddressRevealChoice } from "./address-reveal-choice";
 import type { InvoicePayGate, InvoicePaySource } from "./invoice-pay-gate";
@@ -34,6 +35,9 @@ export type InvoicePayModel = {
   payerPayments: InvoicePayerPaymentsView;
   unregisteredNotice?: { title: string; description: string };
   onPay: () => Promise<void>;
+  balanceDisplay: string;
+  balanceReady: boolean;
+  balanceLabel: string;
 };
 
 type KnownInvoice = Extract<InvoiceRead, { known: true }>;
@@ -128,5 +132,13 @@ export function useInvoicePay(input: {
         ? ordinaryUnregisteredNotice()
         : undefined,
     onPay,
+    balanceDisplay: selectedAsset
+      ? stroopsToAmountInputString(selectedAsset.balanceStroops)
+      : "",
+    balanceReady: selectedPay.balancesReady && Boolean(selectedAsset),
+    balanceLabel: i18n.t(
+      session.selectedSource === "public" ? "publicBalance" : "privateBalance",
+      { ns: "paymentLinks" },
+    ),
   };
 }
