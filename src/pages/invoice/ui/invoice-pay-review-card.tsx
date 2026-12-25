@@ -2,8 +2,6 @@ import { Info, Loader2, LockKeyhole, Share2 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCatalogAssetIdentity } from "@/entities/asset";
-import { selectWalletPublicKey } from "@/entities/wallet";
-import { useAppSelector } from "@/store";
 import { useInvoicePay } from "../model/use-invoice-pay";
 import { ShareDialog } from "./details";
 import { InvoicePayReviewRows } from "./invoice-pay-review-rows";
@@ -123,12 +121,12 @@ export function PayReviewCard(properties: {
   asset: string;
   description: string;
   addressReveal: boolean;
+  accountAddress: string;
   expiresAt: string | undefined;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
   const identity = useCatalogAssetIdentity(properties.asset);
   const ticker = identity.ticker || properties.asset;
-  const walletAddress = useAppSelector(selectWalletPublicKey);
   const model = useInvoicePay({
     invoiceId: properties.invoiceId,
     invoice: {
@@ -137,6 +135,7 @@ export function PayReviewCard(properties: {
       amount: properties.amount,
       description: properties.description,
       addressReveal: properties.addressReveal,
+      accountAddress: properties.accountAddress,
       expiresAt: properties.expiresAt,
     },
   });
@@ -154,8 +153,8 @@ export function PayReviewCard(properties: {
         ticker={ticker}
         description={properties.description}
         addressReveal={properties.addressReveal}
+        accountAddress={properties.accountAddress}
         expiresAt={properties.expiresAt}
-        walletAddress={walletAddress}
         model={model}
         paidUrl={paidUrl}
         onShare={() => {
@@ -181,8 +180,8 @@ function PayReviewCardBody(properties: {
   ticker: string;
   description: string;
   addressReveal: boolean;
+  accountAddress: string;
   expiresAt: string | undefined;
-  walletAddress: string | undefined;
   model: ReturnType<typeof useInvoicePay>;
   paidUrl: string | undefined;
   onShare: () => void;
@@ -192,7 +191,9 @@ function PayReviewCardBody(properties: {
     <div className="send-money-card" data-testid="invoice-pay-panel">
       <div className="send-review-modal__summary">
         <div>
-          <p className="send-review-modal__eyebrow">{properties.recipientGets}</p>
+          <p className="send-review-modal__eyebrow">
+            {properties.recipientGets}
+          </p>
           <p className="send-review-modal__amount">
             {properties.amount} {properties.ticker}
           </p>
@@ -202,10 +203,9 @@ function PayReviewCardBody(properties: {
         amount={properties.amount}
         ticker={properties.ticker}
         description={properties.description}
-        addressReveal={properties.addressReveal}
+        recipient={properties.accountAddress}
         expiresAt={properties.expiresAt}
         invoiceLoading={false}
-        walletAddress={properties.walletAddress}
         feeDisplay={properties.model.feeDisplay}
         balanceDisplay={properties.model.balanceDisplay}
         balanceReady={properties.model.balanceReady}

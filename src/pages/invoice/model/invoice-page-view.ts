@@ -9,6 +9,7 @@ export type InvoicePageView =
       amount: string;
       description: string;
       addressReveal: boolean;
+      accountAddress: string;
       expiresAt: string | undefined;
     };
 
@@ -24,6 +25,7 @@ export function invoicePageView(read: InvoiceRead): InvoicePageView {
     amount: read.amount,
     description: read.description,
     addressReveal: read.addressReveal,
+    accountAddress: read.accountAddress,
     expiresAt: read.expiresAt,
   };
 }

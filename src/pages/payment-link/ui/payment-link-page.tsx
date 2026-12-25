@@ -1,63 +1,11 @@
-import { Check, Link2Off } from "lucide-react";
+import { Link2Off } from "lucide-react";
 import React from "react";
 import { useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useReadPaymentLink } from "../model/use-read-payment-link";
-import type { InvoiceReceiptPage } from "../model/private-payment-link-view";
-import { useCatalogAssetIdentity } from "@/entities/asset";
-import { PaymentTicket } from "@/shared/ui/payment-composer";
 import Arcn from "@/shared/assets/logo-arcn";
-import { shortenStellarAddress } from "@/shared/lib/shorten-stellar-address";
+import { InvoiceReceipt } from "./invoice-receipt";
 import "@/shared/styles/payment-links.css";
-
-const AMOUNT_FRACTION_DIGITS = 2;
-
-function formatReceiptAmount(amount: string): string {
-  const [whole, fraction = ""] = amount.split(".");
-  return (
-    BigInt(whole || "0").toLocaleString("en-US") +
-    "." +
-    fraction.padEnd(AMOUNT_FRACTION_DIGITS, "0")
-  );
-}
-
-function ReceiptDetails(properties: {
-  view: InvoiceReceiptPage;
-}): React.JSX.Element {
-  const { t: translate } = useTranslation("invoice");
-  const { t: translateLinks } = useTranslation("paymentLinks");
-  const identity = useCatalogAssetIdentity(properties.view.asset);
-  const sender = properties.view.revealedAccountAddress
-    ? shortenStellarAddress(properties.view.revealedAccountAddress)
-    : translateLinks("unknownSender");
-  return (
-    <div data-testid="invoice-receipt">
-      <PaymentTicket
-        label={translateLinks("receipt")}
-        identity={
-          properties.view.revealedAccountAddress ? (
-            <span data-testid="receipt-revealed-address">{sender}</span>
-          ) : (
-            <span>{sender}</span>
-          )
-        }
-        amountLabel={translateLinks("amountPaid")}
-        formattedAmount={formatReceiptAmount(properties.view.amount)}
-        assetId={identity.ticker || properties.view.asset}
-        amountTestId="receipt-amount"
-      >
-        <span data-testid="receipt-asset">
-          {identity.ticker || properties.view.asset}
-        </span>
-      </PaymentTicket>
-      {properties.view.addressWarning ? (
-        <p data-testid="receipt-address-warning" role="status">
-          {translate("addressNotConfirmed")}
-        </p>
-      ) : undefined}
-    </div>
-  );
-}
 
 function UnknownReceipt(): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
@@ -124,17 +72,7 @@ function ReceiptBody(properties: {
   const { t: translate } = useTranslation("invoice");
   const { view } = properties;
   if (view.heading === "Receipt") {
-    return (
-      <>
-        <div className="pl-confirmed pl-success" role="status">
-          <span>
-            <Check size={25} />
-          </span>
-          <h1>{translate("receipt")}</h1>
-        </div>
-        <ReceiptDetails view={view} />
-      </>
-    );
+    return <InvoiceReceipt view={view} />;
   }
   if (view.heading === "escrow note") {
     return (

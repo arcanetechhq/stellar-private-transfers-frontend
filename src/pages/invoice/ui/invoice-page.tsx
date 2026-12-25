@@ -18,10 +18,9 @@ function ConfirmLoadingCard(): React.JSX.Element {
         amount=""
         ticker=""
         description=""
-        addressReveal={false}
+        recipient=""
         expiresAt={undefined}
         invoiceLoading
-        walletAddress={undefined}
         feeDisplay=""
         balanceDisplay=""
         balanceReady={false}
@@ -47,6 +46,7 @@ function ConfirmBody(properties: { invoiceId: string }): React.JSX.Element {
       asset={view.asset}
       description={view.description}
       addressReveal={view.addressReveal}
+      accountAddress={view.accountAddress}
       expiresAt={view.expiresAt}
     />
   );

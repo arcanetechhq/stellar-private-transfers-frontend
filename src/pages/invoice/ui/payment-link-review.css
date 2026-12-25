@@ -39,7 +39,7 @@
     gap: var(--space-1);
   }
 
-  .payment-link-review .send-review-detail-row span:last-child {
+  .payment-link-review .send-review-detail-row > :last-child {
     justify-self: start;
     text-align: left;
   }

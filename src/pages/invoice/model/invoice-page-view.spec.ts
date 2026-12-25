@@ -12,6 +12,7 @@ function expectKnownInvoiceShowsTheThreeFieldsAndNoAccount(): void {
     amount: AMOUNT,
     description: DESCRIPTION,
     addressReveal: true,
+    accountAddress: "GPAYEEACCOUNT",
     expiresAt: EXPIRES_AT,
   });
 
@@ -21,9 +22,9 @@ function expectKnownInvoiceShowsTheThreeFieldsAndNoAccount(): void {
     amount: AMOUNT,
     description: DESCRIPTION,
     addressReveal: true,
+    accountAddress: "GPAYEEACCOUNT",
     expiresAt: EXPIRES_AT,
   });
-  expect(view).not.toHaveProperty("accountAddress");
   expect(view).not.toHaveProperty("privateAddress");
 }
 
@@ -34,6 +35,7 @@ function expectEmptyDescriptionIsKept(): void {
     amount: AMOUNT,
     description: "",
     addressReveal: true,
+    accountAddress: "GPAYEEACCOUNT",
     expiresAt: undefined,
   });
 
@@ -43,6 +45,7 @@ function expectEmptyDescriptionIsKept(): void {
     amount: AMOUNT,
     description: "",
     addressReveal: true,
+    accountAddress: "GPAYEEACCOUNT",
     expiresAt: undefined,
   });
 }
@@ -67,10 +70,13 @@ function expectExpiredInvoiceShowsTheExpiredHeadingOnly(): void {
 
 describe("invoicePageView", () => {
   it(
-    "shows asset, amount and description for a known invoice, and no account",
+    "shows asset, amount, description and payee account for a known invoice",
     expectKnownInvoiceShowsTheThreeFieldsAndNoAccount,
   );
-  it("keeps an empty description as the invoice description", expectEmptyDescriptionIsKept);
+  it(
+    "keeps an empty description as the invoice description",
+    expectEmptyDescriptionIsKept,
+  );
   it(
     "shows only the unknown heading when the read was refused",
     expectUnknownInvoiceShowsTheUnknownHeadingOnly,

@@ -117,6 +117,7 @@ async function expectReadReturnsTheThreeFieldsAndNoAccount(): Promise<void> {
       asset: ASSET,
       amount: AMOUNT,
       description: DESCRIPTION,
+      accountAddress: ACCOUNT,
       expiresAt: EXPIRES_AT,
     }),
   });
@@ -133,6 +134,7 @@ async function expectReadReturnsTheThreeFieldsAndNoAccount(): Promise<void> {
     amount: AMOUNT,
     description: DESCRIPTION,
     addressReveal: true,
+    accountAddress: ACCOUNT,
     expiresAt: EXPIRES_AT,
   });
   expect(captured.requests).toHaveLength(1);
@@ -149,6 +151,7 @@ async function expectReadKeepsEmptyDescription(): Promise<void> {
       asset: ASSET,
       amount: AMOUNT,
       description: "",
+      accountAddress: ACCOUNT,
     }),
   });
 
@@ -164,6 +167,7 @@ async function expectReadKeepsEmptyDescription(): Promise<void> {
     amount: AMOUNT,
     description: "",
     addressReveal: true,
+    accountAddress: ACCOUNT,
     expiresAt: undefined,
   });
 }
@@ -227,7 +231,7 @@ describe("Seam: invoice http", () => {
     expectCreateErrorsWhenServerRefuses,
   );
   it(
-    "reads the asset, amount and description with no account",
+    "reads the asset, amount, description and payee account",
     expectReadReturnsTheThreeFieldsAndNoAccount,
   );
   it("keeps an empty description on read", expectReadKeepsEmptyDescription);

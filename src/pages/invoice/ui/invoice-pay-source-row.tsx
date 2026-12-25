@@ -13,10 +13,12 @@ export function InvoicePaySourceRow(input: {
   selectedSource: InvoicePaySource;
   lock: "idle" | "locked";
   onSelectSource: (source: InvoicePaySource) => void;
-}): React.JSX.Element {
+}): React.JSX.Element | undefined {
   const { t: translate } = useTranslation("paymentLinks");
-  const offered =
-    input.gate.source === "none" ? [] : input.gate.offeredSources;
+  if (input.gate.source === "none") {
+    return undefined;
+  }
+  const offered = input.gate.offeredSources;
   return (
     <div
       className="invoice-source-segmented"

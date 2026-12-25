@@ -89,6 +89,7 @@ export function useInvoicePay(input: {
   const selectedAsset = selectedPay.asset;
   const { gate, feeDisplay } = useInvoicePayGate({
     amount: input.invoice.amount,
+    invoiceAsset: input.invoice.asset,
     hasPrivateAddress,
     selectedSource: session.selectedSource,
     selectedAsset,

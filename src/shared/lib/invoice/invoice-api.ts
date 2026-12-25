@@ -6,6 +6,7 @@ export type InvoiceRead =
       amount: string;
       description: string;
       addressReveal: boolean;
+      accountAddress: string;
       expiresAt: string | undefined;
     };
 
@@ -174,16 +175,22 @@ function parseInvoiceRead(text: string): InvoiceRead {
       amount?: unknown;
       description?: unknown;
       addressReveal?: unknown;
+      accountAddress?: unknown;
       expiresAt?: unknown;
     };
     if (
       typeof parsed.asset !== "string" ||
       typeof parsed.amount !== "string" ||
-      typeof parsed.description !== "string"
+      typeof parsed.description !== "string" ||
+      typeof parsed.accountAddress !== "string"
     ) {
       return { known: false, expired: false };
     }
-    if (parsed.asset.length === 0 || parsed.amount.length === 0) {
+    if (
+      parsed.asset.length === 0 ||
+      parsed.amount.length === 0 ||
+      parsed.accountAddress.length === 0
+    ) {
       return { known: false, expired: false };
     }
     return {
@@ -192,6 +199,7 @@ function parseInvoiceRead(text: string): InvoiceRead {
       amount: parsed.amount,
       description: parsed.description,
       addressReveal: parsed.addressReveal !== false,
+      accountAddress: parsed.accountAddress,
       expiresAt: parseExpiresAt(parsed.expiresAt),
     };
   } catch {

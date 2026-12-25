@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { isStellarTestnet } from "@/features/wallet-onboarding";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { shortenStellarAddress } from "@/shared/lib/shorten-stellar-address";
-import { formatInvoiceExpiry } from "../lib/format-invoice-expiry";
+import { formatInvoiceExpiry } from "@/shared/lib/invoice/format-invoice-expiry";
 
 function ReviewValue(properties: {
   loading: boolean;
@@ -11,7 +11,7 @@ function ReviewValue(properties: {
   testId?: string;
 }): React.JSX.Element {
   if (properties.loading) {
-    return <Skeleton className="h-4 w-24" />;
+    return <Skeleton className="h-4 w-24 justify-self-end" />;
   }
   return (
     <span {...(properties.testId ? { "data-testid": properties.testId } : {})}>
@@ -52,22 +52,18 @@ export function InvoicePayReviewRows(properties: {
   amount: string;
   ticker: string;
   description: string;
-  addressReveal: boolean;
+  recipient: string;
   expiresAt: string | undefined;
   invoiceLoading: boolean;
-  walletAddress: string | undefined;
   feeDisplay: string;
   balanceDisplay: string;
   balanceReady: boolean;
   balanceLabel: string;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
-  const revealedSender = properties.walletAddress
-    ? shortenStellarAddress(properties.walletAddress)
+  const recipient = properties.recipient
+    ? shortenStellarAddress(properties.recipient)
     : "";
-  const sender = properties.addressReveal
-    ? revealedSender
-    : translate("unknownSender");
   const expiry = properties.expiresAt
     ? formatInvoiceExpiry(properties.expiresAt)
     : translate("noExpiry");
@@ -104,11 +100,11 @@ export function InvoicePayReviewRows(properties: {
         />
       </div>
       <div className="send-review-detail-row">
-        <span>{translate("sender")}</span>
+        <span>{translate("recipientLabel")}</span>
         <ReviewValue
-          loading={properties.invoiceLoading}
-          value={sender}
-          testId="invoice-pay-sender"
+          loading={properties.invoiceLoading || !recipient}
+          value={recipient}
+          testId="invoice-pay-recipient"
         />
       </div>
       <ExpiryAndFeeRows

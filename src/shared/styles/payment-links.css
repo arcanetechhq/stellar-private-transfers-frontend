@@ -129,15 +129,15 @@
 .invoice-source-segmented__track {
   display: inline-flex;
   padding: 3px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-mid);
+  border-radius: var(--radius-4);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-high);
 }
 .invoice-source-segmented__option {
   min-height: 32px;
   padding: 4px 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-3);
   background: transparent;
   color: var(--text-muted);
 }

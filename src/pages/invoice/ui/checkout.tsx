@@ -13,7 +13,7 @@ import {
 import Arcn from "@/shared/assets/logo-arcn";
 import { invoicePageView } from "../model/invoice-page-view";
 import { useInvoiceRead } from "../lib/use-invoice-read";
-import { formatInvoiceExpiry } from "../lib/format-invoice-expiry";
+import { formatInvoiceExpiry } from "@/shared/lib/invoice/format-invoice-expiry";
 import { InvoiceStatusPage } from "./invoice-status-page";
 import { PaymentSummary } from "./summary";
 import "@/shared/styles/payment-links.css";

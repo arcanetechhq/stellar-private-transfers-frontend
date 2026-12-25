@@ -9,7 +9,7 @@ import {
 } from "@/shared/ui/dialog";
 import { useCatalogAssetIdentity } from "@/entities/asset";
 import { formatInvoiceAmount } from "../lib/format-invoice-amount";
-import { formatInvoiceExpiry } from "../lib/format-invoice-expiry";
+import { formatInvoiceExpiry } from "@/shared/lib/invoice/format-invoice-expiry";
 import { ShareLink } from "./share";
 
 export function ShareDialog(properties: {
