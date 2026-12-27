@@ -95,18 +95,41 @@ function ReceiptMeta(properties: {
   );
 }
 
-export function InvoiceReceipt(properties: {
+function InvoiceReceiptBody(properties: {
   view: InvoiceReceiptPage;
+  expiresAt: string | undefined;
 }): React.JSX.Element {
-  const expiresAt = useInvoiceExpiry(properties.view.invoiceId);
   return (
     <>
       <InvoicePaidBanner />
       <ReceiptTicket view={properties.view} />
       <ReceiptMeta
         paymentLinkId={properties.view.paymentLinkId}
-        expiresAt={expiresAt}
+        expiresAt={properties.expiresAt}
       />
     </>
   );
+}
+
+function InvoiceReceiptFromNetwork(properties: {
+  view: InvoiceReceiptPage;
+}): React.JSX.Element {
+  const expiresAt = useInvoiceExpiry(properties.view.invoiceId);
+  return <InvoiceReceiptBody view={properties.view} expiresAt={expiresAt} />;
+}
+
+export function InvoiceReceipt(properties: {
+  view: InvoiceReceiptPage;
+  expiresAt?: string;
+  expiryFromFile?: boolean;
+}): React.JSX.Element {
+  if (properties.expiryFromFile) {
+    return (
+      <InvoiceReceiptBody
+        view={properties.view}
+        expiresAt={properties.expiresAt}
+      />
+    );
+  }
+  return <InvoiceReceiptFromNetwork view={properties.view} />;
 }

@@ -110,6 +110,7 @@ function PayReviewShare(properties: {
         urlTestId="invoice-payment-link-url"
         qrTestId="invoice-payment-link-qr"
         cardTestId="invoice-payer-payment-link"
+        downloadReceipt
       />
     </ShareDialog>
   );

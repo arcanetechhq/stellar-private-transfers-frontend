@@ -1,10 +1,13 @@
 import { Link2Off } from "lucide-react";
-import React from "react";
+import React, { useState } from "react";
 import { useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useReadPaymentLink } from "../model/use-read-payment-link";
+import { verifiedInvoiceReceiptView } from "../model/verified-invoice-receipt-view";
+import type { InvoiceReceiptJson } from "@/shared/lib/invoice/invoice-receipt-json";
 import Arcn from "@/shared/assets/logo-arcn";
 import { InvoiceReceipt } from "./invoice-receipt";
+import { ReceiptFilePicker } from "./receipt-file";
 import "@/shared/styles/payment-links.css";
 
 function UnknownReceipt(): React.JSX.Element {
@@ -61,16 +64,48 @@ function EscrowNoteBody(properties: {
   );
 }
 
+function UnknownLinkBody(properties: {
+  busy: boolean;
+  readNote: () => Promise<void>;
+}): React.JSX.Element {
+  const { t: translateTransfer } = useTranslation("transfer");
+  return (
+    <>
+      <UnknownReceipt />
+      <button
+        type="button"
+        className="pl-secondary"
+        data-testid="read-payment-link"
+        disabled={properties.busy}
+        onClick={() => {
+          void properties.readNote();
+        }}
+      >
+        {translateTransfer("readPrivateNote")}
+      </button>
+    </>
+  );
+}
+
 function ReceiptBody(properties: {
   view: ReturnType<typeof useReadPaymentLink>["view"];
   busy: boolean;
   receiveError: string | undefined;
   readNote: () => Promise<void>;
   receiveNote: () => Promise<void>;
+  verified: InvoiceReceiptJson | undefined;
 }): React.JSX.Element {
-  const { t: translateTransfer } = useTranslation("transfer");
   const { t: translate } = useTranslation("invoice");
   const { view } = properties;
+  if (properties.verified) {
+    return (
+      <InvoiceReceipt
+        view={verifiedInvoiceReceiptView(properties.verified)}
+        expiresAt={properties.verified.invoice.expiresAt}
+        expiryFromFile
+      />
+    );
+  }
   if (view.heading === "Receipt") {
     return <InvoiceReceipt view={view} />;
   }
@@ -107,26 +142,15 @@ function ReceiptBody(properties: {
     );
   }
   return (
-    <>
-      <UnknownReceipt />
-      <button
-        type="button"
-        className="pl-secondary"
-        data-testid="read-payment-link"
-        disabled={properties.busy}
-        onClick={() => {
-          void properties.readNote();
-        }}
-      >
-        {translateTransfer("readPrivateNote")}
-      </button>
-    </>
+    <UnknownLinkBody busy={properties.busy} readNote={properties.readNote} />
   );
 }
 
 export function PaymentLinkPage(): React.JSX.Element {
   const { linkId = "" } = useParams();
   const paymentLink = useReadPaymentLink(linkId);
+  const [verified, setVerified] = useState<InvoiceReceiptJson | undefined>();
+  const showVerify = !verified && paymentLink.view.heading === "Unknown link";
   return (
     <main className="pl-public" data-testid="payment-link-page">
       <div className="pl-checkout">
@@ -140,8 +164,12 @@ export function PaymentLinkPage(): React.JSX.Element {
             receiveError={paymentLink.receiveError}
             readNote={paymentLink.readNote}
             receiveNote={paymentLink.receiveNote}
+            verified={verified}
           />
         </div>
+        {showVerify ? (
+          <ReceiptFilePicker paymentLinkId={linkId} onVerified={setVerified} />
+        ) : undefined}
       </div>
     </main>
   );

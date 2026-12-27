@@ -145,6 +145,7 @@ async function presentRegisteredPublicPaymentLink(input: {
         nullifier: "",
         userData,
         sealedNote: sealed,
+        transactionId: input.txId,
         createPaymentLink: input.payment.createPaymentLink,
         outgoingRecords: input.payment.outgoingRecords,
         invoiceOutgoing: input.payment.invoiceOutgoing,
