@@ -9,7 +9,7 @@ const packageJson = JSON.parse(
 };
 
 describe("privacy SDK dependency range", () => {
-  it("depends on privacy-sdk-stellar 0.10.0 so install pulls zk-sdk 0.17.0", () => {
+  it("depends on privacy-sdk-stellar 0.10.0 so install pulls zk-sdk 0.17.1", () => {
     expect(packageJson.dependencies?.["@arcanetech/privacy-sdk-stellar"]).toBe(
       "0.10.0",
     );
