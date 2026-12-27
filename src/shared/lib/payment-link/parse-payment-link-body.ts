@@ -9,24 +9,30 @@ function optionalNonEmptyString(value: unknown): string | undefined {
   return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
-function invoiceReceiptFields(body: {
-  invoiceId?: unknown;
-  revealedAccountAddress?: unknown;
-  asset?: unknown;
-  amount?: unknown;
-}): InvoiceReceiptFields {
-  const invoiceId = optionalNonEmptyString(body.invoiceId);
-  const revealedAccountAddress = optionalNonEmptyString(
-    body.revealedAccountAddress,
-  );
-  const asset = optionalNonEmptyString(body.asset);
-  const amount = optionalNonEmptyString(body.amount);
-  return {
-    ...(invoiceId ? { invoiceId } : {}),
-    ...(revealedAccountAddress ? { revealedAccountAddress } : {}),
-    ...(asset ? { asset } : {}),
-    ...(amount ? { amount } : {}),
-  };
+const RECEIPT_FIELD_KEYS = [
+  "invoiceId",
+  "revealedAccountAddress",
+  "asset",
+  "amount",
+  "transactionId",
+  "receiptCommitment",
+  "passageId",
+  "payerPrivateAddress",
+  "payerBindingMessage",
+  "payerBindingSignature",
+] as const;
+
+function invoiceReceiptFields(
+  body: Record<string, unknown>,
+): InvoiceReceiptFields {
+  const fields: InvoiceReceiptFields = {};
+  for (const key of RECEIPT_FIELD_KEYS) {
+    const value = optionalNonEmptyString(body[key]);
+    if (value) {
+      fields[key] = value;
+    }
+  }
+  return fields;
 }
 
 function parseEscrowNote(body: {
@@ -48,7 +54,7 @@ function parseEscrowNote(body: {
     kind: ESCROW_NOTE_KIND,
     nonce: body.nonce,
     transactionId: body.transactionId,
-    ...invoiceReceiptFields(body),
+    ...invoiceReceiptFields(body as Record<string, unknown>),
   };
 }
 
@@ -77,7 +83,7 @@ function parsePrivateNote(
     ephemeralX: body.ephemeralX,
     ephemeralY: body.ephemeralY,
     commitment: body.commitment,
-    ...invoiceReceiptFields(body),
+    ...invoiceReceiptFields(body as Record<string, unknown>),
   };
 }
 

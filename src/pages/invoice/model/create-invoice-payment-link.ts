@@ -1,6 +1,7 @@
 import {
   ESCROW_NOTE_KIND,
   PRIVATE_NOTE_KIND,
+  type InvoicePayerBindingFields,
 } from "@/shared/lib/payment-link/payment-link-api";
 import type { OutgoingRecordStore } from "@/shared/lib/payment-link/outgoing-record";
 import type { SealedPrivateNote } from "@/shared/lib/payment-link/sealed-private-note";
@@ -9,6 +10,7 @@ import {
   paymentLinkTransferFields,
 } from "@/shared/lib/payment-link/payment-app-origin";
 import type { InvoiceOutgoingPaymentsStore } from "./invoice-outgoing-payments";
+import { invoicePaymentLinkBinding } from "./invoice-payment-link-binding";
 import type { InvoicePaymentNoteUserData } from "./invoice-payment-note-user-data";
 
 export type InvoiceEscrowPaymentLinkNote = {
@@ -20,7 +22,7 @@ export type InvoiceEscrowPaymentLinkNote = {
   asset?: string;
   amount?: string;
   revealedAccountAddress?: string;
-};
+} & InvoicePayerBindingFields;
 
 export type CreateInvoicePaymentLinkInput = {
   invoiceId: string;
@@ -39,10 +41,12 @@ export type CreateInvoicePaymentLinkInput = {
       revealedAccountAddress?: string;
       asset: string;
       amount: string;
-    },
+      transactionId?: string;
+    } & InvoicePayerBindingFields,
   ) => Promise<{ linkId: string }>;
   outgoingRecords: OutgoingRecordStore;
   invoiceOutgoing: InvoiceOutgoingPaymentsStore;
+  transactionId?: string;
 };
 
 export type CreateInvoiceEscrowPaymentLinkInput = {
@@ -93,9 +97,14 @@ export async function createInvoicePaymentLinkAfterOrdinaryTransfer(
     invoiceId: input.invoiceId,
     asset: input.asset,
     amount: input.amount,
+    ...(input.transactionId ? { transactionId: input.transactionId } : {}),
     ...(input.userData.revealedAccountAddress
       ? { revealedAccountAddress: input.userData.revealedAccountAddress }
       : {}),
+    ...invoicePaymentLinkBinding({
+      invoiceId: input.invoiceId,
+      revealedAccountAddress: input.userData.revealedAccountAddress,
+    }),
     ...input.sealedNote,
   });
   const paymentLinkUrl = paymentLinkToPassOn({
@@ -139,6 +148,10 @@ export async function createInvoicePaymentLinkAfterEscrowSend(
     ...(input.userData.revealedAccountAddress
       ? { revealedAccountAddress: input.userData.revealedAccountAddress }
       : {}),
+    ...invoicePaymentLinkBinding({
+      invoiceId: input.invoiceId,
+      revealedAccountAddress: input.userData.revealedAccountAddress,
+    }),
   });
   const paymentLinkUrl = paymentLinkToPassOn({
     origin: input.appOrigin,

@@ -48,6 +48,8 @@ async function expectEscrowReceiptHidesAddressUntilOpenableAndDoesNotReceive(): 
     heading: "Receipt",
     asset: ASSET,
     amount: "40",
+    invoiceId: INVOICE_ID,
+    paymentLinkId: LINK_ID,
     revealedAccountAddress: PAYER,
     showRead: false,
     showReceive: false,

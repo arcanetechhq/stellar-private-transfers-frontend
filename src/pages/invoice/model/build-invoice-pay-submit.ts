@@ -6,6 +6,7 @@ type SubmitDispatch = ReturnType<typeof useAppDispatch>;
 
 export function buildInvoicePaySubmit(input: {
   dispatch: SubmitDispatch;
+  invoiceId: string;
   ensureWalletPrivateAddress: () => Promise<string>;
   ensureWalletScalar: () => Promise<string>;
 }): InvoicePrivatePaymentSubmit {
@@ -15,7 +16,7 @@ export function buildInvoicePaySubmit(input: {
       throw new Error("Invoice payment note user data is required.");
     }
     const stpl1 = await input.ensureWalletPrivateAddress();
-    await input.ensureWalletScalar();
+    const spendScalarHex = await input.ensureWalletScalar();
     const result = await input
       .dispatch(
         submitConfidentialTransferThunk({
@@ -24,6 +25,11 @@ export function buildInvoicePaySubmit(input: {
           assetId: arguments_.assetId,
           tokenContractRaw: arguments_.tokenContractRaw,
           amountDisplay: arguments_.amountDisplay,
+          invoicePayment: {
+            invoiceId: input.invoiceId,
+            spendScalarHex,
+            payerPrivateAddress: stpl1,
+          },
         }),
       )
       .unwrap();

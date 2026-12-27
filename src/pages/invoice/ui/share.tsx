@@ -1,7 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Check, Copy, ExternalLink, Share2 } from "lucide-react";
+import { Check, Copy, ExternalLink, FileDown, Share2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PaymentQrCode } from "@/shared/ui/payment-qr-code";
+import {
+  downloadPaidInvoiceReceipt,
+  paymentLinkIdFromUrl,
+} from "../lib/download-paid-invoice-receipt";
 
 const FEEDBACK_MS = 2000;
 
@@ -44,11 +48,43 @@ export function CopyLink(properties: {
   );
 }
 
+function DownloadReceipt(properties: { url: string }): React.JSX.Element {
+  const { t: translate } = useTranslation("paymentLinks");
+  const [failed, setFailed] = useState(false);
+  const label = translate("downloadReceipt");
+  return (
+    <>
+      <button
+        type="button"
+        className="pl-secondary"
+        data-testid="invoice-receipt-download"
+        title={label}
+        aria-label={label}
+        onClick={() => {
+          try {
+            downloadPaidInvoiceReceipt(paymentLinkIdFromUrl(properties.url));
+            setFailed(false);
+          } catch {
+            setFailed(true);
+          }
+        }}
+      >
+        <FileDown size={16} />
+        {label}
+      </button>
+      {failed ? (
+        <p role="alert">{translate("receiptSaveError")}</p>
+      ) : undefined}
+    </>
+  );
+}
+
 export function ShareLink(properties: {
   url: string;
   urlTestId: string;
   qrTestId: string;
   cardTestId: string;
+  downloadReceipt?: boolean;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
   const field = useRef<HTMLInputElement>(null);
@@ -118,6 +154,9 @@ export function ShareLink(properties: {
           <ExternalLink size={16} />
           {translate("open")}
         </a>
+        {properties.downloadReceipt ? (
+          <DownloadReceipt url={properties.url} />
+        ) : undefined}
       </div>
     </div>
   );

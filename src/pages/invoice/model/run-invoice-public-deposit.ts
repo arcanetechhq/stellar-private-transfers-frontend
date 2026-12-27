@@ -4,6 +4,7 @@ import { prepareSdkDeposit } from "@/shared/lib/privacy-sdk/execute-sdk-deposit.
 import { displayAmountToStroops } from "@/shared/lib/stellar/stroops.js";
 import { routePreparedTransact } from "@/shared/lib/protocol-relay";
 import { getPrivacySdkClientOrThrow } from "@/shared/lib/privacy-sdk/transact-context.js";
+import { bindInvoicePaymentFromPrepared } from "@/shared/lib/invoice/bind-invoice-payment";
 
 export async function resolvePayeeDepositTargetForInvoice(input: {
   payeeAccountAddress: string;
@@ -34,10 +35,13 @@ export async function resolvePayeePrivateAddressForInvoice(input: {
 
 export async function submitInvoicePublicDeposit(input: {
   dispatch: AppDispatch;
+  invoiceId: string;
   payeePrivateAddress: string;
   payerAccountAddress: string;
   assetId: string;
   amountDisplay: number;
+  ensureWalletPrivateAddress: () => Promise<string>;
+  ensureWalletScalar: () => Promise<string>;
 }): Promise<{ txId: string; recipientCommitment: string }> {
   const payeePrivateAddress = input.payeePrivateAddress.trim();
   if (!payeePrivateAddress) {
@@ -48,6 +52,15 @@ export async function submitInvoicePublicDeposit(input: {
     privateAddress: payeePrivateAddress,
     assetId: input.assetId,
     amountStroops: displayAmountToStroops(input.amountDisplay),
+  });
+  const payerPrivateAddress = await input.ensureWalletPrivateAddress();
+  const spendScalarHex = await input.ensureWalletScalar();
+  await bindInvoicePaymentFromPrepared({
+    invoiceId: input.invoiceId,
+    owner: input.payerAccountAddress,
+    prepared: preparedOperation.prepared,
+    spendScalarHex,
+    payerPrivateAddress,
   });
   const routed = await routePreparedTransact({
     ports: bindDepositRelayPorts({

@@ -988,7 +988,7 @@
   line-height: 24px;
 }
 
-.send-review-detail-row span:last-child {
+.send-review-detail-row > :last-child {
   justify-self: end;
   color: var(--text);
   font-size: 16px;

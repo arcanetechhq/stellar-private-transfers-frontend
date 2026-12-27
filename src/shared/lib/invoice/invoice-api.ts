@@ -1,12 +1,19 @@
 export type InvoiceRead =
-  | { known: false }
+  | { known: false; expired: boolean }
   | {
       known: true;
       asset: string;
       amount: string;
       description: string;
       addressReveal: boolean;
+      accountAddress: string;
+      expiresAt: string | undefined;
+      signature?: string;
+      time?: string;
+      expiresInDays?: number;
     };
+
+const HTTP_GONE = 410;
 
 export type InvoiceFetch = (
   url: string,
@@ -37,6 +44,7 @@ export function invoiceCreateProofMessage(input: {
   amount: string;
   description: string;
   addressReveal: boolean;
+  expiresInDays: number;
   time: string;
 }): string {
   return [
@@ -46,6 +54,7 @@ export function invoiceCreateProofMessage(input: {
     input.amount,
     input.description,
     input.addressReveal ? "reveal" : "hide",
+    String(input.expiresInDays),
     input.time,
   ].join("\n");
 }
@@ -57,6 +66,7 @@ export async function postInvoice(input: {
   amount: string;
   description: string;
   addressReveal: boolean;
+  expiresInDays: number;
   time: string;
   signature: string;
   fetchInvoice?: InvoiceFetch;
@@ -72,6 +82,7 @@ export async function postInvoice(input: {
         amount: input.amount,
         description: input.description,
         addressReveal: input.addressReveal,
+        expiresInDays: input.expiresInDays,
         time: input.time,
         signature: input.signature,
       }),
@@ -144,10 +155,70 @@ export async function getInvoice(input: {
     `${input.apiBaseUrl}/invoices/${encodeURIComponent(input.invoiceId)}`,
     { method: "GET" },
   );
+  if (response.status === HTTP_GONE) {
+    return { known: false, expired: true };
+  }
   if (!response.ok) {
-    return { known: false };
+    return { known: false, expired: false };
   }
   return parseInvoiceRead(await response.text());
+}
+
+function parseExpiresAt(value: unknown): string | undefined {
+  if (typeof value !== "string" || value.length === 0) {
+    return undefined;
+  }
+  return value;
+}
+
+function optionalProofText(value: unknown): string | undefined {
+  return typeof value === "string" && value.length > 0 ? value : undefined;
+}
+
+function invoiceCreateProofFields(parsed: {
+  signature?: unknown;
+  time?: unknown;
+  expiresInDays?: unknown;
+}): {
+  signature?: string;
+  time?: string;
+  expiresInDays?: number;
+} {
+  const signature = optionalProofText(parsed.signature);
+  const time = optionalProofText(parsed.time);
+  return {
+    ...(signature ? { signature } : {}),
+    ...(time ? { time } : {}),
+    ...(typeof parsed.expiresInDays === "number"
+      ? { expiresInDays: parsed.expiresInDays }
+      : {}),
+  };
+}
+
+function knownInvoiceFields<
+  T extends {
+    asset?: unknown;
+    amount?: unknown;
+    description?: unknown;
+    accountAddress?: unknown;
+  },
+>(
+  parsed: T,
+): parsed is T & {
+  asset: string;
+  amount: string;
+  description: string;
+  accountAddress: string;
+} {
+  return (
+    typeof parsed.asset === "string" &&
+    parsed.asset.length > 0 &&
+    typeof parsed.amount === "string" &&
+    parsed.amount.length > 0 &&
+    typeof parsed.description === "string" &&
+    typeof parsed.accountAddress === "string" &&
+    parsed.accountAddress.length > 0
+  );
 }
 
 function parseInvoiceRead(text: string): InvoiceRead {
@@ -157,16 +228,14 @@ function parseInvoiceRead(text: string): InvoiceRead {
       amount?: unknown;
       description?: unknown;
       addressReveal?: unknown;
+      accountAddress?: unknown;
+      expiresAt?: unknown;
+      signature?: unknown;
+      time?: unknown;
+      expiresInDays?: unknown;
     };
-    if (
-      typeof parsed.asset !== "string" ||
-      typeof parsed.amount !== "string" ||
-      typeof parsed.description !== "string"
-    ) {
-      return { known: false };
-    }
-    if (parsed.asset.length === 0 || parsed.amount.length === 0) {
-      return { known: false };
+    if (!knownInvoiceFields(parsed)) {
+      return { known: false, expired: false };
     }
     return {
       known: true,
@@ -174,8 +243,11 @@ function parseInvoiceRead(text: string): InvoiceRead {
       amount: parsed.amount,
       description: parsed.description,
       addressReveal: parsed.addressReveal !== false,
+      accountAddress: parsed.accountAddress,
+      expiresAt: parseExpiresAt(parsed.expiresAt),
+      ...invoiceCreateProofFields(parsed),
     };
   } catch {
-    return { known: false };
+    return { known: false, expired: false };
   }
 }

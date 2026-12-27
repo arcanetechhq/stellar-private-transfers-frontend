@@ -1,5 +1,6 @@
 import type { SealedPrivateNote } from "./sealed-private-note";
 import { parsePaymentLinkRead } from "./parse-payment-link-body";
+import { invoicePayerBindingFields } from "./invoice-payer-binding-fields";
 
 export { ESCROW_NOTE_KIND, PRIVATE_NOTE_KIND } from "./payment-link-kinds";
 
@@ -8,12 +9,21 @@ export type EscrowPaymentLinkNote = {
   transactionId: string;
 };
 
+export type InvoicePayerBindingFields = {
+  passageId?: string;
+  payerPrivateAddress?: string;
+  payerBindingMessage?: string;
+  payerBindingSignature?: string;
+};
+
 export type InvoiceReceiptFields = {
   invoiceId?: string;
   revealedAccountAddress?: string;
   asset?: string;
   amount?: string;
-};
+  transactionId?: string;
+  receiptCommitment?: string;
+} & InvoicePayerBindingFields;
 
 export type PrivatePaymentLinkRead =
   | { known: false }
@@ -49,8 +59,9 @@ type CreatePrivatePaymentLinkInput = SealedPrivateNote & {
   revealedAccountAddress?: string;
   asset?: string;
   amount?: string;
+  transactionId?: string;
   fetchPaymentLink?: PaymentLinkFetch;
-};
+} & InvoicePayerBindingFields;
 
 type ReadPrivatePaymentLinkInput = {
   apiBaseUrl: string;
@@ -92,7 +103,7 @@ export async function postEscrowPaymentLink(input: {
   asset?: string;
   amount?: string;
   fetchPaymentLink?: PaymentLinkFetch;
-}): Promise<{ linkId: string }> {
+} & InvoicePayerBindingFields): Promise<{ linkId: string }> {
   const response = await paymentLinkFetch(input.fetchPaymentLink)(
     `${input.apiBaseUrl}/payment-links`,
     {
@@ -109,6 +120,7 @@ export async function postEscrowPaymentLink(input: {
           : {}),
         ...(input.asset ? { asset: input.asset } : {}),
         ...(input.amount ? { amount: input.amount } : {}),
+        ...invoicePayerBindingFields(input),
       }),
     },
   );
@@ -136,6 +148,8 @@ export async function postPrivatePaymentLink(
           : {}),
         ...(input.asset ? { asset: input.asset } : {}),
         ...(input.amount ? { amount: input.amount } : {}),
+        ...(input.transactionId ? { transactionId: input.transactionId } : {}),
+        ...invoicePayerBindingFields(input),
       }),
     },
   );

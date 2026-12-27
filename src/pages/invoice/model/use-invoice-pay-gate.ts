@@ -1,7 +1,9 @@
 import { useAppSelector } from "@/store";
+import { useCatalogAsset } from "@/entities/asset";
 import { selectWalletPublicKey } from "@/entities/wallet";
 import { amountInputToStroops } from "@/shared/lib/stellar/stroops.js";
 import { ZERO_STROOPS } from "@/shared/lib/privacy-sdk/constants.js";
+import type { ProtocolFeeKind } from "@/shared/lib/protocol-fee/quote-request.js";
 import {
   invoicePayGate,
   type InvoicePayGate,
@@ -9,7 +11,6 @@ import {
 } from "./invoice-pay-gate";
 import type { SelectedPayAsset } from "./use-invoice-pay-assets";
 import { useQuotedInvoiceFee } from "./use-quoted-fee-for-invoice";
-import type { ProtocolFeeKind } from "@/shared/lib/protocol-fee/quote-request.js";
 
 function feeKindForSource(source: InvoicePaySource): ProtocolFeeKind {
   if (source === "public") {
@@ -18,26 +19,26 @@ function feeKindForSource(source: InvoicePaySource): ProtocolFeeKind {
   return "transfer";
 }
 
-function assetQuoteFields(asset: SelectedPayAsset | undefined) {
+function catalogQuoteFields(catalog: ReturnType<typeof useCatalogAsset>) {
   return {
-    feeAsset: asset?.clientContract,
-    decimals: asset?.decimals,
-    ticker: asset?.assetId?.toUpperCase() ?? "",
-    balanceStroops: asset?.balanceStroops ?? ZERO_STROOPS,
-    assetKnown: Boolean(asset),
+    feeAsset: catalog?.clientContract,
+    decimals: catalog?.decimals,
+    ticker: catalog?.assetId?.toUpperCase() ?? "",
   };
 }
 
 export function useInvoicePayGate(input: {
   amount: string;
+  invoiceAsset: string;
   hasPrivateAddress: boolean;
   selectedSource: InvoicePaySource;
   selectedAsset: SelectedPayAsset | undefined;
   balancesReady: boolean;
 }): { gate: InvoicePayGate; feeDisplay: string } {
   const walletPublicKey = useAppSelector(selectWalletPublicKey);
+  const catalogAsset = useCatalogAsset(input.invoiceAsset);
   const amountStroops = amountInputToStroops(input.amount) ?? ZERO_STROOPS;
-  const quote = assetQuoteFields(input.selectedAsset);
+  const quote = catalogQuoteFields(catalogAsset);
   const { feeStroops, feeDisplay } = useQuotedInvoiceFee({
     kind: feeKindForSource(input.selectedSource),
     amount: input.amount,
@@ -51,8 +52,8 @@ export function useInvoicePayGate(input: {
       walletConnected: Boolean(walletPublicKey?.trim()),
       hasPrivateAddress: input.hasPrivateAddress,
       selectedSource: input.selectedSource,
-      assetKnown: quote.assetKnown,
-      balanceStroops: quote.balanceStroops,
+      assetKnown: Boolean(input.selectedAsset),
+      balanceStroops: input.selectedAsset?.balanceStroops ?? ZERO_STROOPS,
       amountStroops,
       feeStroops,
       balancesReady: input.balancesReady,
