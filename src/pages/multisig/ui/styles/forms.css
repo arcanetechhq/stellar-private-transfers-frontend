@@ -1,0 +1,133 @@
+.tre-workspace .tre-field {
+  gap: 7px;
+}
+.tre-field label,
+.tre-workspace legend {
+  color: var(--text-soft);
+  font-weight: 500;
+  font-size: 14px;
+}
+.tre-workspace legend {
+  margin-bottom: 8px;
+}
+.tre-field input,
+.tre-field .tre-field-trigger {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 13px;
+  border-radius: var(--radius-4);
+  border: 1px solid var(--border);
+  font-size: 15px;
+  color: var(--text);
+  background: var(--surface-high);
+}
+.tre-field input::placeholder {
+  color: var(--text-faint);
+}
+.tre-field input:focus,
+.tre-field .tre-field-trigger:focus {
+  border-color: var(--accent);
+  outline: 0;
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+.tre-field input[aria-invalid="true"],
+.tre-field-trigger[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.tre-field .tre-field-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+.tre-field .tre-field-trigger:is(:hover, [data-state="open"]) {
+  border-color: var(--border-strong);
+}
+.tre-field-trigger [data-slot="select-value"] {
+  min-width: 0;
+  overflow: hidden;
+}
+.tre-field-trigger[data-state="open"] > svg {
+  transform: rotate(180deg);
+}
+.tre-self {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 13px;
+  background: var(--surface-mid);
+  border-radius: var(--radius-4);
+}
+.tre-self small {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.tre-split > form:has(.pl-value-row) {
+  container-type: inline-size;
+}
+.tre-qr {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  padding: 6px;
+  border-radius: 10px;
+  background: #fff;
+}
+.tre-roster,
+.tre-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.tre-roster ol {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.tre-roster li {
+  border-top: 1px solid var(--border);
+  padding-block: 10px;
+}
+.tre-roster .tre-copy {
+  margin-top: 3px;
+  color: var(--text-muted);
+}
+.tre-vote[data-yes="true"] {
+  color: var(--positive);
+}
+.tre-vote[data-no="true"] {
+  color: var(--danger);
+}
+.tre-details > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tre-details dt {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.tre-details dd {
+  min-width: 0;
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.tre-details strong {
+  color: var(--text);
+  font-size: 18px;
+}
+.tre-details .tre-wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.tre-details .tre-wide dd {
+  text-align: start;
+}
+.tre-details .tre-wide + div:not(.tre-wide) {
+  border-top: 1px solid var(--border);
+  padding-top: 13px;
+}

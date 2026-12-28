@@ -4,6 +4,7 @@ import { HeaderReferralButton } from "./header-referral-button";
 import { MainLayoutHeaderWallet } from "./main-layout-header-wallet";
 import { MainLayoutPageTitle } from "./main-layout-page-title";
 import type { MainLayoutPageHeaderConfig } from "../lib/resolve-main-layout-page-header";
+import { areSharedAccountsAvailable } from "@/features/shared-accounts";
 import { HIDDEN_FEATURES } from "@/shared/config/hidden-features";
 
 export const LANGUAGES = [
@@ -73,7 +74,7 @@ export function MainLayoutHeader({
             }}
           />
 
-          {!HIDDEN_FEATURES.settingsNotifications ? (
+          {!HIDDEN_FEATURES.settingsNotifications || areSharedAccountsAvailable() ? (
             <HeaderNotificationsMenu
               isOpen={notificationsOpen}
               onOpenChange={(open) => {

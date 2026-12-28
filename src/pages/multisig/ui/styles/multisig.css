@@ -1,0 +1,336 @@
+@import "./overview.css";
+@import "./activity.css";
+@import "./forms.css";
+@import "./details.css";
+@import "./groups.css";
+@import "./group-receive.css";
+@import "./group-welcome.css";
+@import "./proposal-preview.css";
+@import "./group-transfer.css";
+@import "./group-decision.css";
+@import "./groups-loading.css";
+@import "./execution-progress.css";
+
+.tre-workspace.workspace__inner {
+  --tre-pad: clamp(18px, 2.1vw, 28px);
+  --tre-mono: ui-monospace, Menlo, Consolas, monospace;
+  margin-inline: auto;
+  max-width: 1200px;
+  gap: 18px;
+  font-size: 14px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.tre-workspace h2,
+.tre-workspace h3 {
+  font-weight: 550;
+  line-height: 1.3;
+  letter-spacing: -0.3px;
+  overflow-wrap: anywhere;
+}
+.tre-workspace h2 {
+  font-size: 21px;
+}
+.tre-workspace h3 {
+  font-size: 17px;
+}
+.tre-workspace strong {
+  overflow-wrap: anywhere;
+  font-weight: 550;
+}
+.tre-workspace p,
+.tre-muted {
+  color: var(--text-muted);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.tre-workspace .tre-muted {
+  font-size: 13px;
+}
+.tre-workspace .tre-issue {
+  font-size: 13px;
+  color: var(--danger);
+}
+.tre-workspace svg {
+  flex-shrink: 0;
+}
+.tre-workspace code,
+.tre-copy bdi,
+.tre-address,
+.tre-workspace input.tre-address {
+  font-family: var(--tre-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.tre-stack,
+.tre-split,
+.tre-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  align-content: start;
+  gap: 18px;
+}
+.tre-split {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(26px, 4vw, 56px);
+}
+.tre-panel.ui-card {
+  padding: var(--tre-pad);
+}
+.tre-row,
+.tre-bar,
+.tre-actions,
+.tre-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.tre-bar,
+.tre-actions {
+  flex-wrap: wrap;
+}
+.tre-bar {
+  justify-content: space-between;
+  gap: 12px;
+}
+.tre-row > *,
+.tre-bar > *,
+.tre-stack > * {
+  min-width: 0;
+}
+.tre-primary,
+.tre-secondary,
+.tre-icon,
+.tre-back,
+.tre-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  border-radius: var(--radius-4);
+  transition: background-color 0.16s, color 0.16s;
+}
+.tre-primary,
+.tre-secondary {
+  padding: 10px 16px;
+}
+.tre-primary {
+  color: var(--button-primary-text);
+  background: var(--button-primary-background);
+}
+.tre-primary:hover:not(:disabled) {
+  background: var(--button-primary-hover-background);
+}
+.tre-secondary {
+  border: 1px solid var(--border);
+  background: var(--surface-high);
+  color: var(--text-soft);
+}
+.tre-icon {
+  flex: 0 0 32px;
+  width: 32px;
+  min-height: 32px;
+  padding: 0;
+  color: var(--text-muted);
+}
+.tre-secondary:hover:not(:disabled),
+.tre-icon:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+.tre-back,
+.tre-text {
+  width: fit-content;
+  min-height: 30px;
+  padding: 0;
+  gap: 4px;
+  color: var(--text-muted);
+}
+.tre-back:hover,
+.tre-text {
+  color: var(--text);
+}
+.tre-text {
+  color: var(--accent);
+}
+.tre-text:hover {
+  text-decoration: underline;
+}
+.tre-danger {
+  color: var(--danger);
+}
+.tre-danger:hover:not(:disabled) {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+.tre-workspace :is(button, input, select):disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+.tre-actions > * {
+  flex: 1 1 auto;
+}
+.tre-actions .tre-primary {
+  flex-grow: 3;
+}
+.tre-copy {
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 13px;
+}
+.tre-copy bdi {
+  min-width: 0;
+  max-width: calc(100% - 36px);
+  text-wrap: balance;
+  user-select: all;
+  line-height: 1.45;
+}
+.tre-copy > .tre-icon {
+  min-height: 28px;
+}
+.tre-copy small {
+  color: var(--accent);
+  font-size: 12px;
+}
+.tre-workspace .asset-row-icon {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+}
+.tre-workspace .asset-row-icon img {
+  height: 100%;
+  width: 100%;
+}
+.tre-workspace .asset-row-icon[data-asset="xlm"] img {
+  width: 72%;
+  height: 72%;
+}
+@media (max-width: 850px) {
+  .tre-workspace.workspace__inner {
+    padding-inline: 16px;
+  }
+  .tre-split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+}
+@media (max-width: 540px) {
+  .tre-workspace.workspace__inner {
+    --tre-pad: 15px;
+    padding: 6px 10px 24px;
+    gap: 13px;
+  }
+  .tre-stack {
+    gap: 14px;
+  }
+  .tre-bar {
+    gap: 8px;
+  }
+  .tre-primary,
+  .tre-secondary {
+    min-height: 42px;
+    padding-inline: 12px;
+  }
+}
+.tre-orbit {
+  position: absolute;
+  z-index: -1;
+  width: 330px;
+  right: 8%;
+  top: -178px;
+  color: #aaeaff66;
+  stroke-width: 0.65;
+  pointer-events: none;
+}
+.ui-card.tre-balance {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(
+      ellipse 80% 165% at 103% -6%,
+      color-mix(in srgb, var(--accent) 19%, transparent),
+      transparent 90%
+    ),
+    var(--surface);
+}
+.tre-balance > .tre-orbit {
+  right: -78px;
+  top: -100px;
+  color: var(--accent);
+  opacity: 0.22;
+  width: 332px;
+  mask-image: linear-gradient(224deg, #000 20%, transparent 70%);
+}
+.groups-notice {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent);
+  border-radius: var(--radius-4);
+  background: color-mix(in srgb, var(--warning) 9%, transparent);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+}
+.groups-notice[data-tone="danger"] {
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  background: var(--danger-soft);
+}
+.groups-confirmation {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.tre-workspace .groups-confirmation input {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 2px 0 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+.groups-registry-key {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+}
+.groups-home {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.groups-home .tre-tabs h3 {
+  margin: 0;
+  padding: 12px 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+.groups-hidden summary {
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+.groups-hidden ul {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+}
+.groups-history-tools {
+  justify-content: flex-end;
+}
+@media (max-width: 850px) {
+  .groups-home {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

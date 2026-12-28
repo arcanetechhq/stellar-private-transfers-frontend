@@ -1,0 +1,191 @@
+.groups-workspace button:enabled:active {
+  filter: brightness(0.9);
+}
+.groups-workspace button[aria-busy="true"] {
+  cursor: progress;
+}
+.groups-workspace .tre-bar[hidden] {
+  display: none;
+}
+.groups-workspace .tre-balance {
+  --balance-width: 6;
+}
+.groups-workspace .tre-balance > p {
+  grid-column: 1 / -1;
+}
+.groups-workspace
+  .tre-balance:is(:not([data-verified]), [data-totals])
+  .tre-breakdown
+  dd {
+  color: var(--text-muted);
+}
+.groups-activity-note {
+  padding: 12px var(--tre-pad);
+  border-bottom: 1px solid var(--border);
+}
+.groups-activity-note.tre-destinations {
+  padding-block: 9px;
+}
+.groups-activity-note + ul .tre-entry {
+  padding-block: 12px;
+  gap: 6px;
+}
+@container treasury (min-width: 651px) {
+  .groups-workspace .tre-list.ui-card {
+    min-height: 264px;
+  }
+}
+.groups-workspace .tre-status[data-state="invited"] {
+  color: var(--warning);
+  background: var(--warning-soft);
+}
+.groups-workspace
+  .tre-status:is([data-state="approved"], [data-state="applied"]) {
+  color: var(--positive);
+  background: var(--positive-soft);
+}
+.groups-workspace .tre-panel {
+  overflow-wrap: anywhere;
+}
+
+.groups-workspace .tre-field .tre-address {
+  min-width: 0;
+}
+.groups-workspace .tre-field .tre-row > .tre-icon {
+  flex-shrink: 0;
+}
+.groups-compose.tre-pair {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+}
+.groups-compose :is(.tre-copy, .tre-details .tre-wide dd) {
+  word-break: break-all;
+}
+.groups-compose .tre-wide svg {
+  display: inline-block;
+}
+.groups-compose .tre-details dd > svg {
+  display: inline;
+  vertical-align: middle;
+}
+.groups-compose .tre-details .tre-wide dd > bdi {
+  word-break: normal;
+}
+.groups-compose .tre-policy-summary {
+  align-self: start;
+  min-height: 285px;
+}
+.groups-compose .tre-policy-summary h2 bdi {
+  min-width: 0;
+}
+.groups-workspace .tre-quick .balance-card__action-button:disabled {
+  cursor: default;
+}
+.groups-workspace .tre-quick .tre-activation {
+  width: 172px;
+}
+@container treasury (max-width: 995px) {
+  .groups-workspace .tre-quick:has(.tre-activation) {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+  }
+  .groups-workspace .tre-quick .tre-activation {
+    width: 100%;
+  }
+}
+@container treasury (max-width: 370px) or (650px < width <= 740px) {
+  .groups-workspace
+    .tre-quick:has(.tre-activation)
+    .balance-card__action-button {
+    font-size: 13px;
+  }
+  .groups-workspace .tre-quick:has(.tre-activation) svg {
+    display: none;
+  }
+}
+@container treasury (max-width: 285px) {
+  .groups-workspace .tre-quick:has(.tre-activation) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container treasury (max-width: 780px) {
+  .groups-compose.tre-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .groups-compose .tre-policy-summary {
+    min-height: 205px;
+  }
+}
+.tre-switch-menu .groups-account-option[role="option"] {
+  padding-block: 8px;
+  padding-right: 38px;
+}
+.tre-switch-menu .groups-account-option[role="option"] > span:last-child {
+  flex: 1;
+  gap: 10px;
+}
+.tre-switch-menu
+  .groups-account-option[data-state="checked"][data-highlighted] {
+  background: var(--accent-soft);
+}
+.tre-switch-menu .groups-account-option[data-state="checked"] .tre-option-icon {
+  background: var(--surface);
+}
+.groups-account-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.groups-account-name bdi {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.groups-name-marker {
+  flex: none;
+  padding: 1px 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  color: var(--text-soft);
+  font: 550 11px/1.4 var(--font-body);
+}
+.groups-account-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 48%;
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: var(--text-muted);
+  background: var(--surface-high);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.groups-account-status[data-active="true"] {
+  color: var(--positive);
+  background: var(--positive-soft);
+}
+.groups-account-status[data-active="true"]::before {
+  content: "";
+  flex: 0 0 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.tre-switch-menu .groups-menu-divider {
+  margin: 5px 10px;
+  background: var(--border);
+}
+.tre-switch-menu .groups-create-option .tre-option-icon {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.groups-workspace .tre-links:empty {
+  display: none;
+}

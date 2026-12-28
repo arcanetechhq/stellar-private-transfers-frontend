@@ -1,0 +1,84 @@
+.tre-compose .pl-form {
+  align-content: stretch;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.tre-compose .pl-form h2 {
+  font-size: 20px;
+}
+.tre-compose .pl-form > .tre-primary,
+.tre-compose .pl-form > .tre-actions {
+  align-self: end;
+}
+.tre-compose .pl-form > .tre-primary {
+  min-height: 44px;
+  font-size: 15px;
+}
+.tre-compose .pl-form .tre-address {
+  width: 100%;
+  font-size: 13px;
+}
+.tre-compose .pl-form .tre-address:placeholder-shown {
+  font: inherit;
+  font-size: 15px;
+}
+.tre-compose .tre-approval-policy,
+.tre-compose .tre-available {
+  gap: 9px;
+}
+.tre-compose .tre-approval-policy dt,
+.tre-compose .tre-available dt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+}
+.tre-compose .tre-available {
+  padding: 16px clamp(16px, 2.2cqw, 26px);
+}
+.tre-compose .tre-available > div:first-child dt {
+  color: var(--text-soft);
+  font-weight: 500;
+}
+.tre-compose .tre-available svg {
+  color: var(--accent);
+}
+.tre-compose .tre-available strong {
+  font-size: 16px;
+}
+.tre-source {
+  min-width: 0;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.tre-payee {
+  color: #c3d8ff;
+  font-size: 14px;
+}
+.tre-compose .pl-customer .pl-ticket {
+  min-height: 284px;
+}
+.tre-proposal-detail .tre-panel {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  min-width: 0;
+}
+.tre-proposal-detail .tre-details + .tre-roster {
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+}
+@container treasury (max-width: 490px) {
+  .tre-compose .pl-form h2 {
+    font-size: 18px;
+  }
+  .tre-compose .pl-customer .pl-ticket {
+    min-height: 240px;
+  }
+  .tre-compose .tre-available dt,
+  .tre-compose .tre-approval-policy dt {
+    font-size: 13px;
+  }
+}

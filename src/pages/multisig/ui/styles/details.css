@@ -1,0 +1,296 @@
+.tre-context {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+}
+.tre-context svg {
+  color: var(--text-muted);
+}
+.tre-context bdi {
+  overflow-wrap: anywhere;
+}
+.tre-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.tre-pair > .tre-panel {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: clamp(19px, 2.35cqw, 28px);
+  border-radius: 12px;
+}
+.tre-pair :is(.tre-destination, .tre-policy-summary) {
+  isolation: isolate;
+  position: relative;
+  color: #fff;
+  border-color: #ffffff1a;
+  background: radial-gradient(
+      ellipse 70% 112% at 106% -12%,
+      #72bfff,
+      #2559c4 48%,
+      transparent 90%
+    ),
+    linear-gradient(120deg, #102f62, #0c204b 75%, #102f6d);
+}
+.tre-card-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.tre-card-art .tre-orbit {
+  right: -80px;
+  top: -102px;
+  width: 312px;
+  color: #aedaff80;
+  mask-image: linear-gradient(225deg, #000 23%, transparent 67%);
+}
+.tre-pair :is(h2, h3) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 20px;
+  line-height: 28px;
+}
+.tre-pair :is(.tre-destination, .tre-policy-summary) p {
+  color: #dbeaff;
+}
+.tre-pair .tre-primary {
+  min-height: 44px;
+  font-size: 15px;
+}
+.tre-pair :is(.tre-destination, .tre-policy-summary) .tre-primary {
+  background: #fff;
+  color: #081733;
+}
+.tre-pair
+  :is(.tre-destination, .tre-policy-summary)
+  .tre-primary:enabled:hover {
+  background: #e5edff;
+}
+.tre-receive header p {
+  margin-top: 10px;
+  text-wrap: pretty;
+}
+.tre-receive .tre-destination {
+  grid-template-rows: 1fr auto;
+  gap: 22px;
+  container: destination / inline-size;
+}
+.tre-destination-details {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(16px, 5cqw, 28px);
+}
+.tre-destination-details .tre-qr {
+  align-self: center;
+  padding: 0;
+  width: clamp(142px, 33cqw, 164px);
+  overflow: hidden;
+}
+.tre-qr svg {
+  width: 100%;
+  height: auto;
+}
+.tre-destination-address {
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr);
+  gap: 8px;
+}
+.tre-destination-address:only-child {
+  grid-column: 1/-1;
+}
+.tre-destination-address > span:first-child {
+  font-weight: 500;
+  color: #dbeaff;
+}
+.tre-destination-address .tre-copy {
+  display: grid;
+  grid-template: 1fr auto / minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.tre-destination-address .tre-copy bdi {
+  max-width: min(100%, 28.1ch);
+  word-break: break-all;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.tre-destination-address .tre-primary {
+  padding-inline: 6px;
+}
+.tre-destination-address .tre-primary [role="status"] {
+  font-size: 14px;
+}
+.tre-workspace label[for="tre-tx"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.tre-workspace label[for="tre-tx"] span {
+  font-weight: 400;
+}
+.tre-workspace #tre-tx {
+  font-size: 13px;
+  height: 46px;
+}
+.tre-workspace #tre-tx:placeholder-shown {
+  font-family: inherit;
+  font-size: 14px;
+}
+@container destination (max-width: 400px) {
+  .tre-destination-details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+  }
+  .tre-destination-address {
+    text-align: center;
+  }
+  .tre-destination-address .tre-copy bdi {
+    justify-self: center;
+    font-size: 13px;
+  }
+  .tre-destination-details .tre-qr {
+    width: 155px;
+  }
+}
+.tre-members {
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+}
+.tre-members .tre-policy-summary {
+  align-content: stretch;
+  grid-template-rows: auto 1fr auto;
+  container: policy / inline-size;
+}
+.tre-policy-summary .tre-threshold {
+  display: grid;
+  align-self: center;
+  gap: 4px;
+  margin-block: 5px;
+  color: #dbeaff;
+}
+.tre-policy-summary .tre-threshold strong {
+  font-size: clamp(36px, 11.8cqw, 50px);
+  letter-spacing: -0.02em;
+  font-weight: 450;
+  line-height: 1.12;
+  color: #fff;
+}
+.tre-policy-summary > p {
+  padding-top: 16px;
+  border-top: 1px solid #dceaff3b;
+}
+.tre-pair .tre-policy-summary .tre-issue {
+  font-size: 14px;
+  color: #ffdbb0;
+}
+.tre-members .tre-panel.tre-directory {
+  padding: 0;
+}
+.tre-directory .tre-roster {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0;
+  --dir-pad: clamp(18px, 2.3cqw, 28px);
+}
+.tre-directory .tre-roster > .tre-bar {
+  padding: var(--tre-pad) var(--dir-pad) 17px;
+  border-bottom: 1px solid var(--border);
+}
+.tre-directory ol {
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.tre-directory .tre-roster li {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 16px var(--dir-pad);
+}
+.tre-directory .tre-roster li:first-child {
+  border-top: 0;
+}
+.tre-directory .tre-copy {
+  margin: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+.tre-directory .tre-copy bdi {
+  max-width: 100%;
+  width: fit-content;
+  word-break: break-all;
+}
+.tre-directory .tre-copy small {
+  position: absolute;
+  right: 0;
+  bottom: -14px;
+  color: var(--accent);
+  line-height: 15px;
+}
+.tre-directory .tre-copy button {
+  width: 32px;
+  min-height: 32px;
+}
+.tre-directory .tre-bar strong {
+  font-size: 15px;
+}
+.tre-membership {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--warning);
+}
+.tre-membership::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.tre-membership[data-state="joined"] {
+  color: var(--positive);
+}
+.tre-membership[data-state="declined"] {
+  color: var(--danger);
+}
+@container treasury (min-width: 781px) {
+  .tre-directory .tre-roster ol:has(li:nth-child(5)) {
+    max-height: 380px;
+  }
+}
+@container treasury (max-width: 780px) {
+  .tre-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+  .tre-pair > .tre-panel:not(.tre-directory) {
+    padding: var(--tre-pad);
+  }
+  .tre-pair :is(h2, h3) {
+    font-size: 18px;
+  }
+  .tre-directory .tre-roster > .tre-bar {
+    padding-block: 14px;
+  }
+  .tre-directory .tre-roster {
+    --dir-pad: var(--tre-pad);
+  }
+  .tre-directory .tre-roster li {
+    padding-top: 12px;
+  }
+}
+.tre-activation .tre-policy-summary {
+  grid-template-rows: auto 1fr auto auto;
+}

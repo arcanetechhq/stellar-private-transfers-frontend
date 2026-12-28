@@ -1,0 +1,563 @@
+.tre-workspace {
+  container: treasury / inline-size;
+}
+.tre-identity {
+  padding-block: 6px 1px;
+}
+.tre-identity .tre-links {
+  flex-wrap: wrap;
+}
+.tre-identity > .tre-row:first-child {
+  gap: 14px;
+  max-width: 100%;
+  flex-wrap: nowrap;
+}
+.tre-avatar {
+  flex: 0 0 47px;
+  height: 47px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  border-radius: var(--radius-4);
+}
+.tre-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 1px;
+}
+.tre-name {
+  min-width: 0;
+}
+.tre-name bdi {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tre-switch[data-slot="select-trigger"] {
+  display: flex;
+  width: fit-content;
+  min-width: 0;
+  max-width: calc(100% + 6px);
+  height: auto;
+  min-height: 32px;
+  padding: 2px 6px;
+  margin-left: -6px;
+  gap: 8px;
+  font: inherit;
+  letter-spacing: inherit;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  border-radius: var(--radius-4);
+  cursor: pointer;
+}
+.tre-switch[data-slot="select-trigger"]:is(:hover, [data-state="open"]) {
+  background: var(--surface-high);
+}
+.tre-switch[data-slot="select-trigger"] svg {
+  color: var(--text-soft);
+  opacity: 1;
+}
+.tre-switch[data-state="open"] svg {
+  transform: rotate(180deg);
+}
+.tre-menu[data-slot="select-content"] {
+  z-index: 10010;
+  min-width: min(144px, 100vw - 24px);
+  max-width: calc(100vw - 24px);
+  max-height: min(360px, var(--radix-select-content-available-height));
+  overflow: hidden;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: 0 12px 36px #0004;
+  translate: none;
+}
+.tre-switch-menu[data-slot="select-content"] {
+  width: min(360px, 100vw - 24px);
+}
+.tre-menu-small[data-slot="select-content"] {
+  min-width: 84px;
+}
+.tre-menu [data-radix-select-viewport] {
+  min-width: min(var(--radix-select-trigger-width), 100vw - 26px);
+  max-width: 100%;
+  padding: 5px;
+}
+.tre-switch-menu [data-radix-select-viewport] {
+  min-width: 0;
+}
+.tre-menu [role="option"] {
+  cursor: pointer;
+  font-size: 14px;
+  padding: 10px 36px 10px 10px;
+  border-radius: 7px;
+  min-height: 40px;
+}
+.tre-menu [role="option"] > span:last-child {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 11px;
+  overflow-wrap: anywhere;
+}
+.tre-menu [role="option"][data-state="checked"] {
+  background: var(--accent-soft);
+}
+.tre-menu [role="option"][data-state="checked"] svg {
+  color: var(--accent);
+}
+.tre-menu [role="option"][data-highlighted] {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.tre-menu [role="option"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.tre-option-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  height: 34px;
+  background: var(--surface-high);
+  border-radius: 8px;
+}
+
+.tre-title > .tre-row {
+  flex-wrap: wrap;
+  color: var(--text-muted);
+  font-size: 13px;
+  gap: 1px 12px;
+}
+.tre-title .tre-copy {
+  gap: 0;
+}
+.tre-title .tre-copy bdi {
+  max-width: 100%;
+}
+.tre-title .tre-icon {
+  min-height: 23px;
+  width: 24px;
+  flex-basis: 24px;
+}
+.tre-title .tre-copy + .tre-quorum {
+  border-left: 1px solid var(--border);
+  padding-left: 12px;
+}
+.tre-quorum {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tre-links :is(a, button) {
+  display: inline-flex;
+  justify-content: center;
+  gap: 7px;
+  align-items: center;
+  color: var(--text-soft);
+  font-size: 14px;
+  min-height: 35px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-4);
+}
+.tre-links :is(a, button):hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.tre-dashboard {
+  display: grid;
+  align-items: stretch;
+  gap: 18px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1.72fr) minmax(326px, 1fr);
+  grid-template-areas: "total queue" "assets assets";
+}
+.tre-dashboard > * {
+  min-width: 0;
+}
+.tre-dashboard .tre-list {
+  grid-area: queue;
+}
+.tre-assets {
+  grid-area: assets;
+  overflow: hidden;
+  container: treasury-assets / inline-size;
+}
+.tre-balance {
+  grid-area: total;
+  display: grid;
+  align-items: center;
+  gap: 22px 16px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 20px var(--tre-pad) 22px;
+}
+.tre-balance .balance-card__summary {
+  gap: 6px;
+}
+.tre-balance .tre-balance-label {
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: var(--text-soft);
+  gap: 4px;
+}
+.tre-balance-label .tre-fiat {
+  margin-left: 6px;
+  padding-left: 10px;
+  border-left: 1px solid var(--border-strong);
+  line-height: 14px;
+}
+.tre-balance-label .balance-card__visibility-actions {
+  margin: 0 0 0 3px;
+}
+.tre-balance-label .balance-card__icon-button,
+.tre-balance-label .tre-icon {
+  color: var(--text-muted);
+  min-height: 26px;
+  width: 25px;
+  flex-basis: 25px;
+}
+.tre-balance-label .balance-card__icon-button svg {
+  width: 17px;
+  height: 17px;
+}
+.tre-balance .balance-card__amount-row {
+  gap: 10px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.tre-balance h2.balance-card__amount {
+  --total-size: clamp(40px, 16.8cqw, 54px);
+  font-size: min(var(--total-size), 146cqw / var(--balance-width));
+  line-height: calc(1.12 * var(--total-size));
+  letter-spacing: 0.01em;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.tre-balance .balance-card__amount-cents {
+  color: var(--text-muted);
+}
+.tre-balance h2.balance-card__amount:has(bdi) {
+  font-size: min(var(--total-size), 155cqw / var(--balance-width));
+}
+.tre-balance .balance-card__amount bdi small {
+  font-size: 0.5em;
+}
+.tre-fiat {
+  font-size: 12px;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.tre-quick {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 9px;
+}
+.tre-quick .balance-card__action-button {
+  font-size: 14px;
+  width: auto;
+  height: 40px;
+  gap: 6px;
+  padding-inline: 14px;
+}
+.tre-quick .balance-card__action-button svg {
+  width: 18px;
+  height: 18px;
+}
+.tre-breakdown {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 14px 26px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.tre-breakdown > div {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  container-type: inline-size;
+}
+.tre-breakdown dt {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.tre-breakdown dd {
+  color: var(--text-soft);
+  font-size: min(18px, 155cqw / var(--balance-width));
+  font-weight: 500;
+  line-height: 22px;
+}
+.tre-breakdown > div:first-child dd {
+  color: var(--positive);
+}
+.tre-breakdown > div + div {
+  padding-left: 24px;
+  border-left: 1px solid var(--border);
+}
+.tre-assets > .tre-bar {
+  padding: 19px var(--tre-pad) 12px;
+}
+.tre-assets > .tre-bar span {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.tre-balances {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+}
+.tre-balances th,
+.tre-balances td {
+  padding: 14px 7px;
+  font-weight: 450;
+  color: var(--text-soft);
+  font-size: 14px;
+}
+.tre-balances th:first-child {
+  text-align: left;
+  padding-left: var(--tre-pad);
+}
+.tre-balances :is(th, td):last-child {
+  padding-right: var(--tre-pad);
+  width: calc(45px + var(--tre-pad));
+}
+.tre-balances thead th {
+  color: var(--text-muted);
+  font-size: 13px;
+  padding-block: 7px 11px;
+}
+.tre-balances tbody tr {
+  border-top: 1px solid var(--border);
+}
+.tre-balances tbody th,
+.tre-balances td:nth-child(4) {
+  font-weight: 550;
+  color: var(--text);
+}
+.tre-balances td:nth-child(3) {
+  color: var(--text-muted);
+}
+.tre-balances .tre-icon {
+  background: var(--surface-high);
+  border-radius: 50%;
+  color: var(--text-soft);
+}
+.tre-balances .tre-row {
+  gap: 10px;
+}
+.tre-balances bdi,
+.tre-balances th span {
+  overflow-wrap: anywhere;
+}
+.tre-balances td small {
+  display: none;
+}
+.tre-balances th small {
+  display: block;
+  color: var(--warning);
+}
+
+@container treasury (max-width: 995px) {
+  .tre-dashboard {
+    grid-template-columns: minmax(0, 1.14fr) minmax(310px, 1fr);
+    gap: 14px;
+  }
+  .tre-balance {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .tre-breakdown {
+    grid-row: 2;
+  }
+  .tre-quick {
+    flex-wrap: nowrap;
+  }
+  .tre-quick .balance-card__action-button {
+    flex: 1 1 auto;
+    padding-inline: 8px;
+  }
+  .tre-balance h2.balance-card__amount {
+    --total-size: 44px;
+  }
+}
+@container treasury (max-width: 650px) {
+  .tre-dashboard {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "total" "assets" "queue";
+    gap: 13px;
+  }
+  .tre-balance {
+    gap: 15px;
+    padding: 15px var(--tre-pad) 18px;
+  }
+  .tre-breakdown {
+    gap: 16px;
+  }
+  .tre-breakdown dd {
+    font-size: min(16px, 155cqw / var(--balance-width));
+    line-height: 20px;
+  }
+  .tre-breakdown > div + div {
+    padding-left: 16px;
+  }
+  .tre-balance h2.balance-card__amount {
+    --total-size: clamp(31px, 14cqw, 44px);
+  }
+  .tre-identity .tre-links {
+    align-items: center;
+    gap: 6px;
+  }
+  .tre-links :is(a, button) {
+    padding: 4px 8px;
+    min-height: 32px;
+    font-size: 13px;
+  }
+  .tre-identity > .tre-row:first-child {
+    gap: 10px;
+  }
+  .tre-avatar {
+    flex-basis: 38px;
+    height: 38px;
+  }
+  .tre-identity .tre-title h2 {
+    font-size: 18px;
+  }
+  .tre-title > .tre-row {
+    font-size: 12px;
+    gap: 1px 6px;
+  }
+  .tre-title .tre-copy + .tre-quorum {
+    padding-left: 6px;
+  }
+  .tre-quorum svg {
+    display: none;
+  }
+}
+@container treasury-assets (max-width: 535px) {
+  .tre-balances,
+  .tre-balances tbody {
+    display: block;
+  }
+  .tre-balances thead {
+    display: none;
+  }
+  .tre-balances tbody tr th:first-child {
+    padding: 0;
+  }
+  .tre-balances tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px;
+    gap: 4px 9px;
+    align-items: center;
+    padding: 15px var(--tre-pad);
+  }
+  .tre-balances tbody tr > * {
+    font-size: 14px;
+    padding: 0;
+    width: auto;
+  }
+  .tre-balances td:not(:last-child) {
+    container-type: inline-size;
+  }
+  .tre-balances td bdi {
+    display: block;
+    line-height: 21px;
+    font-size: min(1em, 158cqw / var(--cell-width));
+  }
+  .tre-balances td:nth-child(2) {
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 550;
+  }
+  .tre-balances td:nth-child(3) {
+    grid-column: 1;
+    text-align: left;
+    padding-top: 5px;
+  }
+  .tre-balances td:nth-child(4) {
+    padding-top: 5px;
+  }
+  .tre-balances tbody tr td:last-child {
+    width: auto;
+    padding: 0;
+    grid-row: 1 / span 2;
+    grid-column: 3;
+  }
+  .tre-balances td:nth-child(n + 3) small {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+  .tre-assets > .tre-bar {
+    gap: 2px 10px;
+    padding-block: 15px;
+  }
+}
+
+.tre-fiat:hover {
+  color: var(--text);
+}
+
+.tre-workspace button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.tre-balance .balance-card__amount-row {
+  container: amount / inline-size;
+  width: 100%;
+}
+@container amount (max-width: 260px) {
+  .tre-balance h2.balance-card__amount {
+    --total-size: 14cqw;
+  }
+}
+@container treasury (max-width: 360px) {
+  .tre-balance .tre-balance-label {
+    gap: 1px;
+    font-size: 13px;
+  }
+  .tre-balance .balance-card__action-button {
+    font-size: 13px;
+  }
+  .tre-breakdown {
+    gap: 12px;
+  }
+  .tre-breakdown > div + div {
+    padding-left: 12px;
+  }
+}
+.tre-balances th .tre-asset-name {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.tre-assets[data-passive] .tre-balances tbody td:last-child {
+  display: none;
+}
+.tre-assets[data-totals-only] .tre-balances tr > :nth-child(2),
+.tre-assets[data-passive] .tre-balances tr > :nth-child(4) {
+  width: auto;
+  padding-right: var(--tre-pad);
+}
+@container treasury-assets (max-width: 535px) {
+  .tre-assets[data-passive] .tre-balances tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tre-assets[data-totals-only] .tre-balances tbody tr td:nth-child(2),
+  .tre-assets[data-passive] .tre-balances tbody tr td:nth-child(4) {
+    padding-right: 0;
+  }
+}

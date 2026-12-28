@@ -36,8 +36,8 @@ function isSidebarItemActive(pathname: string, item: MainLayoutNavItem) {
     return false;
   }
 
-  if (item.href === "/settings") {
-    return pathname === "/settings" || pathname.startsWith("/settings/");
+  if (item.href === "/settings" || item.href === "/multisig") {
+    return pathname === item.href || pathname.startsWith(`${item.href}/`);
   }
 
   return pathname === item.href;

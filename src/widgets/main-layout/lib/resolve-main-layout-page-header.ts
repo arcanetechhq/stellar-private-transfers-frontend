@@ -100,6 +100,18 @@ const ROUTE_RULES: RouteRule[] = [
     backTo: "/",
   },
   {
+    match: (pathname) => pathname === "/multisig",
+    titleKey: "multisig",
+    titleNamespace: "navigation",
+    backTo: "/",
+  },
+  {
+    match: (pathname) => pathname.startsWith("/multisig/"),
+    titleKey: "multisig",
+    titleNamespace: "navigation",
+    backTo: "/multisig",
+  },
+  {
     match: (pathname) => pathname === "/about",
     titleKey: "title",
     titleNamespace: "about",

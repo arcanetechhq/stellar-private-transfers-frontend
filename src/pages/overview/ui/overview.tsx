@@ -10,6 +10,7 @@ import { PrivateAssetTable } from "@/widgets/private-asset-table";
 import { summarizePrivateHero } from "../lib/summarize-private-hero";
 import { useOverviewEscrowClaims } from "../model/use-overview-escrow-claims";
 import { BalanceHero } from "./balance-hero";
+import { MultisigNotice } from "./multisig-notice";
 
 function formatUsdBalance(value: number): string {
   return value.toLocaleString("en-US", {
@@ -30,6 +31,7 @@ export function Overview() {
     <React.Fragment>
       <div className="w-full min-h-full p-[24px] pt-[8px] bg-background">
         <div className="w-full flex flex-col gap-4">
+          <MultisigNotice />
           <BalanceHero
             balance={formatUsdBalance(totalUsdBalance)}
             assetCount={privateAssetCount}

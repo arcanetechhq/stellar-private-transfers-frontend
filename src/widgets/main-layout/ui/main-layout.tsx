@@ -17,6 +17,7 @@ import {
   PollAllAssetDeliveries,
 } from "@/features/poll-coin-deliveries";
 import { PollPendingDeposits } from "@/features/poll-deposit";
+import { useSharedAccountsConnection } from "@/features/shared-accounts";
 import { ResumePendingPrivateOperations } from "@/features/submit-private-operation";
 import { isNoSidebarRoute } from "@/widgets/settings-layout";
 import { useMainLayoutModel } from "../lib/use-main-layout-model";
@@ -46,6 +47,7 @@ function MainLayoutBody() {
   const isWalletConnected = useAppSelector(selectIsWalletConnected);
   const isWalletKitLoaded = useAppSelector(selectIsWalletKitLoaded);
   const { shouldShowMainApp } = useWalletOnboarding();
+  useSharedAccountsConnection();
 
   const showMainApp =
     (isWalletConnected && shouldShowMainApp) ||
