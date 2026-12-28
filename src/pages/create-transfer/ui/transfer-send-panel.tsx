@@ -9,10 +9,8 @@ import {
   formatTransferBalanceWithTicker,
   parseTransferBalance,
 } from "../lib/format-transfer-balance";
-import { transferFormNotice } from "../model/transfer-form-notice";
 import { TransferAssetSelect } from "./transfer-asset-select";
 import { TransferRecipientControl } from "./transfer-recipient-control";
-import { LinkGenerationChoiceControl } from "./link-generation-choice-control";
 import { useRequiredFeeDisplay } from "@/shared/lib/protocol-fee/use-required-fee-display.js";
 import { beginTxReview } from "@/shared/lib/tx-bench";
 
@@ -31,8 +29,6 @@ interface TransferSendPanelProperties {
     subtitle: string;
   };
   excludeStellarAddress?: string;
-  linkGeneration: boolean;
-  onLinkGenerationChange: (on: boolean) => void;
   onAmountChange: (value: string) => void;
   onRecipientChange: (value: string) => void;
   onTokenSelect: (asset: AssetWithTrustline) => void;
@@ -53,20 +49,35 @@ function recipientErrorMessageFromKey(
   return undefined;
 }
 
-function TransferFormNotice(properties: {
-  title: string;
-  description: string;
-  testId?: string;
-}) {
+function PrivateTransferNotice() {
+  const { t: translate } = useTranslation("transfer");
   return (
-    <div
-      className="transfer-privacy-notice transfer-privacy-notice--warning"
-      data-testid={properties.testId}
-    >
+    <div className="transfer-privacy-notice transfer-privacy-notice--info">
       <Info className="transfer-privacy-notice__icon" aria-hidden="true" />
       <div>
-        <p className="transfer-privacy-notice__title">{properties.title}</p>
-        <p className="transfer-privacy-notice__text">{properties.description}</p>
+        <p className="transfer-privacy-notice__title">
+          {translate("privateTransferNotice")}
+        </p>
+        <p className="transfer-privacy-notice__text">
+          {translate("privateTransferDescription")}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function OnboardingRecipientNotice() {
+  const { t: translate } = useTranslation("transfer");
+  return (
+    <div className="transfer-privacy-notice transfer-privacy-notice--warning">
+      <Info className="transfer-privacy-notice__icon" aria-hidden="true" />
+      <div>
+        <p className="transfer-privacy-notice__title">
+          {translate("onboardingRecipientNotice")}
+        </p>
+        <p className="transfer-privacy-notice__text">
+          {translate("onboardingRecipientDescription")}
+        </p>
       </div>
     </div>
   );
@@ -74,34 +85,13 @@ function TransferFormNotice(properties: {
 
 function TransferPrivacyNotice({
   recipientRegistryStatus,
-  linkGeneration,
-  onLinkGenerationChange,
 }: {
   recipientRegistryStatus: RecipientRegistryStatus;
-  linkGeneration: boolean;
-  onLinkGenerationChange: (on: boolean) => void;
 }) {
-  const transferNotice = transferFormNotice({
-    linkGeneration,
-    registryStatus: recipientRegistryStatus,
-  });
-  return (
-    <>
-      <LinkGenerationChoiceControl
-        on={linkGeneration}
-        onChange={onLinkGenerationChange}
-      />
-      {transferNotice ? (
-        <TransferFormNotice
-          title={transferNotice.title}
-          description={transferNotice.description}
-          testId={
-            linkGeneration ? "public-transfer-warning" : undefined
-          }
-        />
-      ) : undefined}
-    </>
-  );
+  if (recipientRegistryStatus === "unregistered") {
+    return <OnboardingRecipientNotice />;
+  }
+  // return <PrivateTransferNotice />;
 }
 
 export function TransferSendPanel({
@@ -116,8 +106,6 @@ export function TransferSendPanel({
   isSubmitting,
   noteLimitAlert,
   excludeStellarAddress,
-  linkGeneration,
-  onLinkGenerationChange,
   onAmountChange,
   onRecipientChange,
   onTokenSelect,
@@ -233,8 +221,6 @@ export function TransferSendPanel({
 
         <TransferPrivacyNotice
           recipientRegistryStatus={recipientRegistryStatus}
-          linkGeneration={linkGeneration}
-          onLinkGenerationChange={onLinkGenerationChange}
         />
       </div>
 

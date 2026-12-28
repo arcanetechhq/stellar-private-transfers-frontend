@@ -6,9 +6,6 @@ import {
   readRelayAction,
   type RelayActionState,
 } from "@/shared/lib/protocol-relay";
-import type { SealedPrivateNote } from "@/shared/lib/payment-link/sealed-private-note";
-import type { EscrowPaymentLinkNote } from "./payment-link-transfer";
-import type { RecipientRegistryStatus } from "./recipient-registry-status";
 import {
   type ConfidentialTransferSuccess,
   readConfidentialTransferSubmitError,
@@ -21,14 +18,7 @@ export type ConfidentialTransferSubmit = (payload: {
   assetId: string;
   tokenContractRaw: string;
   amountDisplay: number;
-  paymentLinkTransfer?: true;
-}) => Promise<{
-  txId: string;
-  coinDeliveryWarning?: string;
-  recipientCommitment?: string;
-  escrowNonce?: string;
-  recipientNullifier?: string;
-}>;
+}) => Promise<{ txId: string; coinDeliveryWarning?: string }>;
 
 export type ConfidentialTransferSubmitParameters = {
   dispatch: AppDispatch;
@@ -44,19 +34,6 @@ export type ConfidentialTransferSubmitParameters = {
   numericAmount: number;
   walletPublicKey: string;
   onSuccess?: (result: ConfidentialTransferSuccess) => void;
-  linkGeneration?: boolean;
-  registryStatus?: RecipientRegistryStatus;
-  appOrigin?: string;
-  readSealedPrivateNote?: (input: {
-    txId: string;
-    recipientCommitment: string;
-  }) => Promise<SealedPrivateNote>;
-  createPaymentLink?: (
-    note: SealedPrivateNote & { accountAddress: string },
-  ) => Promise<{ linkId: string }>;
-  createEscrowPaymentLink?: (
-    note: EscrowPaymentLinkNote,
-  ) => Promise<{ linkId: string }>;
 };
 
 export type RelayActionControls = {
@@ -92,12 +69,6 @@ export async function confirmConfidentialTransfer(input: {
         input.parameters.setIsSubmitting(true);
       },
       onSuccess: input.parameters.onSuccess,
-      linkGeneration: input.parameters.linkGeneration,
-      registryStatus: input.parameters.registryStatus,
-      appOrigin: input.parameters.appOrigin,
-      readSealedPrivateNote: input.parameters.readSealedPrivateNote,
-      createPaymentLink: input.parameters.createPaymentLink,
-      createEscrowPaymentLink: input.parameters.createEscrowPaymentLink,
     });
   } catch (error: unknown) {
     console.error("Private transfer failed:", error);

@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { catalogAssetIdentity, useCatalogAsset } from "@/entities/asset";
+import { useAssetLookup } from "@/entities/asset";
 import { StatusBadge } from "@/shared/ui/status-badge";
 import { AssetRowIcon } from "@/shared/ui/asset-row-icon";
 import { cn } from "@/shared/lib/cn";
@@ -102,11 +102,9 @@ export function TransactionTableRow(properties: TransactionTableRowProperties) {
   const { t: translateTransactions } = useTranslation("transactions");
   const { transaction } = properties;
   const navigate = useNavigate();
-  const identity = catalogAssetIdentity({
-    asset: useCatalogAsset(transaction.assetId),
-    identifier: transaction.assetId,
-  });
-  const assetLabel = identity.name;
+  const assetMap = useAssetLookup();
+  const asset = assetMap.get(transaction.assetId);
+  const assetLabel = asset?.name ?? transaction.assetId;
   const amountToneClass = getAmountToneClass(
     transaction.type,
     transaction.status,
@@ -144,8 +142,8 @@ export function TransactionTableRow(properties: TransactionTableRowProperties) {
       <td className="px-6 py-4 whitespace-nowrap">
         <div className="flex items-center gap-2">
           <AssetRowIcon
-            ticker={identity.ticker || identity.name}
-            logoUrl={identity.logoUrl}
+            ticker={transaction.assetId.toUpperCase()}
+            logoUrl={asset?.logoUrl}
           />
           <span className="text-sm leading-5 font-semibold text-[var(--foreground-primary)]">
             {assetLabel}

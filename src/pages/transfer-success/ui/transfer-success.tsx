@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useLocation, useParams } from "react-router";
 import { useAppSelector } from "@/store";
 import { selectWalletPublicKey } from "@/entities/wallet";
-import { useAssetByPoolContract, useCatalogAsset } from "@/entities/asset";
+import { useAssetByPoolContract } from "@/entities/asset";
 import {
   buildTransferSuccessViewModel,
   type TransferSuccessLocationState,
@@ -20,9 +20,7 @@ export function TransferSuccess(): React.JSX.Element {
   const state = location.state as TransferSuccessLocationState | undefined;
 
   const poolContract = state?.poolContract?.trim();
-  const poolAssetMatch = useAssetByPoolContract(poolContract);
-  const catalogAssetMatch = useCatalogAsset(state?.assetId ?? "");
-  const assetMatch = poolAssetMatch ?? catalogAssetMatch;
+  const assetMatch = useAssetByPoolContract(poolContract);
   const view = buildTransferSuccessViewModel({
     state,
     routeId,

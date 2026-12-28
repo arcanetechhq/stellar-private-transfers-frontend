@@ -1,4 +1,4 @@
-import { catalogAssetIdentity, type AssetDto } from "@/entities/asset";
+import type { AssetDto } from "@/entities/asset";
 import { shortenPrivateAddressForDisplay } from "@/shared/lib/private-address/shorten-private-address-for-display";
 
 export type TransferSuccessFlow = "deposit" | "transfer" | "withdrawal";
@@ -16,7 +16,6 @@ export interface TransferSuccessViewModel {
   flow: TransferSuccessFlow;
   txId: string;
   ticker: string;
-  assetName: string;
   logoUrl: string | undefined;
   amountDisplay: string;
   amountWithTicker: string;
@@ -53,15 +52,15 @@ function formatAmountDisplay(amount: number | undefined): string {
   });
 }
 
-function formatAmountWithTicker(input: {
-  amount: number | undefined;
-  amountDisplay: string;
-  ticker: string;
-}): string {
-  if (input.amount === undefined) {
+function formatAmountWithTicker(
+  amount: number | undefined,
+  amountDisplay: string,
+  ticker: string,
+): string {
+  if (amount === undefined) {
     return "—";
   }
-  return `${input.amountDisplay} ${input.ticker}`.trim();
+  return `${amountDisplay} ${ticker}`.trim();
 }
 
 function resolveFlow(
@@ -77,19 +76,12 @@ function resolveFlow(
   return "transfer";
 }
 
-function resolveIdentity(input: {
-  stateAssetId: string | undefined;
-  assetMatch: AssetDto | undefined;
-}): { ticker: string; name: string } {
-  const identifier = input.stateAssetId ?? input.assetMatch?.assetId ?? "";
-  const identity = catalogAssetIdentity({
-    asset: input.assetMatch,
-    identifier,
-  });
-  return {
-    ticker: identity.ticker || "—",
-    name: identity.name || "—",
-  };
+function resolveTicker(
+  stateAssetId: string | undefined,
+  poolAssetId: string | undefined,
+): string {
+  const raw = stateAssetId ?? poolAssetId ?? "—";
+  return raw.toUpperCase();
 }
 
 function readTrimmedString(value: unknown): string | undefined {
@@ -123,19 +115,14 @@ export function buildTransferSuccessViewModel(
   input: BuildTransferSuccessViewInput,
 ): TransferSuccessViewModel {
   const txId = resolveTransactionId(input.state?.txId, input.routeId);
-  const identity = resolveIdentity({
-    stateAssetId: input.state?.assetId,
-    assetMatch: input.assetMatch,
-  });
-  const ticker = identity.ticker;
+  const ticker = resolveTicker(
+    input.state?.assetId,
+    input.assetMatch?.assetId,
+  );
   const logoUrl = input.assetMatch?.logoUrl;
   const amount = amountFromState(input.state);
   const amountDisplay = formatAmountDisplay(amount);
-  const amountWithTicker = formatAmountWithTicker({
-    amount,
-    amountDisplay,
-    ticker,
-  });
+  const amountWithTicker = formatAmountWithTicker(amount, amountDisplay, ticker);
   const flow = resolveFlow(input.state?.flow);
 
   const formattedTime = new Date().toLocaleString(input.language, {
@@ -153,7 +140,6 @@ export function buildTransferSuccessViewModel(
     flow,
     txId,
     ticker,
-    assetName: identity.name,
     logoUrl,
     amountDisplay,
     amountWithTicker,

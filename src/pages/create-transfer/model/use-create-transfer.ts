@@ -29,8 +29,6 @@ export function useCreateTransfer() {
     isSubmitting: model.isActionPending,
     submitError: model.submitError,
     noteLimitAlert: model.noteLimitAlert,
-    linkGeneration: model.linkGeneration,
-    setLinkGeneration: model.setLinkGeneration,
     recipientRegistryStatus: model.recipientRegistryStatus,
     senderNonce: model.senderNonce,
     senderPrivateAddress: model.senderPrivateAddress,

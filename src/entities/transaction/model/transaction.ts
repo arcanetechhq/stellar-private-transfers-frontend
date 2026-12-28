@@ -5,12 +5,6 @@ import {
   type SorobanTransactionDetailsFulfilled,
 } from "./fetch-soroban-transaction-details";
 
-export type InvoicePaymentLinks = {
-  invoiceId: string;
-  paymentLinkId: string;
-  revealedAccountAddress?: string;
-};
-
 export interface Transaction {
   id: string;
   date: string;
@@ -23,7 +17,6 @@ export interface Transaction {
   confirmationStatus: "created" | "sent" | "viewed" | "used" | "none";
   disclosureStatus: "none" | "partial" | "full" | "pending";
   invalidIncomingReason?: DeadOnArrivalReason;
-  invoicePayment?: InvoicePaymentLinks;
 }
 
 export type ChainDetailsEntry =
@@ -62,25 +55,6 @@ const transactionSlice = createSlice({
         state.items[index] = action.payload;
       }
     },
-    replaceTransactionId: (
-      state,
-      action: PayloadAction<{ from: string; to: string }>,
-    ) => {
-      const from = action.payload.from.trim();
-      const to = action.payload.to.trim();
-      if (!from || !to || from === to) {
-        return;
-      }
-      const index = state.items.findIndex((item) => item.id === from);
-      if (index === -1) {
-        return;
-      }
-      if (state.items.some((item) => item.id === to)) {
-        state.items.splice(index, 1);
-        return;
-      }
-      state.items[index] = { ...state.items[index], id: to };
-    },
     resetForWalletChange: () => initialState,
   },
   extraReducers: (builder) => {
@@ -112,12 +86,8 @@ const transactionSlice = createSlice({
   },
 });
 
-export const {
-  replaceTransactionItems,
-  addTransaction,
-  replaceTransactionId,
-  resetForWalletChange,
-} = transactionSlice.actions;
+export const { replaceTransactionItems, addTransaction, resetForWalletChange } =
+  transactionSlice.actions;
 
 export const transactionReducer = transactionSlice.reducer;
 

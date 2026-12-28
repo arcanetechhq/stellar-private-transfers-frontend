@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { catalogAssetIdentity, useCatalogAsset } from "@/entities/asset";
+import { useAssetLookup } from "@/entities/asset";
 import { AssetRowIcon } from "@/shared/ui/asset-row-icon";
 import { cn } from "@/shared/lib/cn";
 import type { Transaction } from "@/entities/transaction";
@@ -21,12 +21,11 @@ export function RecentTransactionRow(
   properties: RecentTransactionRowProperties,
 ) {
   const { transaction } = properties;
+  const { t: translate } = useTranslation("overview");
   const { t: translateTransactions } = useTranslation("transactions");
-  const identity = catalogAssetIdentity({
-    asset: useCatalogAsset(transaction.assetId),
-    identifier: transaction.assetId,
-  });
-  const assetLabel = identity.name;
+  const assetMap = useAssetLookup();
+  const asset = assetMap.get(transaction.assetId);
+  const assetLabel = asset?.name ?? transaction.assetId;
   const amountToneClass = getAmountToneClass(
     transaction.type,
     transaction.status,
@@ -53,8 +52,8 @@ export function RecentTransactionRow(
             </p>
             <div className="flex items-center gap-1.5">
               <AssetRowIcon
-                ticker={identity.ticker || identity.name}
-                logoUrl={identity.logoUrl}
+                ticker={transaction.assetId.toUpperCase()}
+                logoUrl={asset?.logoUrl}
               />
               <span className="text-sm font-medium text-[var(--foreground-secondary)]">
                 {assetLabel}
@@ -62,12 +61,12 @@ export function RecentTransactionRow(
             </div>
           </div>
           {transaction.invalidIncomingReason ? (
-            <p className="text-error truncate text-xs leading-4">
+            <p className="truncate text-xs leading-4 text-error">
               {translateTransactions(
                 `invalidIncoming.${transaction.invalidIncomingReason}`,
               )}
             </p>
-          ) : undefined}
+          ) : null}
         </div>
         <div className="flex-shrink-0 text-right">
           <p className={cn("text-sm leading-5 font-semibold", amountToneClass)}>

@@ -28,10 +28,7 @@ export {
   mapPrivateRecordToCoinWithMetadata,
 } from "./lib/map-private-records-to-coins.js";
 
-export {
-  existingSpentCoinMatchesIncomingDelivery,
-  findCoinItemByLedgerReference,
-} from "./lib/ledger-commitment";
+export { existingSpentCoinMatchesIncomingDelivery } from "./lib/ledger-commitment";
 
 export { findCommitmentLeafIndex } from "./lib/find-commitment-leaf-index";
 

@@ -6,7 +6,6 @@
   "title": "Transaction Details",
   "idPrefix": "ID: ",
   "openInStellarExpert": "Open in Stellar Expert",
-  "copyField": "Copy {{label}}",
   "downloadReceipt": "Download Receipt",
   "shareReceipt": "Share Receipt",
   "transactionInformation": "Transaction Information",

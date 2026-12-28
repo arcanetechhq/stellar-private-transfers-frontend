@@ -35,7 +35,6 @@ export const stellarOutputNoteRecordSchema = zod.object({
   ephemeralX: zod.string().min(1),
   ephemeralY: zod.string().min(1),
   commitment: zod.string().min(1).optional(),
-  txId: zod.string().min(1).optional(),
 });
 
 export type StellarOutputNoteRecord = zod.infer<

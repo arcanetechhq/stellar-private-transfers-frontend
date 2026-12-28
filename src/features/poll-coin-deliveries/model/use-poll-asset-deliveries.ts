@@ -11,7 +11,6 @@ import { readPrivateDataOriginFromEnvironment } from "@/shared/stellar/read-priv
 import { receiveOutputNotes } from "./receive-output-notes.js";
 
 const POLL_INTERVAL_MS = 12_000;
-const pollsInFlight = new Set<string>();
 
 export interface UsePollAssetDeliveriesParameters {
   privateAddress: string;
@@ -49,15 +48,13 @@ export function usePollAssetDeliveries({
 
   useEffect(() => {
     if (!canPoll || !origin || !publicKey) {
-      return;
+      return undefined;
     }
     let stopped = false;
-    const pollKey = `${publicKey}:${privateAddress}:${assetId}`;
     const tick = () => {
-      if (stopped || pollsInFlight.has(pollKey)) {
+      if (stopped) {
         return;
       }
-      pollsInFlight.add(pollKey);
       void receiveOutputNotes({
         origin,
         privateAddress,
@@ -71,10 +68,7 @@ export function usePollAssetDeliveries({
         localTransactionIds: localTransactions.map(
           (transaction) => transaction.id,
         ),
-        localTransactions,
         dispatch,
-      }).finally(() => {
-        pollsInFlight.delete(pollKey);
       });
     };
     tick();
