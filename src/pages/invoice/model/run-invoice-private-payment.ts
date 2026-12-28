@@ -1,6 +1,11 @@
 import { paymentAppOrigin } from "@/shared/lib/payment-link/payment-app-origin";
+import {
+  postEscrowPaymentLink,
+  postPrivatePaymentLink,
+} from "@/shared/lib/payment-link/payment-link-api";
 import { thisClientOutgoingRecords } from "@/shared/lib/payment-link/outgoing-record";
 import { readSealedPrivateNoteAfterSubmit } from "@/shared/lib/payment-link/read-sealed-private-note";
+import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environment";
 import { fetchPayeeAccountForInvoice } from "../lib/fetch-payee-account";
 import type { AddressRevealChoice } from "./address-reveal-choice";
 import {
@@ -10,11 +15,6 @@ import {
 } from "./complete-invoice-private-payment";
 import type { InvoicePayGate } from "./invoice-pay-gate";
 import { thisClientInvoiceOutgoingPayments } from "./invoice-outgoing-payments";
-import {
-  postInvoiceEscrowPaymentLink,
-  postInvoicePrivatePaymentLink,
-} from "./post-invoice-payment-link";
-import { rememberReceiptAfterInvoicePay } from "./remember-receipt-after-invoice-pay";
 
 export async function runInvoicePrivatePayment(input: {
   gate: InvoicePayGate;
@@ -26,9 +26,7 @@ export async function runInvoicePrivatePayment(input: {
   reveal: AddressRevealChoice;
   submitOrdinaryTransfer: InvoicePrivatePaymentSubmit;
 }): Promise<CompleteInvoicePrivatePaymentOutcome> {
-  let txId = "";
-  let commitment = "";
-  const outcome = await completeInvoicePrivatePayment({
+  return completeInvoicePrivatePayment({
     gate: input.gate,
     invoiceId: input.invoiceId,
     payerAccountAddress: input.payerAccountAddress,
@@ -45,27 +43,39 @@ export async function runInvoicePrivatePayment(input: {
         payerAccountAddress,
         now: () => new Date(),
       }),
-    submitOrdinaryTransfer: async (arguments_) => {
-      const submitted = await input.submitOrdinaryTransfer(arguments_);
-      txId = submitted.txId;
-      commitment = submitted.recipientCommitment;
-      return submitted;
-    },
+    submitOrdinaryTransfer: input.submitOrdinaryTransfer,
     readSealedPrivateNote: readSealedPrivateNoteAfterSubmit,
-    createPaymentLink: postInvoicePrivatePaymentLink,
-    createEscrowPaymentLink: postInvoiceEscrowPaymentLink,
+    createPaymentLink: async (note) =>
+      postPrivatePaymentLink({
+        apiBaseUrl: getRequiredApiBaseUrl(),
+        accountAddress: note.accountAddress,
+        encryptedData: note.encryptedData,
+        ephemeralX: note.ephemeralX,
+        ephemeralY: note.ephemeralY,
+        commitment: note.commitment,
+        linkId: note.linkId,
+        invoiceId: note.invoiceId,
+        asset: note.asset,
+        amount: note.amount,
+        ...(note.revealedAccountAddress
+          ? { revealedAccountAddress: note.revealedAccountAddress }
+          : {}),
+      }),
+    createEscrowPaymentLink: async (note) =>
+      postEscrowPaymentLink({
+        apiBaseUrl: getRequiredApiBaseUrl(),
+        accountAddress: note.accountAddress,
+        nonce: note.nonce,
+        transactionId: note.transactionId,
+        ...(note.linkId ? { linkId: note.linkId } : {}),
+        ...(note.invoiceId ? { invoiceId: note.invoiceId } : {}),
+        ...(note.asset ? { asset: note.asset } : {}),
+        ...(note.amount ? { amount: note.amount } : {}),
+        ...(note.revealedAccountAddress
+          ? { revealedAccountAddress: note.revealedAccountAddress }
+          : {}),
+      }),
     outgoingRecords: thisClientOutgoingRecords(),
     invoiceOutgoing: thisClientInvoiceOutgoingPayments(),
   });
-  await rememberReceiptAfterInvoicePay({
-    outcome,
-    invoiceId: input.invoiceId,
-    amount: input.invoice.amount,
-    asset: input.invoice.asset,
-    txId,
-    commitment,
-    reveal: input.reveal,
-    payerAccountAddress: input.payerAccountAddress,
-  });
-  return outcome;
 }

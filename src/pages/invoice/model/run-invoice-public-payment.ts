@@ -1,6 +1,11 @@
 import { paymentAppOrigin } from "@/shared/lib/payment-link/payment-app-origin";
+import {
+  postEscrowPaymentLink,
+  postPrivatePaymentLink,
+} from "@/shared/lib/payment-link/payment-link-api";
 import { thisClientOutgoingRecords } from "@/shared/lib/payment-link/outgoing-record";
 import { readSealedPrivateNoteAfterSubmit } from "@/shared/lib/payment-link/read-sealed-private-note";
+import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environment";
 import type { AppDispatch } from "@/store";
 import { fetchPayeeAccountForInvoice } from "../lib/fetch-payee-account";
 import type { AddressRevealChoice } from "./address-reveal-choice";
@@ -14,17 +19,37 @@ import type { InvoicePayGate } from "./invoice-pay-gate";
 import { thisClientInvoiceOutgoingPayments } from "./invoice-outgoing-payments";
 import type { PayInvoiceOutcome } from "./pay-invoice-from-private-balance";
 import {
-  postInvoiceEscrowPaymentLink,
-  postInvoicePrivatePaymentLink,
-} from "./post-invoice-payment-link";
-import { rememberReceiptAfterInvoicePay } from "./remember-receipt-after-invoice-pay";
-import {
   resolvePayeeDepositTargetForInvoice,
   resolvePayeePrivateAddressForInvoice,
   submitInvoicePublicDeposit,
 } from "./run-invoice-public-deposit";
 
-type PublicPayInput = {
+async function createEscrowInvoicePaymentLink(note: {
+  accountAddress: string;
+  nonce: string;
+  transactionId: string;
+  linkId?: string;
+  invoiceId?: string;
+  asset?: string;
+  amount?: string;
+  revealedAccountAddress?: string;
+}): Promise<{ linkId: string }> {
+  return postEscrowPaymentLink({
+    apiBaseUrl: getRequiredApiBaseUrl(),
+    accountAddress: note.accountAddress,
+    nonce: note.nonce,
+    transactionId: note.transactionId,
+    ...(note.linkId ? { linkId: note.linkId } : {}),
+    ...(note.invoiceId ? { invoiceId: note.invoiceId } : {}),
+    ...(note.asset ? { asset: note.asset } : {}),
+    ...(note.amount ? { amount: note.amount } : {}),
+    ...(note.revealedAccountAddress
+      ? { revealedAccountAddress: note.revealedAccountAddress }
+      : {}),
+  });
+}
+
+export async function runInvoicePublicPayment(input: {
   gate: InvoicePayGate;
   invoiceId: string;
   invoice: { amount: string; asset: string };
@@ -33,143 +58,94 @@ type PublicPayInput = {
   assetTokenContract: string;
   reveal: AddressRevealChoice;
   dispatch: AppDispatch;
-  ensureWalletPrivateAddress: () => Promise<string>;
-  ensureWalletScalar: () => Promise<string>;
-};
-
-async function finishPublicPay(input: {
-  pay: PublicPayInput;
-  outcome: CompleteInvoicePrivatePaymentOutcome | PayInvoiceOutcome;
-  txId: string;
-  commitment: string;
-}): Promise<CompleteInvoicePrivatePaymentOutcome | PayInvoiceOutcome> {
-  if (input.outcome.kind === "link_presented") {
-    await rememberReceiptAfterInvoicePay({
-      outcome: input.outcome,
-      invoiceId: input.pay.invoiceId,
-      amount: input.pay.invoice.amount,
-      asset: input.pay.invoice.asset,
-      txId: input.txId,
-      commitment: input.commitment,
-      reveal: input.pay.reveal,
-      payerAccountAddress: input.pay.payerAccountAddress,
-    });
-  }
-  return input.outcome;
-}
-
-async function resolveInvoicePayeeTarget(input: {
-  invoiceId: string;
-  payerAccountAddress: string;
   resolvePayeeDepositTarget?: ResolvePayeeDepositTarget;
-}): Promise<
-  | { kind: "not_built" }
-  | {
-      kind: "ready";
-      payeeAccountAddress: string;
-      target: Awaited<ReturnType<ResolvePayeeDepositTarget>>;
-    }
-> {
+}): Promise<CompleteInvoicePrivatePaymentOutcome | PayInvoiceOutcome> {
   const resolveTarget =
     input.resolvePayeeDepositTarget ?? resolvePayeeDepositTargetForInvoice;
+  let payeeAccountAddress = "";
   try {
-    const payeeAccountAddress = await fetchPayeeAccountForInvoice({
+    payeeAccountAddress = await fetchPayeeAccountForInvoice({
       invoiceId: input.invoiceId,
       payerAccountAddress: input.payerAccountAddress,
       now: () => new Date(),
     });
-    const target = await resolveTarget({
-      payeeAccountAddress,
-      payerAccountAddress: input.payerAccountAddress,
-    });
-    return { kind: "ready", payeeAccountAddress, target };
   } catch {
     return { kind: "not_built" };
   }
-}
-
-export async function runInvoicePublicPayment(
-  input: PublicPayInput & {
-    resolvePayeeDepositTarget?: ResolvePayeeDepositTarget;
-  },
-): Promise<CompleteInvoicePrivatePaymentOutcome | PayInvoiceOutcome> {
-  const resolved = await resolveInvoicePayeeTarget(input);
-  if (resolved.kind !== "ready") {
-    return resolved;
-  }
-  const capture = { txId: "", commitment: "" };
-  const submitPublicDeposit = invoicePublicDepositSubmit({
-    pay: input,
-    capture,
-  });
-  const outcome = resolved.target.escrowNonce
-    ? await completeInvoicePublicPayment({
-        gate: input.gate,
-        invoiceId: input.invoiceId,
-        payerAccountAddress: input.payerAccountAddress,
-        assetId: input.assetId,
-        assetTokenContract: input.assetTokenContract,
-        amountDisplay: Number.parseFloat(input.invoice.amount),
-        amount: input.invoice.amount,
-        asset: input.invoice.asset,
-        appOrigin: paymentAppOrigin(),
-        reveal: input.reveal,
-        fetchPayeeAccount: async () => resolved.payeeAccountAddress,
-        resolvePayeeDepositTarget: async () => resolved.target,
-        submitPublicDeposit,
-        createEscrowPaymentLink: postInvoiceEscrowPaymentLink,
-        invoiceOutgoing: thisClientInvoiceOutgoingPayments(),
-      })
-    : await completeInvoiceRegisteredPublicPayment({
-        gate: input.gate,
-        invoiceId: input.invoiceId,
-        payerAccountAddress: input.payerAccountAddress,
-        assetId: input.assetId,
-        assetTokenContract: input.assetTokenContract,
-        amountDisplay: Number.parseFloat(input.invoice.amount),
-        amount: input.invoice.amount,
-        asset: input.invoice.asset,
-        appOrigin: paymentAppOrigin(),
-        reveal: input.reveal,
-        fetchPayeeAccount: async () => resolved.payeeAccountAddress,
-        resolvePayeePrivateAddress: resolvePayeePrivateAddressForInvoice,
-        submitPublicDeposit,
-        readSealedPrivateNote: readSealedPrivateNoteAfterSubmit,
-        createPaymentLink: postInvoicePrivatePaymentLink,
-        outgoingRecords: thisClientOutgoingRecords(),
-        invoiceOutgoing: thisClientInvoiceOutgoingPayments(),
-      });
-  return finishPublicPay({
-    pay: input,
-    outcome,
-    txId: capture.txId,
-    commitment: capture.commitment,
-  });
-}
-
-function invoicePublicDepositSubmit(input: {
-  pay: PublicPayInput;
-  capture: { txId: string; commitment: string };
-}) {
-  return async (arguments_: {
-    payeePrivateAddress: string;
-    payerAccountAddress: string;
-    assetId: string;
-    tokenContractRaw: string;
-    amountDisplay: number;
-  }) => {
-    const submitted = await submitInvoicePublicDeposit({
-      dispatch: input.pay.dispatch,
-      invoiceId: input.pay.invoiceId,
-      payeePrivateAddress: arguments_.payeePrivateAddress,
-      payerAccountAddress: arguments_.payerAccountAddress,
-      assetId: arguments_.assetId,
-      amountDisplay: arguments_.amountDisplay,
-      ensureWalletPrivateAddress: input.pay.ensureWalletPrivateAddress,
-      ensureWalletScalar: input.pay.ensureWalletScalar,
+  let target: Awaited<ReturnType<ResolvePayeeDepositTarget>>;
+  try {
+    target = await resolveTarget({
+      payeeAccountAddress,
+      payerAccountAddress: input.payerAccountAddress,
     });
-    input.capture.txId = submitted.txId;
-    input.capture.commitment = submitted.recipientCommitment;
-    return submitted;
-  };
+  } catch {
+    return { kind: "not_built" };
+  }
+  if (target.escrowNonce) {
+    return completeInvoicePublicPayment({
+      gate: input.gate,
+      invoiceId: input.invoiceId,
+      payerAccountAddress: input.payerAccountAddress,
+      assetId: input.assetId,
+      assetTokenContract: input.assetTokenContract,
+      amountDisplay: Number.parseFloat(input.invoice.amount),
+      amount: input.invoice.amount,
+      asset: input.invoice.asset,
+      appOrigin: paymentAppOrigin(),
+      reveal: input.reveal,
+      fetchPayeeAccount: async () => payeeAccountAddress,
+      resolvePayeeDepositTarget: async () => target,
+      submitPublicDeposit: (arguments_) =>
+        submitInvoicePublicDeposit({
+          dispatch: input.dispatch,
+          payeePrivateAddress: arguments_.payeePrivateAddress,
+          payerAccountAddress: arguments_.payerAccountAddress,
+          assetId: arguments_.assetId,
+          amountDisplay: arguments_.amountDisplay,
+        }),
+      createEscrowPaymentLink: createEscrowInvoicePaymentLink,
+      invoiceOutgoing: thisClientInvoiceOutgoingPayments(),
+    });
+  }
+  return completeInvoiceRegisteredPublicPayment({
+    gate: input.gate,
+    invoiceId: input.invoiceId,
+    payerAccountAddress: input.payerAccountAddress,
+    assetId: input.assetId,
+    assetTokenContract: input.assetTokenContract,
+    amountDisplay: Number.parseFloat(input.invoice.amount),
+    amount: input.invoice.amount,
+    asset: input.invoice.asset,
+    appOrigin: paymentAppOrigin(),
+    reveal: input.reveal,
+    fetchPayeeAccount: async () => payeeAccountAddress,
+    resolvePayeePrivateAddress: resolvePayeePrivateAddressForInvoice,
+    submitPublicDeposit: (arguments_) =>
+      submitInvoicePublicDeposit({
+        dispatch: input.dispatch,
+        payeePrivateAddress: arguments_.payeePrivateAddress,
+        payerAccountAddress: arguments_.payerAccountAddress,
+        assetId: arguments_.assetId,
+        amountDisplay: arguments_.amountDisplay,
+      }),
+    readSealedPrivateNote: readSealedPrivateNoteAfterSubmit,
+    createPaymentLink: async (note) =>
+      postPrivatePaymentLink({
+        apiBaseUrl: getRequiredApiBaseUrl(),
+        accountAddress: note.accountAddress,
+        encryptedData: note.encryptedData,
+        ephemeralX: note.ephemeralX,
+        ephemeralY: note.ephemeralY,
+        commitment: note.commitment,
+        linkId: note.linkId,
+        invoiceId: note.invoiceId,
+        asset: note.asset,
+        amount: note.amount,
+        ...(note.revealedAccountAddress
+          ? { revealedAccountAddress: note.revealedAccountAddress }
+          : {}),
+      }),
+    outgoingRecords: thisClientOutgoingRecords(),
+    invoiceOutgoing: thisClientInvoiceOutgoingPayments(),
+  });
 }

@@ -6,8 +6,6 @@ export type ReceiptView =
       heading: "Receipt";
       asset: string;
       amount: string;
-      invoiceId: string;
-      paymentLinkId: string;
       revealedAccountAddress?: string;
       addressWarning?: "not confirmed";
       showRead: false;
@@ -44,8 +42,6 @@ export function receiptViewForViewer(input: {
     heading: "Receipt",
     asset: input.opened.asset,
     amount: input.opened.amount,
-    invoiceId: input.opened.invoiceId,
-    paymentLinkId: input.opened.paymentLinkId,
     ...(revealed ? { revealedAccountAddress: revealed } : {}),
     ...(warnOnReceipt ? { addressWarning: "not confirmed" as const } : {}),
     showRead: false,

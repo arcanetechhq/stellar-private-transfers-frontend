@@ -1,10 +1,4 @@
-import {
-  useCallback,
-  useMemo,
-  useState,
-  type Dispatch,
-  type SetStateAction,
-} from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { selectWalletPublicKey } from "@/entities/wallet";
 import { useWalletPrivateAddress } from "@/features/register-private-address";
@@ -29,39 +23,6 @@ import {
 } from "./invoice-outgoing-payments";
 import { runInvoicePrivatePayment } from "./run-invoice-private-payment";
 import type { SelectedPayAsset } from "./use-selected-pay-asset";
-
-async function payPrivateInvoiceAttempt(input: {
-  input: {
-    invoiceId: string;
-    invoice: KnownInvoice;
-    gate: InvoicePayGate;
-    selectedAsset: SelectedPayAsset | undefined;
-  };
-  walletPublicKey: string | undefined;
-  reveal: AddressRevealChoice;
-  submitOrdinaryTransfer: ReturnType<typeof buildInvoicePaySubmit>;
-  setReveal: Dispatch<SetStateAction<AddressRevealChoice>>;
-  setPaymentsEpoch: Dispatch<SetStateAction<number>>;
-  setLock: Dispatch<SetStateAction<InvoicePayLock>>;
-  setErrorMessage: Dispatch<SetStateAction<string | undefined>>;
-}): Promise<void> {
-  applyInvoicePayOutcome({
-    outcome: await runInvoicePrivatePayment({
-      gate: input.input.gate,
-      invoiceId: input.input.invoiceId,
-      invoice: input.input.invoice,
-      payerAccountAddress: input.walletPublicKey?.trim() ?? "",
-      assetId: input.input.selectedAsset?.assetId ?? "",
-      assetTokenContract: input.input.selectedAsset?.clientContract ?? "",
-      reveal: input.reveal,
-      submitOrdinaryTransfer: input.submitOrdinaryTransfer,
-    }),
-    setReveal: input.setReveal,
-    setPaymentsEpoch: input.setPaymentsEpoch,
-    setLock: input.setLock,
-    setErrorMessage: input.setErrorMessage,
-  });
-}
 
 type KnownInvoice = Extract<InvoiceRead, { known: true }>;
 
@@ -89,11 +50,10 @@ export function useInvoicePayAttempt(input: {
     () =>
       buildInvoicePaySubmit({
         dispatch,
-        invoiceId: input.invoiceId,
         ensureWalletPrivateAddress: wallet.ensureWalletPrivateAddress,
         ensureWalletScalar: wallet.ensureWalletScalar,
       }),
-    [dispatch, input.invoiceId, wallet],
+    [dispatch, wallet.ensureWalletPrivateAddress, wallet.ensureWalletScalar],
   );
   const payerPayments = useMemo(
     () =>
@@ -113,11 +73,17 @@ export function useInvoicePayAttempt(input: {
     setErrorMessage(undefined);
     setLock(invoicePayLockOnPress());
     try {
-      await payPrivateInvoiceAttempt({
-        input,
-        walletPublicKey,
-        reveal,
-        submitOrdinaryTransfer,
+      applyInvoicePayOutcome({
+        outcome: await runInvoicePrivatePayment({
+          gate: input.gate,
+          invoiceId: input.invoiceId,
+          invoice: input.invoice,
+          payerAccountAddress: walletPublicKey?.trim() ?? "",
+          assetId: input.selectedAsset?.assetId ?? "",
+          assetTokenContract: input.selectedAsset?.clientContract ?? "",
+          reveal,
+          submitOrdinaryTransfer,
+        }),
         setReveal,
         setPaymentsEpoch,
         setLock,
@@ -129,6 +95,12 @@ export function useInvoicePayAttempt(input: {
         error instanceof Error ? error.message : "Invoice payment failed.",
       );
     }
-  }, [lock, input, walletPublicKey, reveal, submitOrdinaryTransfer]);
+  }, [
+    lock,
+    input,
+    walletPublicKey,
+    reveal,
+    submitOrdinaryTransfer,
+  ]);
   return { lock, errorMessage, reveal, onRevealChange, payerPayments, onPay };
 }

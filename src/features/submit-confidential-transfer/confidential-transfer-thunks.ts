@@ -13,11 +13,6 @@ export interface SubmitConfidentialTransferPayload {
   tokenContractRaw: string;
   amountDisplay: number;
   paymentLinkTransfer?: true;
-  invoicePayment?: {
-    invoiceId: string;
-    spendScalarHex: string;
-    payerPrivateAddress: string;
-  };
 }
 
 export const submitConfidentialTransferThunk = createAsyncThunk<
@@ -62,9 +57,6 @@ export const submitConfidentialTransferThunk = createAsyncThunk<
         finalizedCoinsForSenderAndAsset,
         ...(payload.paymentLinkTransfer === true
           ? { paymentLinkTransfer: true as const }
-          : {}),
-        ...(payload.invoicePayment
-          ? { invoicePayment: payload.invoicePayment }
           : {}),
       });
     } catch (error: unknown) {

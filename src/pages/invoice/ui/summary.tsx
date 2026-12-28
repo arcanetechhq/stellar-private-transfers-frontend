@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarDays, Eye } from "lucide-react";
+import { Eye } from "lucide-react";
 import { PaymentTicket } from "@/shared/ui/payment-composer";
 import { formatInvoiceAmount } from "../lib/format-invoice-amount";
 import { Destination } from "./identity";
@@ -12,27 +12,23 @@ type SummaryProperties = {
   recipient: string;
   preview?: boolean;
   paid?: boolean;
-  expiry?: string;
-  identity?: React.ReactNode;
   noteTestId?: string;
-  amountTestId?: string;
 };
 
 export function PaymentSummary(
   properties: SummaryProperties,
 ): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
-  const identity =
-    properties.identity ??
-    (properties.recipient ? (
-      <Destination recipient={properties.recipient} />
-    ) : (
-      <span>{translate("yourWallet")}</span>
-    ));
   return (
     <PaymentTicket
       label={translate(properties.preview ? "preview" : "checkoutTitle")}
-      identity={identity}
+      identity={
+        properties.recipient ? (
+          <Destination recipient={properties.recipient} />
+        ) : (
+          <span>{translate("yourWallet")}</span>
+        )
+      }
       badge={
         properties.preview ? (
           <span className="pl-preview">
@@ -44,7 +40,6 @@ export function PaymentSummary(
       amountLabel={translate(properties.paid ? "amountPaid" : "amountDue")}
       formattedAmount={formatInvoiceAmount(properties.amount)}
       assetId={properties.assetId}
-      amountTestId={properties.amountTestId}
     >
       <bdi
         {...(properties.noteTestId
@@ -53,12 +48,6 @@ export function PaymentSummary(
       >
         {properties.note.trim() || translate("defaultName")}
       </bdi>
-      {properties.expiry ? (
-        <span className="pl-term">
-          <CalendarDays size={15} aria-hidden />
-          {properties.expiry}
-        </span>
-      ) : undefined}
     </PaymentTicket>
   );
 }

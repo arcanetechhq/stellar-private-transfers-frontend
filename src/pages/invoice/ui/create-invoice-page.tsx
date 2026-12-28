@@ -1,9 +1,6 @@
 import React from "react";
 import { useLocation, useNavigate } from "react-router";
-import {
-  invoiceCreatedId,
-  invoiceShareUrl,
-} from "@/shared/lib/invoice/invoice-created-mode";
+import { invoiceCreatedId, invoiceShareUrl } from "@/shared/lib/invoice/invoice-created-mode";
 import { invoicePageView } from "../model/invoice-page-view";
 import { useInvoiceRead } from "../lib/use-invoice-read";
 import { Composer } from "./create";
@@ -28,7 +25,6 @@ function CreatedInvoiceDialog(properties: {
       amount={view.amount}
       asset={view.asset}
       description={view.description}
-      expiresAt={view.expiresAt}
       shareUrl={invoiceShareUrl({
         origin: globalThis.location.origin,
         invoiceId: properties.invoiceId,

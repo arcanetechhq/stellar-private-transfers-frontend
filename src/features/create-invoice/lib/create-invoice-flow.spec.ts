@@ -14,7 +14,6 @@ const INVOICE_ID = "abc123invoice-id";
 const SIGNATURE = "ZmFrZS1zaWc=";
 const APP_ORIGIN = "https://pay.example";
 const API_BASE_URL = "https://transfers.example";
-const EXPIRES_IN_DAYS = 7;
 
 type RecordedPost = {
   accountAddress: string;
@@ -22,7 +21,6 @@ type RecordedPost = {
   amount: string;
   description: string;
   addressReveal: boolean;
-  expiresInDays: number;
   time: string;
   signature: string;
   apiBaseUrl: string;
@@ -74,7 +72,6 @@ async function expectConnectedAccountCreatesAnInvoiceAndShareLink(): Promise<
       amount: AMOUNT,
       description: DESCRIPTION,
       addressReveal: true,
-      expiresInDays: EXPIRES_IN_DAYS,
     },
     now: () => NOW,
     apiBaseUrl: API_BASE_URL,
@@ -98,7 +95,6 @@ async function expectConnectedAccountCreatesAnInvoiceAndShareLink(): Promise<
     amount: AMOUNT,
     description: DESCRIPTION,
     addressReveal: true,
-    expiresInDays: EXPIRES_IN_DAYS,
     time: NOW.toISOString(),
     signature: SIGNATURE,
   });
@@ -112,13 +108,7 @@ async function expectEmptyDescriptionIsAccepted(): Promise<void> {
 
   const result = await createInvoiceFlow({
     accountAddress: ACCOUNT,
-    draft: {
-      asset: ASSET,
-      amount: AMOUNT,
-      description: "",
-      addressReveal: true,
-      expiresInDays: EXPIRES_IN_DAYS,
-    },
+    draft: { asset: ASSET, amount: AMOUNT, description: "", addressReveal: true },
     now: () => NOW,
     apiBaseUrl: API_BASE_URL,
     appOrigin: APP_ORIGIN,
@@ -142,7 +132,6 @@ async function expectAnUnconnectedAccountCannotCreate(): Promise<void> {
       amount: AMOUNT,
       description: DESCRIPTION,
       addressReveal: true,
-      expiresInDays: EXPIRES_IN_DAYS,
     },
       now: () => NOW,
       apiBaseUrl: API_BASE_URL,
@@ -169,7 +158,6 @@ async function expectANonPositiveAmountIsRefusedWithoutASignature(): Promise<voi
           amount,
           description: DESCRIPTION,
           addressReveal: true,
-          expiresInDays: EXPIRES_IN_DAYS,
         },
         now: () => NOW,
         apiBaseUrl: API_BASE_URL,
@@ -196,7 +184,6 @@ async function expectAMissingAssetIsRefusedWithoutASignature(): Promise<void> {
         amount: AMOUNT,
         description: DESCRIPTION,
         addressReveal: true,
-        expiresInDays: EXPIRES_IN_DAYS,
       },
       now: () => NOW,
       apiBaseUrl: API_BASE_URL,
@@ -221,7 +208,6 @@ async function expectAServerRefusalSurfaces(): Promise<void> {
       amount: AMOUNT,
       description: DESCRIPTION,
       addressReveal: true,
-      expiresInDays: EXPIRES_IN_DAYS,
     },
       now: () => NOW,
       apiBaseUrl: API_BASE_URL,

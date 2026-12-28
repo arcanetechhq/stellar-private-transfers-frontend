@@ -14,11 +14,6 @@ export interface RunConfidentialTransferInput {
   amountDisplay: number;
   finalizedCoinsForSenderAndAsset: CoinWithMetadata[];
   paymentLinkTransfer?: true;
-  invoicePayment?: {
-    invoiceId: string;
-    spendScalarHex: string;
-    payerPrivateAddress: string;
-  };
 }
 
 export interface RunConfidentialTransferResult {

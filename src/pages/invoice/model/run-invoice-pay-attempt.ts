@@ -9,7 +9,6 @@ import type { SelectedPayAsset } from "./use-invoice-pay-assets";
 
 export function buildOrdinaryTransferSubmit(input: {
   dispatch: AppDispatch;
-  invoiceId: string;
   ensureWalletPrivateAddress: () => Promise<string>;
   ensureWalletScalar: () => Promise<string>;
 }) {
@@ -25,8 +24,6 @@ export async function runPublicInvoicePayAttempt(context: {
   asset: string;
   reveal: AddressRevealChoice;
   dispatch: AppDispatch;
-  ensureWalletPrivateAddress: () => Promise<string>;
-  ensureWalletScalar: () => Promise<string>;
 }): Promise<CompleteInvoicePrivatePaymentOutcome | PayInvoiceOutcome> {
   return runInvoicePublicPayment({
     gate: context.gate,
@@ -37,7 +34,5 @@ export async function runPublicInvoicePayAttempt(context: {
     assetTokenContract: context.selectedAsset?.clientContract ?? "",
     reveal: context.reveal,
     dispatch: context.dispatch,
-    ensureWalletPrivateAddress: context.ensureWalletPrivateAddress,
-    ensureWalletScalar: context.ensureWalletScalar,
   });
 }

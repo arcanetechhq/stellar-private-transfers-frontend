@@ -7,7 +7,7 @@ export function useInvoiceRead(invoiceId: string): InvoiceRead | undefined {
   useEffect(() => {
     let cancelled = false;
     if (!invoiceId) {
-      setRead({ known: false, expired: false });
+      setRead({ known: false });
       return;
     }
     void (async () => {
@@ -21,7 +21,7 @@ export function useInvoiceRead(invoiceId: string): InvoiceRead | undefined {
         }
       } catch {
         if (!cancelled) {
-          setRead({ known: false, expired: false });
+          setRead({ known: false });
         }
       }
     })();

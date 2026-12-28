@@ -8,9 +8,6 @@ import {
 const HTTP_CREATED = 201;
 const HTTP_OK = 200;
 const HTTP_NOT_FOUND = 404;
-const HTTP_GONE = 410;
-const EXPIRES_IN_DAYS = 7;
-const EXPIRES_AT = "2026-12-24T12:00:00.000Z";
 const HTTP_SUCCESS_MIN = 200;
 const HTTP_REDIRECT_MIN = 300;
 const API_BASE = "https://transfers.example";
@@ -65,7 +62,6 @@ async function expectCreatePostsSignedFieldsAndReturnsId(): Promise<void> {
     amount: AMOUNT,
     description: DESCRIPTION,
     addressReveal: true,
-    expiresInDays: EXPIRES_IN_DAYS,
     time: TIME,
     signature: SIGNATURE,
     fetchInvoice: captured.fetchInvoice,
@@ -82,7 +78,6 @@ async function expectCreatePostsSignedFieldsAndReturnsId(): Promise<void> {
     amount: AMOUNT,
     description: DESCRIPTION,
     addressReveal: true,
-    expiresInDays: EXPIRES_IN_DAYS,
     time: TIME,
     signature: SIGNATURE,
   });
@@ -102,7 +97,6 @@ async function expectCreateErrorsWhenServerRefuses(): Promise<void> {
       amount: AMOUNT,
       description: DESCRIPTION,
       addressReveal: true,
-      expiresInDays: EXPIRES_IN_DAYS,
       time: TIME,
       signature: SIGNATURE,
       fetchInvoice: captured.fetchInvoice,
@@ -117,8 +111,6 @@ async function expectReadReturnsTheThreeFieldsAndNoAccount(): Promise<void> {
       asset: ASSET,
       amount: AMOUNT,
       description: DESCRIPTION,
-      accountAddress: ACCOUNT,
-      expiresAt: EXPIRES_AT,
     }),
   });
 
@@ -134,8 +126,6 @@ async function expectReadReturnsTheThreeFieldsAndNoAccount(): Promise<void> {
     amount: AMOUNT,
     description: DESCRIPTION,
     addressReveal: true,
-    accountAddress: ACCOUNT,
-    expiresAt: EXPIRES_AT,
   });
   expect(captured.requests).toHaveLength(1);
   const [request] = captured.requests;
@@ -151,7 +141,6 @@ async function expectReadKeepsEmptyDescription(): Promise<void> {
       asset: ASSET,
       amount: AMOUNT,
       description: "",
-      accountAddress: ACCOUNT,
     }),
   });
 
@@ -167,8 +156,6 @@ async function expectReadKeepsEmptyDescription(): Promise<void> {
     amount: AMOUNT,
     description: "",
     addressReveal: true,
-    accountAddress: ACCOUNT,
-    expiresAt: undefined,
   });
 }
 
@@ -181,19 +168,7 @@ async function expectUnknownInvoiceReadsAsNotKnown(): Promise<void> {
     fetchInvoice: captured.fetchInvoice,
   });
 
-  expect(read).toEqual({ known: false, expired: false });
-}
-
-async function expectExpiredInvoiceReadsAsExpired(): Promise<void> {
-  const captured = captureFetch({ status: HTTP_GONE, body: "" });
-
-  const read = await getInvoice({
-    apiBaseUrl: API_BASE,
-    invoiceId: INVOICE_ID,
-    fetchInvoice: captured.fetchInvoice,
-  });
-
-  expect(read).toEqual({ known: false, expired: true });
+  expect(read).toEqual({ known: false });
 }
 
 function expectProofMessageOrdersTheFields(): void {
@@ -203,21 +178,11 @@ function expectProofMessageOrdersTheFields(): void {
     amount: AMOUNT,
     description: DESCRIPTION,
     addressReveal: true,
-    expiresInDays: EXPIRES_IN_DAYS,
     time: TIME,
   });
 
   expect(message).toBe(
-    [
-      "invoice",
-      ACCOUNT,
-      ASSET,
-      AMOUNT,
-      DESCRIPTION,
-      "reveal",
-      String(EXPIRES_IN_DAYS),
-      TIME,
-    ].join("\n"),
+    ["invoice", ACCOUNT, ASSET, AMOUNT, DESCRIPTION, "reveal", TIME].join("\n"),
   );
 }
 
@@ -231,17 +196,13 @@ describe("Seam: invoice http", () => {
     expectCreateErrorsWhenServerRefuses,
   );
   it(
-    "reads the asset, amount, description and payee account",
+    "reads the asset, amount and description with no account",
     expectReadReturnsTheThreeFieldsAndNoAccount,
   );
   it("keeps an empty description on read", expectReadKeepsEmptyDescription);
   it(
     "reads an unknown invoice id as not-known",
     expectUnknownInvoiceReadsAsNotKnown,
-  );
-  it(
-    "reads an expired invoice as expired without invoice fields",
-    expectExpiredInvoiceReadsAsExpired,
   );
   it(
     "signs the invoice tag, the account, the asset, the amount, the description and the time",

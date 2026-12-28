@@ -10,8 +10,6 @@ import type {
 } from "./confidential-transfer-mutation-types";
 import type { RecipientTransferTarget } from "./run-confidential-transfer-mutation";
 import { prepareSdkTransfer } from "./run-confidential-transfer-sdk-execute";
-import { bindInvoicePaymentFromPrepared } from "@/shared/lib/invoice/bind-invoice-payment";
-import type { StellarPreparedOperation } from "@arcanetech/privacy-sdk-stellar";
 
 export async function prepareTransferExecution(parameters: {
   input: RunConfidentialTransferInput;
@@ -34,10 +32,6 @@ export async function prepareTransferExecution(parameters: {
     recipientAddress,
     assetId: input.assetId,
     amountStroops: displayAmountToStroops(input.amountDisplay),
-  });
-  await bindPreparedInvoicePayment({
-    input,
-    prepared: prepared.prepared,
   });
   const submitted = await routePreparedTransact({
     ports: createAppRelayPorts({
@@ -65,23 +59,6 @@ export async function prepareTransferExecution(parameters: {
     },
   });
   return withRecipientCommitment(submitted, prepared.prepared);
-}
-
-async function bindPreparedInvoicePayment(input: {
-  input: RunConfidentialTransferInput;
-  prepared: StellarPreparedOperation;
-}): Promise<void> {
-  const invoicePayment = input.input.invoicePayment;
-  if (!invoicePayment) {
-    return;
-  }
-  await bindInvoicePaymentFromPrepared({
-    invoiceId: invoicePayment.invoiceId,
-    owner: input.input.walletPublicKey,
-    prepared: input.prepared,
-    spendScalarHex: invoicePayment.spendScalarHex,
-    payerPrivateAddress: invoicePayment.payerPrivateAddress,
-  });
 }
 
 type PreparedRecipientOutput = {

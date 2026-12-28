@@ -140,7 +140,6 @@ async function presentPrivateOrEscrowLink(input: {
         nullifier: input.captured.recipientNullifier,
         userData: input.userData,
         sealedNote: sealed,
-        transactionId: input.captured.txId,
         createPaymentLink: input.createPaymentLink,
         outgoingRecords: input.outgoingRecords,
         invoiceOutgoing: input.invoiceOutgoing,

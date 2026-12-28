@@ -4,8 +4,7 @@ import {
   type OpenedInvoicePaymentNote,
 } from "./receipt-view";
 
-const PAYER_ACCOUNT =
-  "GPAYERACCOUNTADDRESS000000000000000000000000000000000000";
+const PAYER_ACCOUNT = "GPAYERACCOUNTADDRESS000000000000000000000000000000000000";
 const OPENED: OpenedInvoicePaymentNote = {
   asset: "CASSET",
   amount: "40",
@@ -39,8 +38,6 @@ function expectTheReceiptShowsAssetAndAmountWithoutReadReceiveOrDescription(): v
     heading: "Receipt",
     asset: "CASSET",
     amount: "40",
-    invoiceId: "invoice-1",
-    paymentLinkId: "link-1",
     revealedAccountAddress: PAYER_ACCOUNT,
     showRead: false,
     showReceive: false,

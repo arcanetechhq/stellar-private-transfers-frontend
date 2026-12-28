@@ -173,16 +173,10 @@ export function useInvoicePayOnPay(input: {
     () =>
       buildOrdinaryTransferSubmit({
         dispatch,
-        invoiceId: input.invoiceId,
         ensureWalletPrivateAddress: wallet.ensureWalletPrivateAddress,
         ensureWalletScalar: wallet.ensureWalletScalar,
       }),
-    [
-      dispatch,
-      input.invoiceId,
-      wallet.ensureWalletPrivateAddress,
-      wallet.ensureWalletScalar,
-    ],
+    [dispatch, wallet.ensureWalletPrivateAddress, wallet.ensureWalletScalar],
   );
   return useCallback(async () => {
     if (input.lock === "locked" || !input.gate.canPay) {
@@ -201,8 +195,6 @@ export function useInvoicePayOnPay(input: {
         asset: input.invoice.asset,
         reveal: input.reveal,
         dispatch,
-        ensureWalletPrivateAddress: wallet.ensureWalletPrivateAddress,
-        ensureWalletScalar: wallet.ensureWalletScalar,
       });
       if (isLinkPresented(outcome)) {
         applyInvoicePayOutcome({
