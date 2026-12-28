@@ -82,12 +82,12 @@ export function TeamDifference(properties: {
       />
       <div>
         <dt>{translate("threshold")}</dt>
-        <dd>
+        <dd className="tre-row">
           {policy(before)}
           {isSameSize && isSameThreshold ? undefined : (
             <>
-              {" "}
-              <ArrowRight size={ARROW_SIZE} aria-hidden="true" /> {policy(next)}
+              <ArrowRight size={ARROW_SIZE} aria-hidden="true" />
+              {policy(next)}
             </>
           )}
         </dd>
