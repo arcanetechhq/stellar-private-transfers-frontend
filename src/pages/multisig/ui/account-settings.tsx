@@ -6,10 +6,10 @@ import exitPageUrl from "@arcanetech/privacy-sdk-stellar/exit/page.html?url";
 import type { SharedAccountView } from "@arcanetech/privacy-sdk-stellar";
 import { sharedAccountPaths } from "@/features/shared-accounts";
 import { isValidName } from "../lib/team-rules";
-import { fileNameOf, saveTextFile } from "../lib/save-file";
 import { useAction } from "../model/use-action";
 import { NameField } from "./policy";
 import { Issue, Spinner } from "./primitives";
+import { SaveCopy } from "./save-copy";
 
 const ICON_SIZE = 16;
 const EXIT_PAGE_NAME = "arcane-shared-account-exit.html";
@@ -62,31 +62,11 @@ function CopyAndExit({
   account: SharedAccountView;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
-  const { busy, errorKey, run } = useAction();
-  const save = async () => {
-    const text = await run((service) => service.exportCopy(account.id));
-    if (text !== undefined) {
-      saveTextFile(`${fileNameOf(account.name)}-copy.json`, {
-        text,
-        type: "application/json",
-      });
-    }
-  };
   return (
     <div className="tre-stack">
       <h3>{translate("exitTitle")}</h3>
       <p>{translate("exitHint")}</p>
-      <p className="tre-muted">{translate("copyHint")}</p>
-      <Issue issue={errorKey} />
-      <button
-        type="button"
-        className="tre-secondary"
-        disabled={busy}
-        onClick={save}
-      >
-        {busy ? <Spinner /> : <Download size={ICON_SIZE} aria-hidden="true" />}
-        {translate("downloadCopy")}
-      </button>
+      <SaveCopy account={account} />
       <a className="tre-text" href={exitPageUrl} download={EXIT_PAGE_NAME}>
         <Download size={ICON_SIZE} aria-hidden="true" />
         {translate("downloadExit")}
