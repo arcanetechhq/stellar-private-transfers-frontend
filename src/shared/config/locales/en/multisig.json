@@ -163,7 +163,10 @@
   "exitTitle": "Exit without Arcane",
   "exitHint": "If Arcane is not available, enough members can still withdraw the money with a separate page. Everybody needs a copy of the account data. The first such withdrawal closes the account for good: withdraw everything and open a new one.",
   "copyHint": "The copy holds the secrets of this account, so a password protects it. Nobody can restore this password: keep it apart from the file. Make a new copy after every operation: an older one doesn’t work.",
-  "oldCopy": "Your downloaded copy no longer works: the account was used since. Download a new one to be able to withdraw without Arcane.",
+  "oldCopy": {
+    "useless": "Your downloaded copy no longer works: the account was used since. Download a new one to be able to withdraw without Arcane.",
+    "lacks_money": "Your downloaded copy still works, but it doesn’t have the latest payments to this account. Download a new one when convenient."
+  },
   "copyPassword": "Password for the copy",
   "copyPasswordAgain": "Repeat the password",
   "copyPasswordShort": "Use at least 12 characters, for example four random words.",

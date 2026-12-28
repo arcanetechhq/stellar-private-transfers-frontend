@@ -44,7 +44,7 @@ function account(patch: Partial<SharedAccountView>): SharedAccountView {
     status: "added",
     isMember: true,
     isUpToDate: true,
-    needsNewCopy: false,
+    oldCopy: undefined,
     isClosed: false,
     team: {
       members: [

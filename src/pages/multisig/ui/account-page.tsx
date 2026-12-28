@@ -67,10 +67,10 @@ function OldCopyNotice({
   account: SharedAccountView;
 }): React.JSX.Element | undefined {
   const { t: translate } = useTranslation("multisig");
-  return account.needsNewCopy ? (
+  return account.oldCopy ? (
     <Notice>
       <div className="tre-bar">
-        <p>{translate("oldCopy")}</p>
+        <p>{translate(`oldCopy.${account.oldCopy}`)}</p>
         <Link
           className="tre-secondary"
           to={sharedAccountPaths.members(account.id)}
