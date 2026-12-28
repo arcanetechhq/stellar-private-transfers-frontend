@@ -165,8 +165,8 @@
   "copyHint": "The copy holds the secrets of this account, so a password protects it. Nobody can restore this password: keep it apart from the file. Make a new copy from time to time, and always after the team changes.",
   "oldCopy": {
     "useless": "Your downloaded copy no longer works: the team changed since. Download a new one to be able to withdraw without Arcane.",
-    "behind": "The account was used after you downloaded your copy. The exit page can still bring that copy up to date for about a week. Download a new one before then.",
-    "lacks_money": "Your downloaded copy doesn’t have the latest payments to this account. The exit page can add them for about a week. Download a new copy before then."
+    "behind": "The account was used after you downloaded your copy. The exit page can bring it up to date only for a few days, sometimes less. Download a new copy now.",
+    "lacks_money": "Your downloaded copy doesn’t have the latest payments to this account. The exit page can add them only for a few days, sometimes less. Download a new copy now."
   },
   "copyPassword": "Password for the copy",
   "copyPasswordAgain": "Repeat the password",
@@ -311,8 +311,8 @@
   },
   "pass": {
     "another": "Pass it on as a file or a link",
-    "requestHint": "Members normally get requests and signatures here by themselves. If somebody doesn’t, send them this file or link. Only members of this account can read it.",
-    "requestNeeded": "The other members may not see this request or your answer: messages between members aren’t getting through. Send them this file or link yourself, for example by messenger. Only members of this account can read it.",
+    "requestHint": "Members normally get requests and signatures here by themselves. If somebody doesn’t, send them this file or link. Only the team can read it.",
+    "requestNeeded": "The other members may not see this request or your answer: messages between members aren’t getting through. Send them this file or link yourself, for example by messenger. Only the team can read it.",
     "invitationHint": "If a member can’t see this account in Arcane, send them this file or link. Only they can open it.",
     "invitationNeeded": "Some members haven’t got their invitation: messages between members aren’t getting through. Send them a file or a link from the members page.",
     "invitationNeededHere": "Some members haven’t got their invitation: messages between members aren’t getting through. Send them this file or link yourself. Only they can open it.",

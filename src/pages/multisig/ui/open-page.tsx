@@ -60,12 +60,13 @@ function FileField(properties: {
 }
 
 function TextField(properties: {
+  initial: string;
   busy: boolean;
   open: (text: string) => Promise<void>;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
-  const [value, setValue] = useState("");
-  const { busy, open } = properties;
+  const { initial, busy, open } = properties;
+  const [value, setValue] = useState(initial);
   return (
     <form
       className="tre-stack"
@@ -102,9 +103,11 @@ function TextField(properties: {
 export function MultisigOpenPage(): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   const received = useReceivedText();
+  const [linked, setLinked] = useState("");
   const { busy, errorKey, open } = useOpenText();
   useEffect(() => {
     if (received !== undefined) {
+      setLinked(received);
       forgetReceivedText();
       void open(received);
     }
@@ -117,7 +120,7 @@ export function MultisigOpenPage(): React.JSX.Element {
         <p className="tre-muted">{translate("pass.openHint")}</p>
         <Issue issue={errorKey} />
         <FileField busy={busy} open={open} />
-        <TextField busy={busy} open={open} />
+        <TextField key={linked} initial={linked} busy={busy} open={open} />
       </section>
     </>
   );
