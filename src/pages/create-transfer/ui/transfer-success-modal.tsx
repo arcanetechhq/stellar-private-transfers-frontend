@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { ConfidentialTransferSuccess } from "../model/confidential-transfer-submit-flow";
 import { markTxSuccess } from "@/shared/lib/tx-bench";
 import { formatTransferAmount } from "../lib/format-transfer-amount";
+import { TransferPaymentLink } from "./transfer-payment-link";
 
 interface TransferSuccessModalProperties {
   open: boolean;
@@ -17,7 +18,7 @@ export function TransferSuccessModal({
   result,
   recipientLabel,
   onDone,
-}: TransferSuccessModalProperties): React.JSX.Element | null {
+}: TransferSuccessModalProperties): React.JSX.Element | undefined {
   const { t: translate } = useTranslation("transfer");
   React.useEffect(() => {
     if (open && result) {
@@ -26,7 +27,7 @@ export function TransferSuccessModal({
   }, [open, result]);
 
   if (!open || !result) {
-    return null;
+    return undefined;
   }
 
   const ticker = result.assetId.toUpperCase();
@@ -56,15 +57,10 @@ export function TransferSuccessModal({
             </p>
           </div>
           <p className="send-success-amount">{amountDisplay}</p>
-          {result.paymentLink ? (
-            <a
-              className="payment-link-pass"
-              href={result.paymentLink}
-              data-testid="payment-link"
-            >
-              {result.paymentLink}
-            </a>
-          ) : undefined}
+          <TransferPaymentLink
+            paymentLink={result.paymentLink}
+            retryPaymentLink={result.retryPaymentLink}
+          />
           <p hidden data-testid="tx-hash" title={result.txId}>
             {result.txId}
           </p>
@@ -74,7 +70,7 @@ export function TransferSuccessModal({
           <div role="status" className="send-success-warning">
             {result.coinDeliveryWarning}
           </div>
-        ) : null}
+        ) : undefined}
 
         <div className="send-success-footer">
           <button

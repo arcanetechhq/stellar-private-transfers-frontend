@@ -54,6 +54,7 @@ export function useCreateTransferModel() {
       form.setSuccessResult(result);
       form.setStep("success");
     },
+    onUnsettled: () => form.setStep("unsettled"),
   });
   return {
     navigate: form.navigate,

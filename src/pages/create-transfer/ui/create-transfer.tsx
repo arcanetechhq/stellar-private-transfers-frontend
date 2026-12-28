@@ -3,6 +3,7 @@ import "@/shared/styles/transfer-flow.css";
 import { useTranslation } from "react-i18next";
 import { useAppSelector } from "@/store";
 import { selectContacts } from "@/entities/contact";
+import { UnsettledOperationModal } from "@/shared/ui/unsettled-operation-modal";
 import { useCreateTransfer } from "../model/use-create-transfer";
 import { TransferReviewModal } from "./transfer-review-modal";
 import { TransferSendPanel } from "./transfer-send-panel";
@@ -82,6 +83,18 @@ export function CreateTransfer(): React.JSX.Element {
           contacts,
           manualRecipientLabel: translate("manualRecipient"),
         })}
+        onDone={transfer.handleSuccessDone}
+      />
+
+      <UnsettledOperationModal
+        open={transfer.step === "unsettled"}
+        testId="transfer-unsettled"
+        title={translate("unsettled.title")}
+        description={translate("unsettled.description")}
+        note={
+          transfer.linkGeneration ? translate("unsettled.noLink") : undefined
+        }
+        doneLabel={translate("success.done")}
         onDone={transfer.handleSuccessDone}
       />
     </div>

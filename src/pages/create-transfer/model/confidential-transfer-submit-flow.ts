@@ -9,10 +9,7 @@ import {
   type OutgoingRecordStore,
 } from "@/shared/lib/payment-link/outgoing-record";
 import type { SealedPrivateNote } from "@/shared/lib/payment-link/sealed-private-note";
-import {
-  paymentLinkTransferFields,
-  type EscrowPaymentLinkNote,
-} from "./payment-link-transfer";
+import type { EscrowPaymentLinkNote } from "./payment-link-transfer";
 import type { RecipientRegistryStatus } from "./recipient-registry-status";
 import { submitConfidentialTransferBesideLink } from "./submit-beside-payment-link";
 
@@ -22,7 +19,6 @@ type ConfidentialTransferSubmit = (payload: {
   assetId: string;
   tokenContractRaw: string;
   amountDisplay: number;
-  paymentLinkTransfer?: true;
 }) => Promise<{
   txId: string;
   coinDeliveryWarning?: string;
@@ -62,7 +58,6 @@ async function submitPreparedConfidentialTransfer(parameters: {
   recipientTrim: string;
   numericAmount: number;
   senderPrivateAddress: string;
-  linkGeneration: boolean;
 }): Promise<{
   txId: string;
   coinDeliveryWarning?: string;
@@ -76,7 +71,6 @@ async function submitPreparedConfidentialTransfer(parameters: {
     assetId: parameters.selectedAsset.assetId,
     tokenContractRaw: parameters.selectedAsset.clientContract ?? "",
     amountDisplay: parameters.numericAmount,
-    ...paymentLinkTransferFields(parameters.linkGeneration),
   });
 }
 
@@ -88,6 +82,7 @@ export type ConfidentialTransferSuccess = {
   poolContract: string;
   coinDeliveryWarning?: string;
   paymentLink?: string;
+  retryPaymentLink?: () => Promise<string>;
 };
 
 function recordSuccessfulTransfer(parameters: {
@@ -98,6 +93,7 @@ function recordSuccessfulTransfer(parameters: {
   txId: string;
   coinDeliveryWarning?: string;
   paymentLink?: string;
+  retryPaymentLink?: () => Promise<string>;
   onSuccess?: (result: ConfidentialTransferSuccess) => void;
 }): void {
   const poolContract = getRequiredPrivacyPoolContractId();
@@ -109,6 +105,9 @@ function recordSuccessfulTransfer(parameters: {
     poolContract,
     coinDeliveryWarning: parameters.coinDeliveryWarning,
     ...(parameters.paymentLink ? { paymentLink: parameters.paymentLink } : {}),
+    ...(parameters.retryPaymentLink
+      ? { retryPaymentLink: parameters.retryPaymentLink }
+      : {}),
   };
   if (parameters.onSuccess) {
     parameters.onSuccess(successResult);
@@ -168,7 +167,6 @@ export async function runConfidentialTransferSubmitFlow(parameters: {
         recipientTrim: parameters.recipientTrim,
         numericAmount: parameters.numericAmount,
         senderPrivateAddress: preparedWallet.senderPrivateAddress,
-        linkGeneration: parameters.linkGeneration === true,
       }),
     readSealedPrivateNote: parameters.readSealedPrivateNote,
     createPaymentLink: parameters.createPaymentLink,
@@ -185,6 +183,7 @@ export async function runConfidentialTransferSubmitFlow(parameters: {
     txId: submitted.txId,
     coinDeliveryWarning: submitted.coinDeliveryWarning,
     paymentLink: submitted.paymentLink,
+    retryPaymentLink: submitted.retryPaymentLink,
     onSuccess: parameters.onSuccess,
   });
 }

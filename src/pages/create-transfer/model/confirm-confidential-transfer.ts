@@ -3,6 +3,7 @@ import type { NavigateFunction } from "react-router";
 import type { AppDispatch } from "@/store";
 import type { AssetWithTrustline } from "@/entities/asset";
 import {
+  isOutcomeUnknown,
   readRelayAction,
   type RelayActionState,
 } from "@/shared/lib/protocol-relay";
@@ -21,7 +22,6 @@ export type ConfidentialTransferSubmit = (payload: {
   assetId: string;
   tokenContractRaw: string;
   amountDisplay: number;
-  paymentLinkTransfer?: true;
 }) => Promise<{
   txId: string;
   coinDeliveryWarning?: string;
@@ -44,6 +44,7 @@ export type ConfidentialTransferSubmitParameters = {
   numericAmount: number;
   walletPublicKey: string;
   onSuccess?: (result: ConfidentialTransferSuccess) => void;
+  onUnsettled: () => void;
   linkGeneration?: boolean;
   registryStatus?: RecipientRegistryStatus;
   appOrigin?: string;
@@ -63,6 +64,15 @@ export type RelayActionControls = {
   setSubmitError: Dispatch<SetStateAction<string | undefined>>;
   setRelayAction: Dispatch<SetStateAction<RelayActionState | undefined>>;
 };
+
+function showTransferError(
+  controls: RelayActionControls,
+  error: unknown,
+): void {
+  console.error("Private transfer failed:", error);
+  controls.setSubmitError(readConfidentialTransferSubmitError(error));
+  controls.setRelayAction(readRelayAction(error));
+}
 
 export async function confirmConfidentialTransfer(input: {
   parameters: ConfidentialTransferSubmitParameters;
@@ -100,9 +110,11 @@ export async function confirmConfidentialTransfer(input: {
       createEscrowPaymentLink: input.parameters.createEscrowPaymentLink,
     });
   } catch (error: unknown) {
-    console.error("Private transfer failed:", error);
-    input.controls.setSubmitError(readConfidentialTransferSubmitError(error));
-    input.controls.setRelayAction(readRelayAction(error));
+    if (isOutcomeUnknown(error)) {
+      input.parameters.onUnsettled();
+      return;
+    }
+    showTransferError(input.controls, error);
   } finally {
     input.parameters.setIsPreparingWallet(false);
     input.parameters.setIsSubmitting(false);
