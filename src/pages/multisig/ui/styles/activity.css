@@ -1,0 +1,225 @@
+.tre-list.ui-card {
+  --tre-pad: clamp(15px, 1.7cqw, 22px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  contain: size;
+  min-height: 224px;
+}
+.tre-list .tre-tabs {
+  flex: none;
+}
+.tre-activity-body {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+.tre-activity-body:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+@container treasury (max-width: 650px) {
+  .tre-list.ui-card {
+    min-height: clamp(288px, 42svh, 360px);
+  }
+}
+.tre-tabs {
+  display: flex;
+  align-items: center;
+  gap: 27px;
+  padding-inline: var(--tre-pad);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.tre-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  min-height: 56px;
+  font-size: 15px;
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+}
+.tre-tabs button:hover,
+.tre-tabs button[aria-pressed="true"] {
+  color: var(--text);
+}
+.tre-tabs button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.tre-tabs small,
+.tre-you {
+  font-size: 12px;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: var(--surface-high);
+  color: var(--text-muted);
+}
+.tre-tabs button[aria-pressed="true"] small,
+.tre-you {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.tre-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tre-list li + li {
+  border-top: 1px solid var(--border);
+}
+.tre-status,
+.tre-vote {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-weight: 500;
+  font-size: 12px;
+}
+.tre-status {
+  background: var(--surface-high);
+  white-space: nowrap;
+  padding: 4px 10px;
+  line-height: 18px;
+  border-radius: 20px;
+}
+.tre-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 100%;
+  background: currentColor;
+}
+.tre-status:is([data-state="pending"], [data-state="executing"]) {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.tre-status:is([data-state="ready"], [data-state="confirmed"]) {
+  color: var(--positive);
+  background: var(--positive-soft);
+}
+.tre-status[data-state="rejected"] {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+.tre-progress {
+  display: grid;
+  width: max-content;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-soft);
+}
+.tre-progress > span {
+  display: flex;
+  gap: 3px;
+}
+.tre-progress i {
+  flex: 1;
+  border-radius: 3px;
+  height: 4px;
+  background: var(--border-strong);
+}
+.tre-progress i[data-active="true"] {
+  background: var(--positive);
+}
+.tre-empty {
+  display: grid;
+  min-height: 100%;
+  align-content: center;
+  padding: 14px;
+  color: var(--text-muted);
+  text-align: center;
+}
+.tre-empty svg {
+  margin: 0 auto 12px;
+}
+.tre-list .tre-tabs {
+  gap: 25px;
+}
+.tre-list .tre-tabs button {
+  font-size: 16px;
+  font-weight: 550;
+  min-height: 57px;
+}
+.tre-entry {
+  display: grid;
+  width: 100%;
+  gap: 10px;
+  text-align: left;
+  padding: 18px var(--tre-pad);
+}
+.tre-entry .tre-bar {
+  gap: 6px;
+}
+button.tre-entry:hover {
+  background: var(--hover-fill);
+}
+.tre-entry[aria-current="true"] {
+  background: var(--hover-fill);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.tre-entry .tre-muted {
+  font-size: 12px;
+}
+.tre-amount {
+  font-size: 16px;
+  font-weight: 550;
+  gap: 9px;
+  overflow-wrap: anywhere;
+}
+.tre-amount [data-credit] {
+  color: var(--positive);
+}
+.tre-entry .asset-row-icon {
+  width: 25px;
+  height: 25px;
+}
+.tre-entry .tre-status {
+  padding: 3px 8px;
+}
+.tre-entry .tre-status[data-state="pending"] {
+  color: var(--warning);
+  background: var(--warning-soft);
+}
+.tre-destinations {
+  font-size: 12px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.tre-destinations bdi {
+  color: var(--text-soft);
+}
+.tre-next {
+  margin-top: 3px;
+}
+.tre-list :is(.tre-entry, .tre-tabs button):focus-visible {
+  outline-offset: -3px;
+}
+.tre-entry .tre-review {
+  color: var(--text-soft);
+  background: var(--surface);
+}
+.tre-entry:hover .tre-review {
+  color: var(--text);
+}
+.tre-next .tre-progress {
+  font-size: 12px;
+}
+.tre-review {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 1px solid var(--border);
+  padding: 6px 10px 6px 12px;
+  font-weight: 500;
+  font-size: 13px;
+  border-radius: var(--radius-4);
+}
+.tre-entry:hover .tre-review {
+  background: var(--surface-high);
+}

@@ -1,0 +1,160 @@
+import { useRef, useState } from "react";
+import { useNavigate } from "react-router";
+import type { SharedAccountView } from "@arcanetech/privacy-sdk-stellar";
+import {
+  quoteConfiguredFee,
+  sharedAccountPaths,
+} from "@/features/shared-accounts";
+import {
+  checkPrivateRecipient,
+  checkPublicRecipient,
+  type RecipientNotice,
+} from "../lib/check-recipient";
+import {
+  checkMoney,
+  draftAmount,
+  draftIssue,
+  type PaymentCheck,
+  type PaymentDraft,
+  type PaymentKind,
+} from "../lib/payment-draft";
+import { deadlineAfter, DEFAULT_TERM_DAYS } from "../lib/request-term";
+import { useAccountAssets, type AssetLabel } from "./use-account-assets";
+import { useAction } from "./use-action";
+import { usePeople } from "./use-people";
+import { NO_STROOPS } from "@/shared/lib/stellar/stroops";
+
+export type PaymentReview = PaymentCheck & {
+  amount: bigint;
+  fee: bigint;
+  notice: RecipientNotice | undefined;
+};
+
+type Source = {
+  account: SharedAccountView;
+  kind: PaymentKind;
+  asset: string | undefined;
+};
+
+function firstAsset(source: Source, assets: readonly AssetLabel[]): string {
+  const funded = source.account.balances.find(
+    ({ amount }) => amount > NO_STROOPS,
+  );
+  return source.asset ?? funded?.asset ?? assets[0]?.contract ?? "";
+}
+
+function useReview(source: Source) {
+  const { account, kind } = source;
+  const { describe } = useAccountAssets();
+  const { me } = usePeople();
+  return async (draft: PaymentDraft): Promise<PaymentReview> => {
+    const { asset, recipient } = draft;
+    const amount = draftAmount(draft) ?? NO_STROOPS;
+    const [fee, notice] = await Promise.all([
+      quoteConfiguredFee({ asset, amount, kind }),
+      kind === "payment"
+        ? checkPrivateRecipient(recipient, me)
+        : checkPublicRecipient(recipient, {
+            issuerAddress: describe(asset).dto?.issuerAddress,
+          }),
+    ]);
+    return {
+      amount,
+      fee,
+      notice,
+      ...checkMoney(account, { asset, amount, fee }),
+    };
+  };
+}
+
+function useSubmit(source: Source) {
+  const { account, kind } = source;
+  const navigate = useNavigate();
+  const action = useAction();
+  const open = (requestId: string | undefined) => {
+    if (requestId) {
+      void navigate(sharedAccountPaths.request(account.id, requestId));
+    }
+  };
+  const propose = async (draft: PaymentDraft, amount: bigint) => {
+    open(
+      await action.run((service) =>
+        service.pay(account.id, {
+          kind,
+          recipient: draft.recipient,
+          asset: draft.asset,
+          amount,
+          expiresAt: deadlineAfter(draft.days),
+        }),
+      ),
+    );
+  };
+  const merge = async (draft: PaymentDraft) => {
+    open(
+      await action.run((service) =>
+        service.merge(account.id, {
+          asset: draft.asset,
+          expiresAt: deadlineAfter(draft.days),
+        }),
+      ),
+    );
+  };
+  return { action, propose, merge };
+}
+
+export function usePayment(source: Source) {
+  const { list } = useAccountAssets();
+  const [draft, setDraft] = useState<PaymentDraft>({
+    asset: firstAsset(source, list),
+    amount: "",
+    recipient: "",
+    days: DEFAULT_TERM_DAYS,
+  });
+  const [review, setReview] = useState<PaymentReview>();
+  const [issue, setIssue] = useState<string>();
+  const [checking, setChecking] = useState(false);
+  const attempt = useRef(0);
+  const readReview = useReview(source);
+  const { action, propose, merge } = useSubmit(source);
+
+  const edit = (patch: Partial<PaymentDraft>) => {
+    attempt.current += 1;
+    setChecking(false);
+    setReview(undefined);
+    setIssue(undefined);
+    action.reset();
+    setDraft({ ...draft, ...patch });
+  };
+  const startReview = async () => {
+    const problem = draftIssue(draft, source.account);
+    setIssue(problem);
+    if (problem || checking) {
+      return;
+    }
+    attempt.current += 1;
+    const current = attempt.current;
+    setChecking(true);
+    const [found] = await Promise.allSettled([readReview(draft)]);
+    if (current !== attempt.current) {
+      return;
+    }
+    setChecking(false);
+    if (found.status === "fulfilled") {
+      setReview(found.value);
+    } else {
+      setIssue("quoteUnavailable");
+    }
+  };
+  return {
+    draft,
+    edit,
+    review,
+    issue: issue ?? action.errorKey,
+    busy: checking || action.busy,
+    startReview,
+    propose: () => (review ? propose(draft, review.amount) : undefined),
+    merge: () => merge(draft),
+  };
+}
+
+export type PaymentState = ReturnType<typeof usePayment>;

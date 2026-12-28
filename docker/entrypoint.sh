@@ -33,6 +33,8 @@ substitute VITE_ZK_CONFIG_NONCE "${VITE_ZK_CONFIG_NONCE:-}"
 substitute VITE_ZK_ARTIFACT_BASE_URL "${VITE_ZK_ARTIFACT_BASE_URL:-}"
 substitute VITE_RELAY_API_ORIGIN "${VITE_RELAY_API_ORIGIN:-}"
 substitute VITE_PRIVATE_DATA_ORIGIN "${VITE_PRIVATE_DATA_ORIGIN:-}"
+substitute VITE_SHARED_ACCOUNT_EXCHANGE_ORIGIN "${VITE_SHARED_ACCOUNT_EXCHANGE_ORIGIN:-}"
+substitute VITE_FEE_COLLECTOR_ADDRESS "${VITE_FEE_COLLECTOR_ADDRESS:-}"
 
 # Runtime substitution changes hashed JS/CSS bytes without renaming them.
 # Query-bust index.html so browsers do not keep the pre-substitution immutable cache.

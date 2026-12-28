@@ -22,6 +22,7 @@ import enRelay from "./locales/en/relay.json";
 import enPlacement from "./locales/en/placement.json";
 import enInvoice from "./locales/en/invoice.json";
 import enPaymentLinks from "./locales/en/paymentLinks.json";
+import enMultisig from "./locales/en/multisig.json";
 
 const NAMESPACES = [
   "common",
@@ -46,6 +47,7 @@ const NAMESPACES = [
   "placement",
   "invoice",
   "paymentLinks",
+  "multisig",
 ] as const;
 
 i18n.use(initReactI18next).init({
@@ -78,6 +80,7 @@ i18n.use(initReactI18next).init({
       placement: enPlacement,
       invoice: enInvoice,
       paymentLinks: enPaymentLinks,
+      multisig: enMultisig,
     },
   },
 });

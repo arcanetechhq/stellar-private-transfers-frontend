@@ -475,6 +475,52 @@
   background: var(--border);
 }
 
+.notification-menu .ui-icon-button {
+  position: relative;
+}
+
+.notification-menu__count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--surface-low);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.notification-menu__list {
+  max-height: min(420px, 60vh);
+  margin: 0;
+  padding: var(--space-1) 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.notification-menu__item {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-2);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.notification-menu__item:hover {
+  background: var(--surface-high);
+}
+
+.notification-menu__item small {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
 .notification-menu__empty {
   display: grid;
   min-height: 122px;
@@ -576,4 +622,35 @@
 .user-menu[data-open='true'] .user-menu__wallet-icon {
   border-color: var(--border);
   color: var(--text);
+}
+
+@media (max-width: 640px) {
+  .page-header {
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+  }
+
+  .page-header__title {
+    max-width: 100%;
+  }
+
+  .page-header__title svg {
+    flex: 0 0 auto;
+  }
+
+  .faucet-menu__trigger {
+    width: 40px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .page-header__title h1,
+  .faucet-menu__trigger span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
