@@ -1,6 +1,7 @@
 const DEFAULT_ZERO_FRAC = "0000000";
 const STELLAR_FRACTION_DIGITS = DEFAULT_ZERO_FRAC.length;
 const MIN_STROOPS = 1n;
+export const NO_STROOPS = 0n;
 const HEX_GROUP = "ffff";
 const U64_HEX = HEX_GROUP.repeat(HEX_GROUP.length);
 const MAX_U64_STROOPS = BigInt(`0x${U64_HEX}`);
