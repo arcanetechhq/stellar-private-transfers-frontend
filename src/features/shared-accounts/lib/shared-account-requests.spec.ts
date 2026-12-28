@@ -22,7 +22,6 @@ function request(patch: Partial<SharedAccountRequest>): SharedAccountRequest {
     status: "open",
     author: OTHER,
     expiresAt: 0,
-    comment: "",
     summary: { asset: "XLM", amount: 100n, waitsForClaim: false, fee: 1n },
     approvedBy: [],
     approvalsNeeded: 2,
@@ -45,6 +44,7 @@ function account(patch: Partial<SharedAccountView>): SharedAccountView {
     status: "added",
     isMember: true,
     isUpToDate: true,
+    needsNewCopy: false,
     isClosed: false,
     team: {
       members: [

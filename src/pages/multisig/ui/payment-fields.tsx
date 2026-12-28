@@ -8,28 +8,6 @@ import { usePeople } from "../model/use-people";
 import { ContactOptions } from "./member-fields";
 import { TermField } from "./term-field";
 
-const MAX_COMMENT_LENGTH = 200;
-
-function CommentField({ state }: { state: PaymentState }): React.JSX.Element {
-  const { t: translate } = useTranslation("multisig");
-  const { draft, edit, busy } = state;
-  return (
-    <div className="pl-field">
-      <label htmlFor="tre-comment">{translate("comment")}</label>
-      <input
-        id="tre-comment"
-        maxLength={MAX_COMMENT_LENGTH}
-        placeholder={translate("commentHint")}
-        value={draft.comment}
-        disabled={busy}
-        onChange={(event) => {
-          edit({ comment: event.target.value });
-        }}
-      />
-    </div>
-  );
-}
-
 export function PaymentFields(properties: {
   account: SharedAccountView;
   state: PaymentState;
@@ -92,7 +70,6 @@ export function PaymentFields(properties: {
           <p className="tre-muted">{recipientName}</p>
         ) : undefined}
       </div>
-      <CommentField state={state} />
       <TermField
         days={draft.days}
         disabled={busy}

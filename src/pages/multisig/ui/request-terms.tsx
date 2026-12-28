@@ -76,12 +76,6 @@ export function RequestTerms({
         </div>
       ) : undefined}
       <MoneyTerms request={request} />
-      {request.comment ? (
-        <div className="tre-wide">
-          <dt>{translate("comment")}</dt>
-          <dd>{request.comment}</dd>
-        </div>
-      ) : undefined}
     </dl>
   );
 }

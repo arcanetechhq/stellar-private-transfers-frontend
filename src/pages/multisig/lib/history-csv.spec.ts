@@ -4,7 +4,7 @@ import { formatAmount } from "./format";
 import { historyCsv } from "./history-csv";
 import { fileNameOf } from "./save-file";
 
-const CSV_COLUMNS = 11;
+const CSV_COLUMNS = 10;
 const LARGE_AMOUNT = 12_345_678_900_000_001n;
 const NO_AMOUNT = 0n;
 const first = "G_FIRST";
@@ -17,7 +17,6 @@ function request(patch: Partial<SharedAccountRequest>): SharedAccountRequest {
     status: "done",
     author: first,
     expiresAt: 0,
-    comment: "",
     summary: {
       asset: "XLM",
       amount: 15_000_000n,
@@ -44,7 +43,7 @@ describe("export", () => {
     text: (key: string) => key,
   };
 
-  it("does not let a comment become a formula", () => {
+  it("does not let a name become a formula", () => {
     const text = historyCsv(
       [
         {
@@ -52,7 +51,7 @@ describe("export", () => {
           time: 0,
           request: request({
             status: "done",
-            comment: '=HYPERLINK("x")',
+            author: '=HYPERLINK("x")',
             approvedBy: [first, second],
             receipt: { time: 0, txHash: "abc" },
           }),

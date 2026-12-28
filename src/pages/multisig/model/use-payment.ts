@@ -85,7 +85,6 @@ function useSubmit(source: Source) {
           asset: draft.asset,
           amount,
           expiresAt: deadlineAfter(draft.days),
-          comment: draft.comment.trim(),
         }),
       ),
     );
@@ -109,7 +108,6 @@ export function usePayment(source: Source) {
     asset: firstAsset(source, list),
     amount: "",
     recipient: "",
-    comment: "",
     days: DEFAULT_TERM_DAYS,
   });
   const [review, setReview] = useState<PaymentReview>();

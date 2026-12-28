@@ -61,6 +61,27 @@ function Identity({
   );
 }
 
+function OldCopyNotice({
+  account,
+}: {
+  account: SharedAccountView;
+}): React.JSX.Element | undefined {
+  const { t: translate } = useTranslation("multisig");
+  return account.needsNewCopy ? (
+    <Notice>
+      <div className="tre-bar">
+        <p>{translate("oldCopy")}</p>
+        <Link
+          className="tre-secondary"
+          to={sharedAccountPaths.members(account.id)}
+        >
+          {translate("downloadCopy")}
+        </Link>
+      </div>
+    </Notice>
+  ) : undefined;
+}
+
 function Warnings({
   account,
 }: {
@@ -102,6 +123,7 @@ function Warnings({
           <p>{translate("fewOpened", { opened, required })}</p>
         </Notice>
       ) : undefined}
+      <OldCopyNotice account={account} />
       {account.unreadablePayments > 0 ? (
         <Notice>
           <p>

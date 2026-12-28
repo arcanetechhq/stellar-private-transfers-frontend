@@ -36,7 +36,6 @@ function request(patch: Partial<SharedAccountRequest>): SharedAccountRequest {
     status: "open",
     author: first,
     expiresAt: 5000,
-    comment: "",
     summary: {
       asset: "XLM",
       amount: 15_000_000n,
@@ -65,6 +64,7 @@ function account(patch: Partial<SharedAccountView> = {}): SharedAccountView {
     status: "added",
     isMember: true,
     isUpToDate: true,
+    needsNewCopy: false,
     isClosed: false,
     team: {
       members: members.map((address) => ({

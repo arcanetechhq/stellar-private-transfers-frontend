@@ -14,7 +14,6 @@ export type PaymentDraft = {
   asset: string;
   amount: string;
   recipient: string;
-  comment: string;
   days: number;
 };
 

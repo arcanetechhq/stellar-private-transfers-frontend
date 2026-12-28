@@ -59,12 +59,6 @@ export function PaymentTerms(properties: {
           <Money amount={review.amount + review.fee} asset={asset} />
         </dd>
       </div>
-      {draft.comment ? (
-        <div className="tre-wide">
-          <dt>{translate("comment")}</dt>
-          <dd>{draft.comment}</dd>
-        </div>
-      ) : undefined}
     </dl>
   );
 }

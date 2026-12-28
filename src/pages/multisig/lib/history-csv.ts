@@ -21,7 +21,6 @@ const COLUMNS = [
   "recipient",
   "author",
   "approvedBy",
-  "comment",
   "transaction",
 ] as const;
 
@@ -76,7 +75,6 @@ function requestCells(
     approvedBy: request.approvedBy
       .map((address) => labels.person(address))
       .join("; "),
-    comment: request.comment,
     transaction: request.receipt?.txHash,
   };
 }
