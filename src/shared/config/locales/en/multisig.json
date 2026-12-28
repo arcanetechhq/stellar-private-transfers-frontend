@@ -154,7 +154,7 @@
   "receiveHint": "Share this address or QR code. Send to it from Arcane like to any other address.",
   "depositTitle": "Send from Arcane",
   "depositHint": "Use Send in Arcane for a private payment to this address.",
-  "publicPaymentLost": "Fund this account only with a private payment from Arcane. An ordinary Stellar payment to this address doesn’t reach the account: any present or former member could take that money. Tell this to everyone you share the address with.",
+  "publicPaymentLost": "Fund this account only with a private payment from Arcane. An ordinary Stellar payment to this address doesn’t reach the account: anyone who was ever a member or invited to join could take that money. Tell this to everyone you share the address with.",
   "sameAddress": "The address doesn’t change",
   "sameAddressHint": "The account keeps its address and balance when members or the threshold change.",
   "manage": "Manage members",
