@@ -1,0 +1,64 @@
+import {
+  type InvoiceReceipt,
+  MAX_INVOICE_RECEIPT_BYTES,
+  serializeInvoiceReceipt,
+} from "@/entities/invoice";
+import { RECEIPT } from "./receipt-fixture";
+import { verifyReceiptFile } from "./verify-receipt-file";
+
+function check(input: {
+  content: string;
+  invoiceId?: string;
+  verify?: (receipt: InvoiceReceipt) => Promise<boolean>;
+}) {
+  return verifyReceiptFile({
+    file: new Blob([input.content]),
+    invoiceId: input.invoiceId ?? RECEIPT.invoice.invoiceId,
+    verify: input.verify ?? (async () => true),
+  });
+}
+
+const content = serializeInvoiceReceipt(RECEIPT);
+
+describe("verifyReceiptFile", () => {
+  it("returns the receipt the server confirmed", async () => {
+    await expect(check({ content })).resolves.toEqual({ receipt: RECEIPT });
+  });
+
+  it("refuses a receipt the server does not confirm", async () => {
+    await expect(
+      check({ content, verify: async () => false }),
+    ).resolves.toEqual({ problem: "receiptInvalid" });
+  });
+
+  it("refuses a genuine receipt of another invoice without asking", async () => {
+    const verify = jest.fn(async () => true);
+    await expect(
+      check({ content, invoiceId: "invoice-2", verify }),
+    ).resolves.toEqual({ problem: "receiptOtherInvoice" });
+    expect(verify).not.toHaveBeenCalled();
+  });
+
+  it("does not call a receipt false when the server is down", async () => {
+    await expect(
+      check({
+        content,
+        verify: async () => {
+          throw new Error("down");
+        },
+      }),
+    ).resolves.toEqual({ problem: "receiptUnchecked" });
+  });
+
+  it("refuses other files", async () => {
+    await expect(check({ content: "{" })).resolves.toEqual({
+      problem: "receiptInvalid",
+    });
+    await expect(
+      check({ content: JSON.stringify({ ...RECEIPT, version: 1 }) }),
+    ).resolves.toEqual({ problem: "receiptInvalid" });
+    await expect(
+      check({ content: " ".repeat(MAX_INVOICE_RECEIPT_BYTES + 1) }),
+    ).resolves.toEqual({ problem: "receiptTooLarge" });
+  });
+});

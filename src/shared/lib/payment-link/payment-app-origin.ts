@@ -12,12 +12,3 @@ export function paymentLinkToPassOn(input: {
   const origin = input.origin.replace(/\/$/u, "");
   return `${origin}/payment-links/${input.linkId}`;
 }
-
-export function paymentLinkTransferFields(linkGeneration: boolean): {
-  paymentLinkTransfer?: true;
-} {
-  if (!linkGeneration) {
-    return {};
-  }
-  return { paymentLinkTransfer: true };
-}

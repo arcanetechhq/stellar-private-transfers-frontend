@@ -1,33 +1,59 @@
-import { useEffect, useState } from "react";
-import { getInvoice, type InvoiceRead } from "@/shared/lib/invoice/invoice-api";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { getInvoice, type InvoiceRead } from "@/entities/invoice";
 import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environment";
+import {
+  type InvoicePoll,
+  invoicePollAfter,
+  nextInvoicePollMs,
+} from "../model/invoice-poll";
 
-export function useInvoiceRead(invoiceId: string): InvoiceRead | undefined {
-  const [read, setRead] = useState<InvoiceRead | undefined>();
+async function askServer(invoiceId: string): Promise<InvoiceRead | undefined> {
+  try {
+    return await getInvoice({
+      apiBaseUrl: getRequiredApiBaseUrl(),
+      invoiceId,
+    });
+  } catch {
+    return undefined;
+  }
+}
+
+export function useInvoiceRead(invoiceId: string): {
+  read: InvoiceRead | undefined;
+  refresh: () => Promise<void>;
+} {
+  const [poll, setPoll] = useState<InvoicePoll | undefined>();
+  const latestRequest = useRef(0);
+
+  const refresh = useCallback(async () => {
+    latestRequest.current += 1;
+    const request = latestRequest.current;
+    const answer = await askServer(invoiceId);
+    if (request === latestRequest.current) {
+      setPoll((previous) => invoicePollAfter(previous, answer));
+    }
+  }, [invoiceId]);
+
   useEffect(() => {
-    let cancelled = false;
-    if (!invoiceId) {
-      setRead({ known: false, expired: false });
+    setPoll(undefined);
+    void refresh();
+    return () => {
+      latestRequest.current += 1;
+    };
+  }, [refresh]);
+
+  useEffect(() => {
+    const delay = poll && nextInvoicePollMs(poll);
+    if (delay === undefined) {
       return;
     }
-    void (async () => {
-      try {
-        const result = await getInvoice({
-          apiBaseUrl: getRequiredApiBaseUrl(),
-          invoiceId,
-        });
-        if (!cancelled) {
-          setRead(result);
-        }
-      } catch {
-        if (!cancelled) {
-          setRead({ known: false, expired: false });
-        }
-      }
-    })();
+    const timer = setTimeout(() => {
+      void refresh();
+    }, delay);
     return () => {
-      cancelled = true;
+      clearTimeout(timer);
     };
-  }, [invoiceId]);
-  return read;
+  }, [poll, refresh]);
+
+  return { read: poll?.read, refresh };
 }

@@ -5,6 +5,7 @@ import { Link, useParams } from "react-router";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { selectWalletPublicKey } from "@/entities/wallet";
 import { useCatalogAssetIdentity } from "@/entities/asset";
+import { formatInvoiceExpiry, type InvoiceStatus } from "@/entities/invoice";
 import {
   connectFreighterWallet,
   isWalletPickerUiEnabled,
@@ -13,27 +14,10 @@ import {
 import Arcn from "@/shared/assets/logo-arcn";
 import { invoicePageView } from "../model/invoice-page-view";
 import { useInvoiceRead } from "../lib/use-invoice-read";
-import { formatInvoiceExpiry } from "@/shared/lib/invoice/format-invoice-expiry";
-import { InvoiceStatusPage } from "./invoice-status-page";
+import { FrozenReveal } from "./frozen-reveal";
+import { InvoiceOutcome } from "./invoice-outcome";
 import { PaymentSummary } from "./summary";
 import "@/shared/styles/payment-links.css";
-
-function FrozenReveal(properties: {
-  addressReveal: boolean;
-}): React.JSX.Element {
-  const { t: translate } = useTranslation("paymentLinks");
-  return (
-    <label className="pl-reveal" data-testid="invoice-address-reveal">
-      <input
-        type="checkbox"
-        checked={properties.addressReveal}
-        disabled
-        readOnly
-      />
-      <span>{translate("addressReveal")}</span>
-    </label>
-  );
-}
 
 function ContinuePayment(properties: { invoiceId: string }): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
@@ -77,9 +61,22 @@ function ContinuePayment(properties: { invoiceId: string }): React.JSX.Element {
   );
 }
 
+function PaymentInProgress(properties: {
+  status: InvoiceStatus;
+}): React.JSX.Element {
+  const { t: translate } = useTranslation("paymentLinks");
+  const text = properties.status === "submitting" ? "submitting" : "reserved";
+  return (
+    <div className="pl-message" role="status" data-testid="invoice-in-progress">
+      <Loader2 className="animate-spin" />
+      {translate(`${text}.title`)}
+    </div>
+  );
+}
+
 function CheckoutOrder(properties: { invoiceId: string }): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
-  const read = useInvoiceRead(properties.invoiceId);
+  const { read } = useInvoiceRead(properties.invoiceId);
   const identity = useCatalogAssetIdentity(read?.known ? read.asset : "");
   if (!read) {
     return (
@@ -91,17 +88,18 @@ function CheckoutOrder(properties: { invoiceId: string }): React.JSX.Element {
   }
   const view = invoicePageView(read);
   if (view.heading !== "Invoice") {
-    return <InvoiceStatusPage heading={view.heading} testId="invoice-page" />;
+    return <InvoiceOutcome invoiceId={properties.invoiceId} view={view} />;
   }
-  const expiry = view.expiresAt
-    ? formatInvoiceExpiry(view.expiresAt)
+  const { invoice } = view;
+  const expiry = invoice.expiresAt
+    ? formatInvoiceExpiry(invoice.expiresAt)
     : translate("noExpiry");
   return (
     <>
       <PaymentSummary
-        amount={view.amount}
-        assetId={identity.ticker || view.asset}
-        note={view.description}
+        amount={invoice.amount}
+        assetId={identity.ticker || invoice.asset}
+        note={invoice.description}
         recipient=""
         noteTestId="invoice-description"
       />
@@ -111,8 +109,12 @@ function CheckoutOrder(properties: { invoiceId: string }): React.JSX.Element {
           <dd data-testid="invoice-expires">{expiry}</dd>
         </div>
       </dl>
-      <FrozenReveal addressReveal={view.addressReveal} />
-      <ContinuePayment invoiceId={properties.invoiceId} />
+      <FrozenReveal addressReveal={invoice.addressReveal} />
+      {invoice.status === "free" ? (
+        <ContinuePayment invoiceId={properties.invoiceId} />
+      ) : (
+        <PaymentInProgress status={invoice.status} />
+      )}
     </>
   );
 }
@@ -127,7 +129,7 @@ export function InvoiceCheckoutPage(): React.JSX.Element {
           <Arcn />
         </div>
         <div className="pl-payment ui-card" data-testid="invoice-page">
-          <CheckoutOrder invoiceId={invoiceId} />
+          <CheckoutOrder key={invoiceId} invoiceId={invoiceId} />
         </div>
         <p className="pl-foot">
           <LockKeyhole size={14} />

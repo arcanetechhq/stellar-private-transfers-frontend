@@ -1,7 +1,7 @@
 import {
   invoiceCreateProofMessage,
   postInvoice as defaultPostInvoice,
-} from "@/shared/lib/invoice/invoice-api";
+} from "@/entities/invoice";
 
 export type InvoiceDraft = {
   asset: string;

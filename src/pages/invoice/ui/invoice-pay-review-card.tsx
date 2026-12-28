@@ -1,235 +1,116 @@
-import { Info, Loader2, LockKeyhole, Share2 } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import { Loader2, LockKeyhole } from "lucide-react";
+import React from "react";
 import { useTranslation } from "react-i18next";
 import { useCatalogAssetIdentity } from "@/entities/asset";
-import { useInvoicePay } from "../model/use-invoice-pay";
-import { ShareDialog } from "./details";
+import type { KnownInvoice } from "@/entities/invoice";
+import { type PayInvoiceModel, usePayInvoice } from "@/features/pay-invoice";
+import { useAppDispatch } from "@/store";
+import { paymentSenders } from "../lib/payment-senders";
+import { FrozenReveal } from "./frozen-reveal";
 import { InvoicePayReviewRows } from "./invoice-pay-review-rows";
 import { InvoicePaySourceRow } from "./invoice-pay-source-row";
-import { ShareLink } from "./share";
+import { PayReviewNotices } from "./pay-review-notices";
+import { SentPaymentCard } from "./sent-payment-card";
+import { UnsettledPaymentCard } from "./unsettled-payment-card";
 
-function FrozenReveal(properties: {
-  addressReveal: boolean;
-  label: string;
-}): React.JSX.Element {
-  return (
-    <label className="pl-reveal" data-testid="invoice-address-reveal">
-      <input
-        type="checkbox"
-        checked={properties.addressReveal}
-        disabled
-        readOnly
-      />
-      <span>{properties.label}</span>
-    </label>
-  );
-}
-
-function PayReviewNotices(properties: {
-  model: ReturnType<typeof useInvoicePay>;
-}): React.JSX.Element {
-  return (
-    <>
-      {properties.model.unregisteredNotice ? (
-        <div
-          className="transfer-privacy-notice transfer-privacy-notice--warning"
-          data-testid="invoice-unregistered-notice"
-        >
-          <Info className="transfer-privacy-notice__icon" aria-hidden="true" />
-          <div>
-            <p className="transfer-privacy-notice__title">
-              {properties.model.unregisteredNotice.title}
-            </p>
-            <p className="transfer-privacy-notice__text">
-              {properties.model.unregisteredNotice.description}
-            </p>
-          </div>
-        </div>
-      ) : undefined}
-      {properties.model.errorMessage ? (
-        <p className="send-money-error" role="alert">
-          {properties.model.errorMessage}
-        </p>
-      ) : undefined}
-    </>
-  );
-}
-
-function PayReviewActions(properties: {
-  paidUrl: string | undefined;
-  model: ReturnType<typeof useInvoicePay>;
-  onShare: () => void;
-}): React.JSX.Element {
-  const { t: translate } = useTranslation("paymentLinks");
-  if (properties.paidUrl) {
-    return (
-      <button
-        type="button"
-        className="send-money-continue"
-        data-testid="invoice-share-receipt"
-        onClick={properties.onShare}
-      >
-        <Share2 size={18} />
-        {translate("shareAction")}
-      </button>
-    );
-  }
+function PayButton(properties: { model: PayInvoiceModel }): React.JSX.Element {
+  const { model } = properties;
   return (
     <button
       type="button"
       className="send-money-continue"
       data-testid="invoice-pay-button"
-      disabled={properties.model.payButtonDisabled}
+      disabled={!model.canPay}
       onClick={() => {
-        void properties.model.onPay();
+        void model.pay();
       }}
     >
-      {properties.model.lock === "locked" ? (
+      {model.isBusy ? (
         <Loader2 className="animate-spin" size={18} />
       ) : (
         <LockKeyhole size={18} />
       )}
-      {properties.model.payButtonLabel}
+      {model.buttonLabel}
     </button>
   );
 }
 
-function PayReviewShare(properties: {
-  paidUrl: string;
-  shareOpen: boolean;
-  onClose: () => void;
-}): React.JSX.Element | undefined {
-  const { t: translate } = useTranslation("paymentLinks");
-  if (!properties.shareOpen) {
-    return undefined;
-  }
-  return (
-    <ShareDialog title={translate("shareReceipt")} close={properties.onClose}>
-      <ShareLink
-        url={properties.paidUrl}
-        urlTestId="invoice-payment-link-url"
-        qrTestId="invoice-payment-link-qr"
-        cardTestId="invoice-payer-payment-link"
-        downloadReceipt
-      />
-    </ShareDialog>
-  );
-}
-
-export function PayReviewCard(properties: {
-  invoiceId: string;
-  amount: string;
-  asset: string;
-  description: string;
-  addressReveal: boolean;
-  accountAddress: string;
-  expiresAt: string | undefined;
-}): React.JSX.Element {
-  const { t: translate } = useTranslation("paymentLinks");
-  const identity = useCatalogAssetIdentity(properties.asset);
-  const ticker = identity.ticker || properties.asset;
-  const model = useInvoicePay({
-    invoiceId: properties.invoiceId,
-    invoice: {
-      known: true,
-      asset: properties.asset,
-      amount: properties.amount,
-      description: properties.description,
-      addressReveal: properties.addressReveal,
-      accountAddress: properties.accountAddress,
-      expiresAt: properties.expiresAt,
-    },
-  });
-  const paidUrl = model.payerPayments.latest?.paymentLinkUrl;
-  const [shareOpen, setShareOpen] = useState(false);
-  useEffect(() => {
-    if (paidUrl) {
-      setShareOpen(true);
-    }
-  }, [paidUrl]);
-  return (
-    <>
-      <PayReviewCardBody
-        amount={properties.amount}
-        ticker={ticker}
-        description={properties.description}
-        addressReveal={properties.addressReveal}
-        accountAddress={properties.accountAddress}
-        expiresAt={properties.expiresAt}
-        model={model}
-        paidUrl={paidUrl}
-        onShare={() => {
-          setShareOpen(true);
-        }}
-        recipientGets={translate("recipientGets")}
-      />
-      {paidUrl ? (
-        <PayReviewShare
-          paidUrl={paidUrl}
-          shareOpen={shareOpen}
-          onClose={() => {
-            setShareOpen(false);
-          }}
-        />
-      ) : undefined}
-    </>
-  );
-}
-
 function PayReviewCardBody(properties: {
-  amount: string;
-  ticker: string;
-  description: string;
-  addressReveal: boolean;
-  accountAddress: string;
-  expiresAt: string | undefined;
-  model: ReturnType<typeof useInvoicePay>;
-  paidUrl: string | undefined;
-  onShare: () => void;
-  recipientGets: string;
+  invoice: KnownInvoice;
+  model: PayInvoiceModel;
 }): React.JSX.Element {
+  const { t: translate } = useTranslation("paymentLinks");
+  const { invoice, model } = properties;
+  const identity = useCatalogAssetIdentity(invoice.asset);
+  const ticker = identity.ticker || invoice.asset;
   return (
     <div className="send-money-card" data-testid="invoice-pay-panel">
       <div className="send-review-modal__summary">
         <div>
           <p className="send-review-modal__eyebrow">
-            {properties.recipientGets}
+            {translate("recipientGets")}
           </p>
           <p className="send-review-modal__amount">
-            {properties.amount} {properties.ticker}
+            {invoice.amount} {ticker}
           </p>
         </div>
       </div>
       <InvoicePayReviewRows
-        amount={properties.amount}
-        ticker={properties.ticker}
-        description={properties.description}
-        recipient={properties.accountAddress}
-        expiresAt={properties.expiresAt}
+        amount={invoice.amount}
+        ticker={ticker}
+        description={invoice.description}
+        recipient={invoice.accountAddress}
+        expiresAt={invoice.expiresAt}
         invoiceLoading={false}
-        feeDisplay={properties.model.feeDisplay}
-        balanceDisplay={properties.model.balanceDisplay}
-        balanceReady={properties.model.balanceReady}
-        balanceLabel={properties.model.balanceLabel}
+        feeDisplay={model.feeDisplay}
+        balanceDisplay={model.balanceDisplay}
+        balanceReady={model.isBalanceReady}
+        balanceLabel={translate(
+          model.selectedSource === "public"
+            ? "publicBalance"
+            : "privateBalance",
+        )}
       />
       <div className="invoice-pay-controls">
         <InvoicePaySourceRow
-          gate={properties.model.gate}
-          selectedSource={properties.model.selectedSource}
-          lock={properties.model.lock}
-          onSelectSource={properties.model.onSelectSource}
+          gate={model.gate}
+          selectedSource={model.selectedSource}
+          isBusy={model.isBusy}
+          onSelectSource={model.selectSource}
         />
-        <FrozenReveal
-          addressReveal={properties.addressReveal}
-          label={properties.model.addressRevealLabel}
-        />
+        <FrozenReveal addressReveal={invoice.addressReveal} />
       </div>
-      <PayReviewNotices model={properties.model} />
-      <PayReviewActions
-        paidUrl={properties.paidUrl}
-        model={properties.model}
-        onShare={properties.onShare}
-      />
+      <PayReviewNotices status={invoice.status} model={model} />
+      <PayButton model={model} />
     </div>
   );
+}
+
+export function PayReviewCard(properties: {
+  invoiceId: string;
+  invoice: KnownInvoice;
+  refresh: () => Promise<void>;
+}): React.JSX.Element {
+  const dispatch = useAppDispatch();
+  const model = usePayInvoice({
+    ...properties,
+    senders: paymentSenders(dispatch),
+  });
+  if (model.sent) {
+    return (
+      <SentPaymentCard
+        sent={model.sent}
+        retryCollectLink={model.retryCollectLink}
+      />
+    );
+  }
+  if (model.unsettled) {
+    return (
+      <UnsettledPaymentCard
+        canPayAgain={model.unsettled.canPayAgain}
+        payAgain={model.payAgain}
+      />
+    );
+  }
+  return <PayReviewCardBody invoice={properties.invoice} model={model} />;
 }

@@ -1,31 +1,19 @@
-import type { InvoiceRead } from "@/shared/lib/invoice/invoice-api";
+import type { InvoiceRead, KnownInvoice } from "@/entities/invoice";
 
 export type InvoicePageView =
-  | { heading: "Unknown invoice" }
-  | { heading: "Expired invoice" }
-  | {
-      heading: "Invoice";
-      asset: string;
-      amount: string;
-      description: string;
-      addressReveal: boolean;
-      accountAddress: string;
-      expiresAt: string | undefined;
-    };
+  | { heading: "Unknown invoice" | "Expired invoice" | "Cancelled invoice" }
+  | { heading: "Paid invoice"; invoice: KnownInvoice }
+  | { heading: "Invoice"; invoice: KnownInvoice };
 
 export function invoicePageView(read: InvoiceRead): InvoicePageView {
   if (!read.known) {
-    return {
-      heading: read.expired ? "Expired invoice" : "Unknown invoice",
-    };
+    return { heading: read.expired ? "Expired invoice" : "Unknown invoice" };
+  }
+  if (read.status === "cancelled") {
+    return { heading: "Cancelled invoice" };
   }
   return {
-    heading: "Invoice",
-    asset: read.asset,
-    amount: read.amount,
-    description: read.description,
-    addressReveal: read.addressReveal,
-    accountAddress: read.accountAddress,
-    expiresAt: read.expiresAt,
+    heading: read.status === "paid" ? "Paid invoice" : "Invoice",
+    invoice: read,
   };
 }

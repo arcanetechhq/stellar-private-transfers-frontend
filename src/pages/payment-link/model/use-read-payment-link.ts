@@ -14,10 +14,7 @@ import {
 } from "@/shared/lib/payment-link/private-payment-link-view";
 import { tryGetPrivacySdkClient } from "@/shared/lib/privacy-sdk/transact-context.js";
 import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environment";
-import { decryptOpenedPrivateNote } from "./decrypt-opened-private-note";
-import { loadInvoicePaymentCheck } from "./load-invoice-payment-check";
 import { nullifierOnNetwork } from "./nullifier-on-network";
-import { openedInvoiceReceiptFromRead } from "./opened-invoice-receipt";
 import { receiveReadEscrowNote } from "./receive-read-escrow-note";
 import { signPaymentLinkProof } from "./sign-payment-link-proof";
 
@@ -73,48 +70,9 @@ async function loadPaymentLinkPage(input: {
 }): Promise<PaymentLinkPageModel> {
   const read = await readKnownNote(input);
   const outgoingRecord = thisClientOutgoingRecords().read(input.linkId);
-  const decrypted = await decryptOpenedPrivateNote({
-    read,
-    spendScalarHex: input.spendScalarHex,
-  });
-  const openedInvoicePayment = openedInvoiceReceiptFromRead({
-    linkId: input.linkId,
-    read,
-    ...(decrypted
-      ? {
-          decrypted: {
-            secret: decrypted.secret,
-            nullifier: decrypted.nullifier,
-            commitment: decrypted.commitment,
-          },
-        }
-      : {}),
-  });
-  const recomputed = decrypted?.recomputedCommitment ?? "";
-  const payment = await loadInvoicePaymentCheck({
-    read,
-    walletAddress: input.publicKey,
-    decrypted,
-  });
   return paymentLinkPageAfterRead({
     read,
     ...(outgoingRecord ? { outgoingRecord } : {}),
-    ...(openedInvoicePayment ? { openedInvoicePayment } : {}),
-    payment,
-    viewer: outgoingRecord ? "payer" : "payee",
-    recomputeCommitment: (note) => {
-      if (!note.secret.trim() || !note.nullifier.trim()) {
-        return "";
-      }
-      if (
-        decrypted &&
-        note.secret === decrypted.secret &&
-        note.nullifier === decrypted.nullifier
-      ) {
-        return recomputed;
-      }
-      return "";
-    },
     lookupNullifier: (nullifier) =>
       lookupStoredNullifier({
         nullifier,

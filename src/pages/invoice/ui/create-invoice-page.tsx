@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router";
 import {
   invoiceCreatedId,
   invoiceShareUrl,
-} from "@/shared/lib/invoice/invoice-created-mode";
+} from "@/entities/invoice";
 import { invoicePageView } from "../model/invoice-page-view";
 import { useInvoiceRead } from "../lib/use-invoice-read";
 import { Composer } from "./create";
@@ -14,21 +14,23 @@ function CreatedInvoiceDialog(properties: {
   invoiceId: string;
 }): React.JSX.Element | undefined {
   const navigate = useNavigate();
-  const read = useInvoiceRead(properties.invoiceId);
+  const { read } = useInvoiceRead(properties.invoiceId);
   if (!read) {
     return undefined;
   }
   const view = invoicePageView(read);
-  if (view.heading !== "Invoice") {
+  if (view.heading !== "Invoice" && view.heading !== "Paid invoice") {
     return undefined;
   }
+  const { invoice } = view;
   return (
     <InvoiceDetails
       invoiceId={properties.invoiceId}
-      amount={view.amount}
-      asset={view.asset}
-      description={view.description}
-      expiresAt={view.expiresAt}
+      amount={invoice.amount}
+      asset={invoice.asset}
+      description={invoice.description}
+      expiresAt={invoice.expiresAt}
+      isPaid={view.heading === "Paid invoice"}
       shareUrl={invoiceShareUrl({
         origin: globalThis.location.origin,
         invoiceId: properties.invoiceId,
@@ -46,7 +48,9 @@ export function CreateInvoicePage(): React.JSX.Element {
   return (
     <div className="workspace__inner pl-workspace">
       <Composer />
-      {createdId ? <CreatedInvoiceDialog invoiceId={createdId} /> : undefined}
+      {createdId ? (
+        <CreatedInvoiceDialog key={createdId} invoiceId={createdId} />
+      ) : undefined}
     </div>
   );
 }

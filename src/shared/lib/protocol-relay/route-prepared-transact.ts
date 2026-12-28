@@ -10,6 +10,11 @@ import { registerDirectSubmitter } from "./direct-submitter-registry.js";
 import { OutcomeUnknownError } from "./outcome-unknown.js";
 import { submitWithKnownOutcome } from "./submit-with-known-outcome.js";
 import {
+  attachSubmissionContext,
+  portsForSubmission,
+  type SubmissionContext,
+} from "./submission-context.js";
+import {
   SUBMISSION_PATH,
   type ProtocolRelayPorts,
   type RelayPackageJson,
@@ -43,15 +48,6 @@ export type SpendKeyOnboarding = {
   publicKeyYHex: string;
 };
 
-function paymentLinkPackage(paymentLinkTransfer: true | undefined): {
-  paymentLinkTransfer?: true;
-} {
-  if (paymentLinkTransfer !== true) {
-    return {};
-  }
-  return { paymentLinkTransfer: true };
-}
-
 function attachSpendKeyOnboarding(
   relayPackage: RelayPackageJson,
   onboarding: SpendKeyOnboarding | undefined,
@@ -84,15 +80,16 @@ export async function routePreparedTransact(input: {
   walletPublicKey: string;
   prepared: StellarPreparedOperation;
   display: SafeDisplayMetadata;
+  operationId?: string;
   escrowSend?: boolean;
-  paymentLinkTransfer?: true;
+  submissionContext?: SubmissionContext;
   placementEnvelope?: string;
   placementSetup?: string;
   spendKeyOnboarding?: SpendKeyOnboarding;
 }): Promise<{ txId: string; coinDeliveryWarning?: string }> {
   const prepared = preparedForSubmission(input.prepared, input.escrowSend);
-  const relayPackage = {
-    ...attachSpendKeyOnboarding(
+  const relayPackage = attachSubmissionContext(
+    attachSpendKeyOnboarding(
       attachPlacementSetup(
         attachPlacementEnvelope(
           inspectPreparedRelayPackage(prepared),
@@ -102,21 +99,23 @@ export async function routePreparedTransact(input: {
       ),
       input.spendKeyOnboarding,
     ),
-    ...paymentLinkPackage(input.paymentLinkTransfer),
-  };
+    input.submissionContext,
+  );
+  const ports = portsForSubmission(input.ports, input.submissionContext);
   const outbox = deliveryOutboxFromRecords(prepared.outputRecords);
-  const operationId = crypto.randomUUID();
-  registerDirectSubmitter(operationId, input.ports.submitDirect);
+  const operationId = input.operationId ?? crypto.randomUUID();
+  registerDirectSubmitter(operationId, ports.submitDirect);
   const result = await submitWithKnownOutcome({
     submit: submitAndAwaitPrivateOperation,
     unknownOutcome: () =>
       new OutcomeUnknownError(i18n.t("outcomeUnknown", { ns: "relay" })),
-    ports: input.ports,
+    ports,
     operation: {
       id: operationId,
       walletPublicKey: input.walletPublicKey,
       submissionPath: submissionPathForEnvelope({
         envelope: input.placementEnvelope,
+        context: input.submissionContext,
         prepared,
       }),
       display: input.display,
@@ -134,9 +133,10 @@ export async function routePreparedTransact(input: {
 
 export function submissionPathForEnvelope(input: {
   envelope?: string;
+  context?: SubmissionContext;
   prepared: StellarPreparedOperation;
 }): SubmissionPath {
-  if (input.envelope) {
+  if (input.envelope || input.context) {
     return SUBMISSION_PATH.relay;
   }
   return requiredSubmissionMethod(

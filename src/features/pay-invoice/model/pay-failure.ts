@@ -1,0 +1,56 @@
+import { InvoiceRequestError } from "@/entities/invoice";
+import { isOutcomeUnknown } from "@/shared/lib/protocol-relay/outcome-unknown";
+
+export type PayFailure =
+  | "feeChanged"
+  | "invalidInvoice"
+  | "networkRejected"
+  | "noAnswer"
+  | "notBuilt"
+  | "tooManyAttempts"
+  | "unavailable"
+  | "walletRejected";
+
+const HTTP_NOT_FOUND = 404;
+const HTTP_CONFLICT = 409;
+const HTTP_GONE = 410;
+const HTTP_TOO_MANY_REQUESTS = 429;
+
+const WALLET_MESSAGES = [
+  "user rejected",
+  "user declined",
+  "rejected by user",
+  "wallet rejected",
+];
+const NETWORK_MESSAGES = ["network", "horizon", "timeout", "failed to fetch"];
+
+function serverRefusal(error: InvoiceRequestError): PayFailure {
+  if (error.reason === "fee_changed") {
+    return "feeChanged";
+  }
+  if (error.status === HTTP_TOO_MANY_REQUESTS) {
+    return "tooManyAttempts";
+  }
+  if ([HTTP_NOT_FOUND, HTTP_CONFLICT, HTTP_GONE].includes(error.status)) {
+    return "unavailable";
+  }
+  return "networkRejected";
+}
+
+export function payFailure(error: unknown): PayFailure {
+  if (error instanceof InvoiceRequestError) {
+    return serverRefusal(error);
+  }
+  if (isOutcomeUnknown(error)) {
+    return "noAnswer";
+  }
+  const message = (
+    error instanceof Error ? error.message : String(error)
+  ).toLowerCase();
+  if (WALLET_MESSAGES.some((text) => message.includes(text))) {
+    return "walletRejected";
+  }
+  return NETWORK_MESSAGES.some((text) => message.includes(text))
+    ? "networkRejected"
+    : "notBuilt";
+}

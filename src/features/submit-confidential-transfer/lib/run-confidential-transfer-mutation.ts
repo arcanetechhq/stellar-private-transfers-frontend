@@ -37,7 +37,7 @@ async function resolveRecipientTransferTarget(parameters: {
 export async function runConfidentialTransferMutation(
   input: RunConfidentialTransferInput,
 ): Promise<RunConfidentialTransferResult> {
-  const captured = await captureEscrowNonceDuring(async () => {
+  const captured = await captureEscrowNonceDuring(async (readEscrowNonce) => {
     const recipientTarget = await resolveRecipientTransferTarget({
       recipientStellarAddress: input.recipientStellarAddress.trim(),
       walletPublicKey: input.walletPublicKey,
@@ -45,6 +45,7 @@ export async function runConfidentialTransferMutation(
     return prepareTransferExecution({
       input,
       recipientTarget,
+      readEscrowNonce,
     });
   });
   if (!captured.escrowNonce) {

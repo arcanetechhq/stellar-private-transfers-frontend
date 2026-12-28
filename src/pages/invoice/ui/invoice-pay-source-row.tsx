@@ -1,17 +1,17 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { sourceLabelFor } from "../model/invoice-pay-labels";
-import type {
-  InvoicePayGate,
-  InvoicePaySource,
-} from "../model/invoice-pay-gate";
+import {
+  type InvoicePayGate,
+  type InvoicePaySource,
+  sourceLabelFor,
+} from "@/features/pay-invoice";
 
 const SOURCE_OPTIONS: InvoicePaySource[] = ["private", "public"];
 
 export function InvoicePaySourceRow(input: {
   gate: InvoicePayGate;
   selectedSource: InvoicePaySource;
-  lock: "idle" | "locked";
+  isBusy: boolean;
   onSelectSource: (source: InvoicePaySource) => void;
 }): React.JSX.Element | undefined {
   const { t: translate } = useTranslation("paymentLinks");
@@ -33,8 +33,7 @@ export function InvoicePaySourceRow(input: {
         {SOURCE_OPTIONS.filter((source) => offered.includes(source)).map(
           (source) => {
             const selected = input.selectedSource === source;
-            const inactive =
-              input.lock === "locked" || !offered.includes(source);
+            const inactive = input.isBusy || !offered.includes(source);
             return (
               <button
                 key={source}

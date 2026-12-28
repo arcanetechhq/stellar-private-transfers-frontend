@@ -1,9 +1,9 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { formatInvoiceExpiry } from "@/entities/invoice";
 import { isStellarTestnet } from "@/features/wallet-onboarding";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { shortenStellarAddress } from "@/shared/lib/shorten-stellar-address";
-import { formatInvoiceExpiry } from "@/shared/lib/invoice/format-invoice-expiry";
 
 function ReviewValue(properties: {
   loading: boolean;

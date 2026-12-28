@@ -8,8 +8,8 @@ import {
   DialogDescription,
 } from "@/shared/ui/dialog";
 import { useCatalogAssetIdentity } from "@/entities/asset";
+import { formatInvoiceExpiry } from "@/entities/invoice";
 import { formatInvoiceAmount } from "../lib/format-invoice-amount";
-import { formatInvoiceExpiry } from "@/shared/lib/invoice/format-invoice-expiry";
 import { ShareLink } from "./share";
 
 export function ShareDialog(properties: {
@@ -49,6 +49,7 @@ export function InvoiceDetails(properties: {
   asset: string;
   description: string;
   expiresAt: string | undefined;
+  isPaid: boolean;
   shareUrl: string;
   close: () => void;
 }): React.JSX.Element {
@@ -60,8 +61,12 @@ export function InvoiceDetails(properties: {
     : translate("noExpiry");
   return (
     <ShareDialog
-      title={translate("ready")}
-      description={translate("shareHint")}
+      title={translate(
+        properties.isPaid ? "paymentConfirmed.title" : "ready",
+      )}
+      description={translate(
+        properties.isPaid ? "paymentConfirmed.notice" : "shareHint",
+      )}
       close={properties.close}
     >
       <div className="pl-order">

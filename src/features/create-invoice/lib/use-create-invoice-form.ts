@@ -8,7 +8,7 @@ import {
 } from "@/entities/asset";
 import { i18n } from "@/shared/config/i18n-instance";
 import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environment";
-import { invoiceCreatedPath } from "@/shared/lib/invoice/invoice-created-mode";
+import { invoiceCreatedPath } from "@/entities/invoice";
 import { createInvoiceFlow, CreateInvoiceError } from "./create-invoice-flow";
 import { signInvoiceCreateWithWallet } from "./sign-invoice-create";
 

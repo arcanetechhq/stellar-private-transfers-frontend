@@ -1,6 +1,5 @@
 import type { SealedPrivateNote } from "./sealed-private-note";
 import { parsePaymentLinkRead } from "./parse-payment-link-body";
-import { invoicePayerBindingFields } from "./invoice-payer-binding-fields";
 
 export { ESCROW_NOTE_KIND, PRIVATE_NOTE_KIND } from "./payment-link-kinds";
 
@@ -9,34 +8,16 @@ export type EscrowPaymentLinkNote = {
   transactionId: string;
 };
 
-export type InvoicePayerBindingFields = {
-  passageId?: string;
-  payerPrivateAddress?: string;
-  payerBindingMessage?: string;
-  payerBindingSignature?: string;
-};
-
-export type InvoiceReceiptFields = {
-  invoiceId?: string;
-  revealedAccountAddress?: string;
-  asset?: string;
-  amount?: string;
-  transactionId?: string;
-  receiptCommitment?: string;
-} & InvoicePayerBindingFields;
-
 export type PrivatePaymentLinkRead =
   | { known: false }
   | ({
       known: true;
       kind: "private note";
-    } & SealedPrivateNote &
-      InvoiceReceiptFields)
+    } & SealedPrivateNote)
   | ({
       known: true;
       kind: "escrow note";
-    } & EscrowPaymentLinkNote &
-      InvoiceReceiptFields);
+    } & EscrowPaymentLinkNote);
 
 export type PaymentLinkFetch = (
   url: string,
@@ -54,14 +35,8 @@ export type PaymentLinkFetch = (
 type CreatePrivatePaymentLinkInput = SealedPrivateNote & {
   apiBaseUrl: string;
   accountAddress: string;
-  linkId?: string;
-  invoiceId?: string;
-  revealedAccountAddress?: string;
-  asset?: string;
-  amount?: string;
-  transactionId?: string;
   fetchPaymentLink?: PaymentLinkFetch;
-} & InvoicePayerBindingFields;
+};
 
 type ReadPrivatePaymentLinkInput = {
   apiBaseUrl: string;
@@ -97,13 +72,8 @@ export async function postEscrowPaymentLink(input: {
   accountAddress: string;
   nonce: string;
   transactionId: string;
-  linkId?: string;
-  invoiceId?: string;
-  revealedAccountAddress?: string;
-  asset?: string;
-  amount?: string;
   fetchPaymentLink?: PaymentLinkFetch;
-} & InvoicePayerBindingFields): Promise<{ linkId: string }> {
+}): Promise<{ linkId: string }> {
   const response = await paymentLinkFetch(input.fetchPaymentLink)(
     `${input.apiBaseUrl}/payment-links`,
     {
@@ -113,14 +83,6 @@ export async function postEscrowPaymentLink(input: {
         accountAddress: input.accountAddress,
         nonce: input.nonce,
         transactionId: input.transactionId,
-        ...(input.linkId ? { linkId: input.linkId } : {}),
-        ...(input.invoiceId ? { invoiceId: input.invoiceId } : {}),
-        ...(input.revealedAccountAddress
-          ? { revealedAccountAddress: input.revealedAccountAddress }
-          : {}),
-        ...(input.asset ? { asset: input.asset } : {}),
-        ...(input.amount ? { amount: input.amount } : {}),
-        ...invoicePayerBindingFields(input),
       }),
     },
   );
@@ -141,15 +103,6 @@ export async function postPrivatePaymentLink(
         ephemeralX: input.ephemeralX,
         ephemeralY: input.ephemeralY,
         commitment: input.commitment,
-        ...(input.linkId ? { linkId: input.linkId } : {}),
-        ...(input.invoiceId ? { invoiceId: input.invoiceId } : {}),
-        ...(input.revealedAccountAddress
-          ? { revealedAccountAddress: input.revealedAccountAddress }
-          : {}),
-        ...(input.asset ? { asset: input.asset } : {}),
-        ...(input.amount ? { amount: input.amount } : {}),
-        ...(input.transactionId ? { transactionId: input.transactionId } : {}),
-        ...invoicePayerBindingFields(input),
       }),
     },
   );
