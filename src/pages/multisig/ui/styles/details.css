@@ -216,6 +216,9 @@
   grid-template-columns: minmax(0, 1fr);
   padding: 16px var(--dir-pad);
 }
+.tre-directory .tre-roster > details {
+  padding: 0 var(--dir-pad) 16px;
+}
 .tre-directory .tre-roster li:first-child {
   border-top: 0;
 }
