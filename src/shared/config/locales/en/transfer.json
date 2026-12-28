@@ -68,7 +68,12 @@
   "unsettled": {
     "title": "Transfer not confirmed yet",
     "description": "The transfer was submitted and may still go through. Check Transactions and your private balance before you send it again.",
+    "linkLater": "When the transfer goes through, this browser creates the payment link. You will find it in the transfer's details in Transactions.",
     "noLink": "The payment link was not created."
+  },
+  "transferLink": {
+    "label": "Payment link",
+    "failed": "The payment link was not created. Try again. For some transfers this is possible only during the first days."
   },
   "continue": "Continue",
   "availableBalance": "Private balance {{amount}}",

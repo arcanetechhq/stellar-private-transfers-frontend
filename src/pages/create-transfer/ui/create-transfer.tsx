@@ -31,6 +31,9 @@ export function CreateTransfer(): React.JSX.Element {
   const transfer = useCreateTransfer();
   const contacts = useAppSelector(selectContacts);
   const { t: translate } = useTranslation("transfer");
+  const linkNote = translate(
+    transfer.isLinkLater ? "unsettled.linkLater" : "unsettled.noLink",
+  );
 
   return (
     <div className="workspace__inner">
@@ -91,9 +94,7 @@ export function CreateTransfer(): React.JSX.Element {
         testId="transfer-unsettled"
         title={translate("unsettled.title")}
         description={translate("unsettled.description")}
-        note={
-          transfer.linkGeneration ? translate("unsettled.noLink") : undefined
-        }
+        note={transfer.linkGeneration ? linkNote : undefined}
         doneLabel={translate("success.done")}
         onDone={transfer.handleSuccessDone}
       />

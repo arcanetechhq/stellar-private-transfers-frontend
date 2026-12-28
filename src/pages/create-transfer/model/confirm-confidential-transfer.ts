@@ -3,13 +3,20 @@ import type { NavigateFunction } from "react-router";
 import type { AppDispatch } from "@/store";
 import type { AssetWithTrustline } from "@/entities/asset";
 import {
+  type NeededLinkTracker,
+  trackTransferLink,
+} from "@/features/needed-payment-link";
+import {
   isOutcomeUnknown,
   readRelayAction,
   type RelayActionState,
 } from "@/shared/lib/protocol-relay";
 import type { SealedPrivateNote } from "@/shared/lib/payment-link/sealed-private-note";
 import type { EscrowPaymentLinkNote } from "./payment-link-transfer";
-import type { RecipientRegistryStatus } from "./recipient-registry-status";
+import {
+  isRecipientRegistryReadyToSend,
+  type RecipientRegistryStatus,
+} from "./recipient-registry-status";
 import {
   type ConfidentialTransferSuccess,
   readConfidentialTransferSubmitError,
@@ -22,6 +29,7 @@ export type ConfidentialTransferSubmit = (payload: {
   assetId: string;
   tokenContractRaw: string;
   amountDisplay: number;
+  onSubmitting?: NeededLinkTracker["start"];
 }) => Promise<{
   txId: string;
   coinDeliveryWarning?: string;
@@ -44,7 +52,7 @@ export type ConfidentialTransferSubmitParameters = {
   numericAmount: number;
   walletPublicKey: string;
   onSuccess?: (result: ConfidentialTransferSuccess) => void;
-  onUnsettled: () => void;
+  onUnsettled: (isLinkLater: boolean) => void;
   linkGeneration?: boolean;
   registryStatus?: RecipientRegistryStatus;
   appOrigin?: string;
@@ -64,6 +72,25 @@ export type RelayActionControls = {
   setSubmitError: Dispatch<SetStateAction<string | undefined>>;
   setRelayAction: Dispatch<SetStateAction<RelayActionState | undefined>>;
 };
+
+function neededLinkFor(
+  parameters: ConfidentialTransferSubmitParameters,
+  asset: AssetWithTrustline,
+): NeededLinkTracker | undefined {
+  const { linkGeneration, registryStatus, recipientTrim } = parameters;
+  if (
+    !linkGeneration ||
+    !registryStatus ||
+    !isRecipientRegistryReadyToSend(registryStatus)
+  ) {
+    return undefined;
+  }
+  return trackTransferLink({
+    accountAddress: recipientTrim,
+    amount: String(parameters.numericAmount),
+    asset: asset.assetId,
+  });
+}
 
 function showTransferError(
   controls: RelayActionControls,
@@ -88,6 +115,10 @@ export async function confirmConfidentialTransfer(input: {
   input.parameters.setIsPreparingWallet(true);
   input.controls.setSubmitError(undefined);
   input.controls.setRelayAction(undefined);
+  const neededLink = neededLinkFor(
+    input.parameters,
+    input.parameters.selectedAsset,
+  );
   try {
     await runConfidentialTransferSubmitFlow({
       navigate: input.parameters.navigate,
@@ -108,14 +139,17 @@ export async function confirmConfidentialTransfer(input: {
       readSealedPrivateNote: input.parameters.readSealedPrivateNote,
       createPaymentLink: input.parameters.createPaymentLink,
       createEscrowPaymentLink: input.parameters.createEscrowPaymentLink,
+      neededLink,
     });
   } catch (error: unknown) {
+    const isLinkLater = await neededLink?.failed(error);
     if (isOutcomeUnknown(error)) {
-      input.parameters.onUnsettled();
+      input.parameters.onUnsettled(isLinkLater === true);
       return;
     }
     showTransferError(input.controls, error);
   } finally {
+    neededLink?.finish();
     input.parameters.setIsPreparingWallet(false);
     input.parameters.setIsSubmitting(false);
   }

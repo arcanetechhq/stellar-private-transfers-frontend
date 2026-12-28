@@ -17,6 +17,7 @@ import {
   PollAllAssetDeliveries,
 } from "@/features/poll-coin-deliveries";
 import { PollPendingDeposits } from "@/features/poll-deposit";
+import { CreateNeededPaymentLinks } from "@/features/needed-payment-link";
 import { ResumePendingPrivateOperations } from "@/features/submit-private-operation";
 import { isNoSidebarRoute } from "@/widgets/settings-layout";
 import { useMainLayoutModel } from "../lib/use-main-layout-model";
@@ -102,6 +103,7 @@ function MainLayoutBody() {
           <PollAllAssetDeliveries />
           <PollPendingDeposits />
           <ResumePendingPrivateOperations />
+          <CreateNeededPaymentLinks />
         </div>
       ) : (
         <ConnectWalletScreen walletKitLoaded={isWalletKitLoaded} />

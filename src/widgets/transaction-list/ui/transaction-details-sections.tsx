@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { CatalogAssetIdentity } from "@/entities/asset";
 import type { Transaction } from "@/entities/transaction";
 import { FindPaidInvoice } from "@/features/invoice-receipt";
+import { TransactionPaymentLink } from "@/features/needed-payment-link";
 import { AssetIdentity } from "@/shared/ui/asset-identity";
 import { TransactionDetailRow } from "./transaction-detail-row";
 
@@ -78,6 +79,12 @@ export function TransactionDetailsSections(properties: {
             showLink
             link={`https://stellar.expert/explorer/testnet/tx/${properties.transaction.id}`}
           />
+          {properties.isIncoming ? undefined : (
+            <TransactionPaymentLink
+              key={properties.transaction.id}
+              transactionId={properties.transaction.id}
+            />
+          )}
           {properties.isIncoming && properties.transaction.noteCommitment ? (
             <FindPaidInvoice
               key={properties.transaction.id}

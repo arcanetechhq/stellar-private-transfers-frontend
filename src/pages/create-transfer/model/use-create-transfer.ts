@@ -31,6 +31,7 @@ export function useCreateTransfer() {
     noteLimitAlert: model.noteLimitAlert,
     linkGeneration: model.linkGeneration,
     setLinkGeneration: model.setLinkGeneration,
+    isLinkLater: model.isLinkLater,
     recipientRegistryStatus: model.recipientRegistryStatus,
     senderNonce: model.senderNonce,
     senderPrivateAddress: model.senderPrivateAddress,
