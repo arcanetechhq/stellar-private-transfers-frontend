@@ -49,11 +49,13 @@ async function readKnownNote(input: {
 
 async function lookupStoredNullifier(input: {
   nullifier: string;
+  commitment: string;
   walletPublicKey: string;
   spendScalarHex: string;
 }): Promise<boolean> {
   return nullifierOnNetwork({
     nullifier: input.nullifier,
+    commitment: input.commitment,
     walletPublicKey: input.walletPublicKey,
     privKeyScalarHex: input.spendScalarHex,
     check: async (query) => {
@@ -169,6 +171,7 @@ async function loadPaymentLinkPage(input: {
     lookupNullifier: (nullifier) =>
       lookupStoredNullifier({
         nullifier,
+        commitment: recomputed,
         walletPublicKey: input.publicKey,
         spendScalarHex: input.spendScalarHex,
       }),
