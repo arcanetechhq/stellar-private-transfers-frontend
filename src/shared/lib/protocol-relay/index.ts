@@ -21,6 +21,8 @@ export {
   ProtocolRelayClientError,
   throwIfRelayUnsuccessful,
 } from "./protocol-relay-client-error.js";
+export { isOutcomeUnknown, OUTCOME_UNKNOWN } from "./outcome-unknown.js";
+export { operationOutcome, type OperationOutcome } from "./operation-outcome.js";
 export { readRelayAction } from "./read-relay-action.js";
 export type { RelayActionState } from "./read-relay-action.js";
 export { formatProtocolRelayError } from "./format-protocol-relay-error.js";

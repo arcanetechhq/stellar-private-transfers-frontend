@@ -1,11 +1,14 @@
 import type { StellarPreparedOperation } from "@arcanetech/privacy-sdk-stellar";
 import { requiredSubmissionMethod } from "@arcanetech/privacy-sdk-stellar/transact";
+import { i18n } from "@/shared/config/i18n-instance.js";
 import { resolveZkConfigNonceFromEnvironment } from "@/shared/lib/privacy-sdk/build-transact-environment.js";
 import { deliveryOutboxFromRecords } from "./map-delivery-outbox.js";
 import { inspectPreparedRelayPackage } from "./inspect-prepared-relay-package.js";
 import { submitAndAwaitPrivateOperation } from "./await-relay-settlement.js";
 import { throwIfRelayUnsuccessful } from "./protocol-relay-client-error.js";
 import { registerDirectSubmitter } from "./direct-submitter-registry.js";
+import { OutcomeUnknownError } from "./outcome-unknown.js";
+import { submitWithKnownOutcome } from "./submit-with-known-outcome.js";
 import {
   SUBMISSION_PATH,
   type ProtocolRelayPorts,
@@ -104,7 +107,10 @@ export async function routePreparedTransact(input: {
   const outbox = deliveryOutboxFromRecords(prepared.outputRecords);
   const operationId = crypto.randomUUID();
   registerDirectSubmitter(operationId, input.ports.submitDirect);
-  const result = await submitAndAwaitPrivateOperation({
+  const result = await submitWithKnownOutcome({
+    submit: submitAndAwaitPrivateOperation,
+    unknownOutcome: () =>
+      new OutcomeUnknownError(i18n.t("outcomeUnknown", { ns: "relay" })),
     ports: input.ports,
     operation: {
       id: operationId,

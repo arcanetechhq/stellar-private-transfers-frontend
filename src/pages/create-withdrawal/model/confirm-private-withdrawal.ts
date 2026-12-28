@@ -5,6 +5,7 @@ import type { AssetWithTrustline } from "@/entities/asset";
 import { mapPrivacySdkError } from "@/shared/lib/privacy-sdk/map-privacy-sdk-errors.js";
 import {
   formatProtocolRelayError,
+  isOutcomeUnknown,
   ProtocolRelayClientError,
   readRelayAction,
 } from "@/shared/lib/protocol-relay";
@@ -33,6 +34,7 @@ export type PrivateWithdrawalSubmitParameters = {
   connectedPublicKey: string;
   numericAmount: number;
   onSuccess?: (result: PrivateWithdrawalSuccess) => void;
+  onUnsettled: () => void;
 };
 
 export type WithdrawalRelayControls = {
@@ -126,6 +128,10 @@ export async function confirmPrivateWithdrawal(input: {
       result,
     });
   } catch (error: unknown) {
+    if (isOutcomeUnknown(error)) {
+      input.parameters.onUnsettled();
+      return;
+    }
     input.controls.setSubmitError(logWithdrawalFailure(error));
     input.controls.setRelayAction(readRelayAction(error));
   } finally {

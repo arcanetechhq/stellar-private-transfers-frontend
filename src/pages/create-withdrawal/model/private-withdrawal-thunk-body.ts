@@ -1,6 +1,10 @@
 import type { AppDispatch, RootState } from "@/store";
 import { mapPrivacySdkError } from "@/shared/lib/privacy-sdk/map-privacy-sdk-errors.js";
 import {
+  isOutcomeUnknown,
+  OUTCOME_UNKNOWN,
+} from "@/shared/lib/protocol-relay";
+import {
   runPrivateWithdrawalMutation,
   type RunPrivateWithdrawalMutationResult,
 } from "../lib/run-private-withdrawal-mutation";
@@ -37,7 +41,7 @@ export async function submitPrivateWithdrawalThunkBody(
     });
   } catch (error: unknown) {
     return parameters.rejectWithValue(
-      mapPrivacySdkError(error),
+      isOutcomeUnknown(error) ? OUTCOME_UNKNOWN : mapPrivacySdkError(error),
     ) as RunPrivateWithdrawalMutationResult;
   }
 }

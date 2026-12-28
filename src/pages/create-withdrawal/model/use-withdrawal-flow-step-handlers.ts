@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router";
 import type { Dispatch, SetStateAction } from "react";
 
-export type WithdrawalFlowStep = "form" | "review" | "success";
+export type WithdrawalFlowStep = "form" | "review" | "success" | "unsettled";
 
 export function useWithdrawalFlowStepHandlers(parameters: {
   navigate: ReturnType<typeof useNavigate>;

@@ -3,6 +3,7 @@ import "@/shared/styles/transfer-flow.css";
 import { useTranslation } from "react-i18next";
 import { useAppSelector } from "@/store";
 import { selectWalletPublicKey, useWalletProviderLabel } from "@/entities/wallet";
+import { UnsettledOperationModal } from "@/shared/ui/unsettled-operation-modal";
 import { useCreateWithdrawal } from "../model/use-create-withdrawal";
 import { WithdrawalReviewModal } from "./withdrawal-review-modal";
 import { WithdrawalSendPanel } from "./withdrawal-send-panel";
@@ -72,6 +73,15 @@ export function CreateWithdrawal(): React.JSX.Element {
           connectedWalletLabel: translate("connectedWallet"),
           walletProviderSuffix: translate("walletProviderSuffix"),
         })}
+        onDone={withdrawal.handleSuccessDone}
+      />
+
+      <UnsettledOperationModal
+        open={withdrawal.step === "unsettled"}
+        testId="withdrawal-unsettled"
+        title={translate("unsettled.title")}
+        description={translate("unsettled.description")}
+        doneLabel={translate("success.done")}
         onDone={withdrawal.handleSuccessDone}
       />
     </div>
