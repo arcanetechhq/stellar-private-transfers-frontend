@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check, CircleAlert, Clock3, FileCheck2 } from "lucide-react";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import type { InvoiceReceiptPage } from "../model/private-payment-link-view";
@@ -20,17 +20,54 @@ function formatReceiptAmount(amount: string): string {
   );
 }
 
-function InvoicePaidBanner(): React.JSX.Element {
+type PaymentStatus = InvoiceReceiptPage["payment"]["status"];
+
+const PAYMENT_BANNERS = {
+  confirmed: { Icon: Check, style: "pl-success", text: "paymentConfirmed" },
+  mismatched: {
+    Icon: CircleAlert,
+    style: "pl-pending",
+    text: "paymentMismatched",
+  },
+  unchecked: { Icon: Clock3, style: "pl-pending", text: "paymentUnchecked" },
+  file: { Icon: FileCheck2, style: "pl-inactive", text: "paymentFile" },
+} as const satisfies Record<PaymentStatus, unknown>;
+
+function PaymentBanner(properties: {
+  status: PaymentStatus;
+}): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
+  const { Icon, style, text } = PAYMENT_BANNERS[properties.status];
   return (
-    <div className="pl-confirmed pl-success" role="status">
+    <div
+      className={`pl-confirmed ${style}`}
+      role="status"
+      data-testid="invoice-payment-status"
+      data-status={properties.status}
+    >
       <span>
-        <Check size={25} />
+        <Icon size={25} />
       </span>
-      <h1>{translate("invoicePaid")}</h1>
-      <p>{translate("paidNotice")}</p>
+      <h1>{translate(`${text}.title`)}</h1>
+      <p>{translate(`${text}.notice`)}</p>
     </div>
   );
+}
+
+function shownPayment(view: InvoiceReceiptPage): {
+  asset: string;
+  amount: string;
+  label: "amountPaid" | "amountReceived" | "amountClaimed";
+} {
+  const received = "received" in view.payment && view.payment.received;
+  if (!received) {
+    return { asset: view.asset, amount: view.amount, label: "amountClaimed" };
+  }
+  return {
+    ...received,
+    label:
+      view.payment.status === "confirmed" ? "amountPaid" : "amountReceived",
+  };
 }
 
 function ReceiptTicket(properties: {
@@ -38,14 +75,15 @@ function ReceiptTicket(properties: {
 }): React.JSX.Element {
   const { t: translate } = useTranslation("invoice");
   const { t: translateLinks } = useTranslation("paymentLinks");
-  const identity = useCatalogAssetIdentity(properties.view.asset);
+  const { asset, amount, label } = shownPayment(properties.view);
+  const identity = useCatalogAssetIdentity(asset);
   const sender = properties.view.revealedAccountAddress
     ? shortenStellarAddress(properties.view.revealedAccountAddress)
     : translateLinks("unknownSender");
   return (
     <div data-testid="invoice-receipt">
       <PaymentTicket
-        label={translateLinks("invoicePaid")}
+        label={translateLinks("paymentLink")}
         identity={
           properties.view.revealedAccountAddress ? (
             <span data-testid="receipt-revealed-address">{sender}</span>
@@ -53,13 +91,13 @@ function ReceiptTicket(properties: {
             <span>{sender}</span>
           )
         }
-        amountLabel={translateLinks("amountPaid")}
-        formattedAmount={formatReceiptAmount(properties.view.amount)}
-        assetId={identity.ticker || properties.view.asset}
+        amountLabel={translateLinks(label)}
+        formattedAmount={formatReceiptAmount(amount)}
+        assetId={identity.ticker || asset}
         amountTestId="receipt-amount"
       >
         <span data-testid="receipt-asset">
-          {identity.ticker || properties.view.asset}
+          {identity.ticker || asset}
         </span>
       </PaymentTicket>
       {properties.view.addressWarning ? (
@@ -101,7 +139,7 @@ function InvoiceReceiptBody(properties: {
 }): React.JSX.Element {
   return (
     <>
-      <InvoicePaidBanner />
+      <PaymentBanner status={properties.view.payment.status} />
       <ReceiptTicket view={properties.view} />
       <ReceiptMeta
         paymentLinkId={properties.view.paymentLinkId}

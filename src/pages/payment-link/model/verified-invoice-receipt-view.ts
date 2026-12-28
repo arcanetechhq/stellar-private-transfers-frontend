@@ -13,6 +13,7 @@ export function verifiedInvoiceReceiptView(
     showRead: false,
     showReceive: false,
     spent: false,
+    payment: { status: "file" },
     ...(receipt.display.revealedAccountAddress
       ? { revealedAccountAddress: receipt.display.revealedAccountAddress }
       : {}),

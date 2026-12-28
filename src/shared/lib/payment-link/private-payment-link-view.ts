@@ -4,6 +4,7 @@ import {
   type PrivatePaymentLinkRead,
 } from "@/shared/lib/payment-link/payment-link-api";
 import type { OutgoingRecord } from "@/shared/lib/payment-link/outgoing-record";
+import type { InvoicePaymentCheck } from "@/shared/lib/invoice/invoice-payment-check";
 import {
   assessReceiptCommitment,
   receiptViewForViewer,
@@ -23,6 +24,7 @@ export type InvoiceReceiptPage = Extract<
   { heading: "Receipt" }
 > & {
   spent: boolean;
+  payment: InvoicePaymentCheck | { status: "file" };
 };
 
 export type OutgoingRecordPage = {
@@ -128,6 +130,7 @@ export async function paymentLinkPageAfterRead(input: {
   outgoingRecord?: OutgoingRecord;
   lookupNullifier: (nullifier: string) => Promise<boolean>;
   openedInvoicePayment?: OpenedInvoicePaymentNote;
+  payment?: InvoicePaymentCheck;
   recomputeCommitment?: (note: OpenedInvoicePaymentNote) => string;
   viewer?: "payee" | "payer" | "stranger";
 }): Promise<PaymentLinkPageModel> {
@@ -146,7 +149,11 @@ export async function paymentLinkPageAfterRead(input: {
             lookupNullifier: input.lookupNullifier,
           })
         : false;
-      return { ...receipt, spent };
+      return {
+        ...receipt,
+        spent,
+        payment: input.payment ?? { status: "unchecked" },
+      };
     }
   }
   if (input.read.known || !input.outgoingRecord) {

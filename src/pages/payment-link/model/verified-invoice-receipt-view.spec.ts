@@ -35,5 +35,6 @@ describe("verifiedInvoiceReceiptView", () => {
     expect(view.amount).toBe("40");
     expect(view.revealedAccountAddress).toBe("GPAYER");
     expect(view.heading).toBe("Receipt");
+    expect(view.payment).toEqual({ status: "file" });
   });
 });

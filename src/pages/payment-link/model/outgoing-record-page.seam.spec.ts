@@ -137,5 +137,9 @@ async function expectReceiptSpent(): Promise<void> {
     viewer: "payee",
     lookupNullifier: async (nullifier) => nullifier === "9001",
   });
-  expect(view).toMatchObject({ heading: "Receipt", spent: true });
+  expect(view).toMatchObject({
+    heading: "Receipt",
+    spent: true,
+    payment: { status: "unchecked" },
+  });
 }

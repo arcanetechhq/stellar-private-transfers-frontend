@@ -96,6 +96,7 @@ function ReceiptBody(properties: {
   verified: InvoiceReceiptJson | undefined;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("invoice");
+  const { t: translateLinks } = useTranslation("paymentLinks");
   const { view } = properties;
   if (properties.verified) {
     return (
@@ -107,7 +108,24 @@ function ReceiptBody(properties: {
     );
   }
   if (view.heading === "Receipt") {
-    return <InvoiceReceipt view={view} />;
+    return (
+      <>
+        <InvoiceReceipt view={view} />
+        {view.payment.status === "unchecked" ? (
+          <button
+            type="button"
+            className="pl-secondary"
+            data-testid="check-payment-again"
+            disabled={properties.busy}
+            onClick={() => {
+              void properties.readNote();
+            }}
+          >
+            {translateLinks("checkPaymentAgain")}
+          </button>
+        ) : undefined}
+      </>
+    );
   }
   if (view.heading === "escrow note") {
     return (

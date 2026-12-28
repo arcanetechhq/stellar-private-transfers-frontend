@@ -54,6 +54,7 @@ async function expectEscrowReceiptHidesAddressUntilOpenableAndDoesNotReceive(): 
     showRead: false,
     showReceive: false,
     spent: false,
+    payment: { status: "unchecked" },
   });
   expect(
     assessReceiptCommitment({
