@@ -1,5 +1,12 @@
 import React from "react";
-import { ChevronRight, Inbox, Plus, RotateCcw, Vault } from "lucide-react";
+import {
+  ChevronRight,
+  FileUp,
+  Inbox,
+  Plus,
+  RotateCcw,
+  Vault,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import type { SharedAccountView } from "@arcanetech/privacy-sdk-stellar";
@@ -13,6 +20,7 @@ import { closedHintKey } from "../lib/closed-account";
 import { nameMarkers } from "../lib/similar-names";
 import { CreateLink, Welcome } from "./gate";
 import { Invitation } from "./invitation";
+import { ExchangeNotice } from "./pass-on";
 import { ActionButton, Issue } from "./primitives";
 import { RequestEntry } from "./request-entry";
 
@@ -20,6 +28,16 @@ const TITLE_ICON_SIZE = 23;
 const EMPTY_ICON_SIZE = 25;
 const ICON_SIZE = 16;
 const CHEVRON_SIZE = 15;
+
+function OpenLink(): React.JSX.Element {
+  const { t: translate } = useTranslation("multisig");
+  return (
+    <Link className="tre-secondary" to={sharedAccountPaths.open}>
+      <FileUp size={ICON_SIZE} aria-hidden="true" />
+      {translate("pass.openLink")}
+    </Link>
+  );
+}
 
 function WaitingRequests(): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
@@ -168,6 +186,7 @@ export function MultisigHomePage(): React.JSX.Element {
       <>
         <Welcome title={translate("empty")} hint={translate("emptyHint")}>
           <CreateLink />
+          <OpenLink />
         </Welcome>
         <HiddenAccounts accounts={hidden} />
       </>
@@ -182,12 +201,16 @@ export function MultisigHomePage(): React.JSX.Element {
           </span>
           <h2>{translate("title")}</h2>
         </div>
-        <Link className="tre-secondary" to={sharedAccountPaths.create}>
-          <Plus size={ICON_SIZE} aria-hidden="true" />
-          {translate("create")}
-        </Link>
+        <div className="tre-row">
+          <OpenLink />
+          <Link className="tre-secondary" to={sharedAccountPaths.create}>
+            <Plus size={ICON_SIZE} aria-hidden="true" />
+            {translate("create")}
+          </Link>
+        </div>
       </div>
       <Issue issue={errorKey} />
+      <ExchangeNotice />
       {invitations.map((account) => (
         <Invitation key={account.id} account={account} />
       ))}

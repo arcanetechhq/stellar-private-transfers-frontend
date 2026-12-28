@@ -5,6 +5,7 @@ const accountPath = (accountId: string): string =>
 
 export const sharedAccountPaths = {
   home: MULTISIG_HOME,
+  open: `${MULTISIG_HOME}/open`,
   create: `${MULTISIG_HOME}/new`,
   account: accountPath,
   history: (accountId: string) => `${accountPath(accountId)}?tab=history`,

@@ -162,10 +162,11 @@
   "saveName": "Save name",
   "exitTitle": "Exit without Arcane",
   "exitHint": "If Arcane is not available, enough members can still withdraw the money with a separate page. Everybody needs a copy of the account data. The first such withdrawal closes the account for good: withdraw everything and open a new one.",
-  "copyHint": "The copy holds the secrets of this account, so a password protects it. Nobody can restore this password: keep it apart from the file. Make a new copy after every operation: an older one doesn’t work.",
+  "copyHint": "The copy holds the secrets of this account, so a password protects it. Nobody can restore this password: keep it apart from the file. Make a new copy from time to time, and always after the team changes.",
   "oldCopy": {
-    "useless": "Your downloaded copy no longer works: the account was used since. Download a new one to be able to withdraw without Arcane.",
-    "lacks_money": "Your downloaded copy still works, but it doesn’t have the latest payments to this account. Download a new one when convenient."
+    "useless": "Your downloaded copy no longer works: the team changed since. Download a new one to be able to withdraw without Arcane.",
+    "behind": "The account was used after you downloaded your copy. The exit page can still bring that copy up to date for about a week. Download a new one before then.",
+    "lacks_money": "Your downloaded copy doesn’t have the latest payments to this account. The exit page can add them for about a week. Download a new copy before then."
   },
   "copyPassword": "Password for the copy",
   "copyPasswordAgain": "Repeat the password",
@@ -293,7 +294,6 @@
     "member_not_registered": "A member hasn’t registered their personal address in Arcane.",
     "bad_team": "Check the members and the approval threshold.",
     "bad_amount": "Enter a positive amount with up to 7 decimals.",
-    "channel_full": "This team left too many messages today. Try again tomorrow.",
     "wallet_declined": "Your wallet didn’t confirm this. Nothing was signed or sent. Check that the wallet is unlocked and on the right network, then try again.",
     "wrong_wallet": "Another address answered in the wallet. Nothing was signed or sent. Switch the wallet back to the address of this page and try again.",
     "needs_attention": "Read the warning before you approve.",
@@ -304,6 +304,29 @@
     "notConfirmed": "The network hasn’t confirmed this yet. Wait a few minutes and open the request again before you try once more.",
     "refused": "The network refused this operation. The money stays in the account. Try again, or create a new request.",
     "relayer": "The service that sends operations couldn’t take this one. The money stays in the account. Try again later.",
-    "unavailable": "Couldn’t complete this. Check the connection and try again."
+    "unavailable": "Couldn’t complete this. Check the connection and try again.",
+    "bad_file": "This isn’t a file or a link of a multisig account, or it is damaged. Ask the member for a new one.",
+    "not_for_you": "This wallet can’t open it. Check that this is the wallet of a member and that the file came whole.",
+    "nothing_to_pass": "There is nothing to pass on."
+  },
+  "pass": {
+    "another": "Pass it on as a file or a link",
+    "requestHint": "Members normally get requests and signatures here by themselves. If somebody doesn’t, send them this file or link. Only members of this account can read it.",
+    "requestNeeded": "The other members may not see this request or your answer: messages between members aren’t getting through. Send them this file or link yourself, for example by messenger. Only members of this account can read it.",
+    "invitationHint": "If a member can’t see this account in Arcane, send them this file or link. Only they can open it.",
+    "invitationNeeded": "Some members haven’t got their invitation: messages between members aren’t getting through. Send them a file or a link from the members page.",
+    "invitationNeededHere": "Some members haven’t got their invitation: messages between members aren’t getting through. Send them this file or link yourself. Only they can open it.",
+    "exchangeDown": "Messages between members aren’t getting through right now. Balances come from the network and are up to date. Pass requests and signatures on as a file or a link: open the request to get it.",
+    "save": "Save file",
+    "copyLink": "Copy link",
+    "linkCopied": "The link is copied.",
+    "linkTooLong": "This is too long for a link. Save it as a file.",
+    "linkNotCopied": "The browser didn’t let us copy the link. Save it as a file.",
+    "openLink": "Open file or link",
+    "openTitle": "Open a file or a link from a member",
+    "openHint": "It brings a request, signatures or an invitation. Opening it doesn’t approve anything.",
+    "file": "File",
+    "link": "Or paste the link",
+    "openAction": "Open"
   }
 }

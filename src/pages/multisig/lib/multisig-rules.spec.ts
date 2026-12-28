@@ -23,6 +23,7 @@ const first = "G_FIRST";
 const second = "G_SECOND";
 const third = "G_THIRD";
 const members = [first, second, third];
+const newTeam = { members: [...members, NEWCOMER], threshold: 2 };
 
 const TOO_LONG = 41;
 const NOW = 1000;
@@ -50,6 +51,7 @@ function request(patch: Partial<SharedAccountRequest>): SharedAccountRequest {
     canConfirm: false,
     canApprove: false,
     canSend: false,
+    isUnsent: false,
     ...patch,
   };
 }
@@ -76,6 +78,8 @@ function account(patch: Partial<SharedAccountView> = {}): SharedAccountView {
     },
     balances: [],
     unreadablePayments: 0,
+    unsentInvitations: 0,
+    canExportInvitation: false,
     requests: [],
     deposits: [],
     ...patch,
@@ -242,7 +246,6 @@ describe("activity", () => {
   });
 
   it("shows a newcomer the team they are asked to join", () => {
-    const newTeam = { members: [...members, NEWCOMER], threshold: 2 };
     const outside = account({
       isMember: false,
       team: undefined,
@@ -253,17 +256,12 @@ describe("activity", () => {
   });
 
   it("tells a future member from a former one", () => {
-    const newTeam = { members: [...members, NEWCOMER], threshold: 2 };
     const outside = account({ isMember: false });
     expect(isJoining(outside, NEWCOMER)).toBe(false);
     expect(
       isJoining({ ...outside, requests: [request({ newTeam })] }, NEWCOMER),
     ).toBe(true);
-    expect(
-      isJoining(
-        { ...outside, requests: [request({ newTeam, status: "done" })] },
-        NEWCOMER,
-      ),
-    ).toBe(false);
+    const requests = [request({ newTeam, status: "done" })];
+    expect(isJoining({ ...outside, requests }, NEWCOMER)).toBe(false);
   });
 });

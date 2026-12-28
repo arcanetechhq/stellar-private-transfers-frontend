@@ -8,6 +8,7 @@ import {
 } from "@/features/shared-accounts";
 import { currentTeam } from "../lib/team-change";
 import { AccountScreen } from "./account-screen";
+import { PassRequest } from "./pass-on";
 import { RequestControls } from "./request-controls";
 import { RequestStatus } from "./request-entry";
 import { ConfirmationRoster, VoteRoster } from "./request-members";
@@ -48,6 +49,7 @@ function RequestPanel({
         <ConfirmationRoster account={account} request={request} />
       ) : undefined}
       <RequestControls account={account} request={request} />
+      <PassRequest account={account} request={request} />
     </div>
   );
 }

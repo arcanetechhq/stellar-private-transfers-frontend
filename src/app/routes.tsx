@@ -33,6 +33,7 @@ import {
   MultisigHomePage,
   MultisigLayout,
   MultisigMembersPage,
+  MultisigOpenPage,
   MultisigReceivePage,
   MultisigRequestPage,
   MultisigTransferPage,
@@ -72,6 +73,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, Component: MultisigHomePage },
           { path: "new", Component: MultisigCreatePage },
+          { path: "open", Component: MultisigOpenPage },
           { path: ":accountId", Component: MultisigAccountPage },
           { path: ":accountId/members", Component: MultisigMembersPage },
           { path: ":accountId/members/change", Component: MultisigChangePage },

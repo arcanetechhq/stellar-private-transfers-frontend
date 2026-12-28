@@ -8,6 +8,7 @@ import { usePeople } from "../model/use-people";
 import { AccountScreen } from "./account-screen";
 import { AccountSettings } from "./account-settings";
 import { ClosedNotice } from "./closed-account";
+import { PassInvitation } from "./pass-on";
 import { PolicyCard, RosterItem } from "./policy";
 
 const ICON_SIZE = 17;
@@ -47,6 +48,7 @@ function Directory({
             </RosterItem>
           ))}
         </ol>
+        <PassInvitation account={account} />
       </div>
     </section>
   );

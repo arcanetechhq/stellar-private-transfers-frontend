@@ -30,6 +30,7 @@ function request(patch: Partial<SharedAccountRequest>): SharedAccountRequest {
     canConfirm: false,
     canApprove: false,
     canSend: false,
+    isUnsent: false,
     ...patch,
   };
 }
@@ -57,6 +58,8 @@ function account(patch: Partial<SharedAccountView>): SharedAccountView {
       { asset: "XLM", amount: 1000n, parts: 3, spendableAtOnce: 700n },
     ],
     unreadablePayments: 0,
+    unsentInvitations: 0,
+    canExportInvitation: false,
     requests: [],
     deposits: [],
     ...patch,

@@ -14,6 +14,7 @@ export type SharedAccountsState = {
   status: "locked" | "loading" | "ready" | "failed";
   accounts: readonly SharedAccountView[];
   syncedAt: number | undefined;
+  isExchangeReachable: boolean;
   errorKey: string | undefined;
   seenOutcomes: readonly string[];
 };
@@ -23,6 +24,7 @@ const LOCKED: SharedAccountsState = {
   status: "locked",
   accounts: [],
   syncedAt: undefined,
+  isExchangeReachable: true,
   errorKey: undefined,
   seenOutcomes: [],
 };
@@ -71,6 +73,7 @@ async function loadFrom(
         accounts,
         status: "ready",
         syncedAt: Date.now(),
+        isExchangeReachable: service.isExchangeReachable,
         errorKey: undefined,
       });
     }
@@ -125,7 +128,7 @@ export async function runOnSharedAccounts<Result>(
   } finally {
     const accounts = await service.list().catch(() => {});
     if (accounts && connection === current) {
-      update({ accounts });
+      update({ accounts, isExchangeReachable: service.isExchangeReachable });
     }
   }
 }

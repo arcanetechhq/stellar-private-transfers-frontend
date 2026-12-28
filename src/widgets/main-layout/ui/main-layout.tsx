@@ -8,7 +8,10 @@ import {
   selectIsWalletKitLoaded,
 } from "@/entities/wallet";
 import { StellarWalletModalProvider } from "@/features/stellar-wallet-connect";
-import { WalletOnboardingProvider, useWalletOnboarding } from "@/features/wallet-onboarding";
+import {
+  WalletOnboardingProvider,
+  useWalletOnboarding,
+} from "@/features/wallet-onboarding";
 import { ConnectWalletScreen } from "@/widgets/connect-wallet-guard";
 import { MainLayoutHeader } from "./main-layout-header";
 import { MainLayoutSidebar } from "./main-layout-sidebar";
@@ -17,7 +20,10 @@ import {
   PollAllAssetDeliveries,
 } from "@/features/poll-coin-deliveries";
 import { PollPendingDeposits } from "@/features/poll-deposit";
-import { useSharedAccountsConnection } from "@/features/shared-accounts";
+import {
+  useSharedAccountLink,
+  useSharedAccountsConnection,
+} from "@/features/shared-accounts";
 import { ResumePendingPrivateOperations } from "@/features/submit-private-operation";
 import { isNoSidebarRoute } from "@/widgets/settings-layout";
 import { useMainLayoutModel } from "../lib/use-main-layout-model";
@@ -48,6 +54,7 @@ function MainLayoutBody() {
   const isWalletKitLoaded = useAppSelector(selectIsWalletKitLoaded);
   const { shouldShowMainApp } = useWalletOnboarding();
   useSharedAccountsConnection();
+  useSharedAccountLink();
 
   const showMainApp =
     (isWalletConnected && shouldShowMainApp) ||

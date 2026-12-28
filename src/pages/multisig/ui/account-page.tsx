@@ -13,6 +13,7 @@ import { ClosedNotice } from "./closed-account";
 import { AccountSelect } from "./account-select";
 import { ActivityPanel } from "./activity-panel";
 import { BalancePanel, BalanceTable } from "./balances";
+import { ExchangeNotice } from "./pass-on";
 import { ActionButton, Issue, Notice } from "./primitives";
 
 const TITLE_ICON_SIZE = 23;
@@ -82,6 +83,27 @@ function OldCopyNotice({
   ) : undefined;
 }
 
+function UnsentInvitations({
+  account,
+}: {
+  account: SharedAccountView;
+}): React.JSX.Element | undefined {
+  const { t: translate } = useTranslation("multisig");
+  return account.unsentInvitations > 0 && !account.isClosed ? (
+    <Notice>
+      <div className="tre-bar">
+        <p>{translate("pass.invitationNeeded")}</p>
+        <Link
+          className="tre-secondary"
+          to={sharedAccountPaths.members(account.id)}
+        >
+          {translate("members")}
+        </Link>
+      </div>
+    </Notice>
+  ) : undefined;
+}
+
 function Warnings({
   account,
 }: {
@@ -95,6 +117,8 @@ function Warnings({
   return (
     <>
       <Issue issue={errorKey} />
+      <ExchangeNotice />
+      <UnsentInvitations account={account} />
       <ClosedNotice account={account} />
       {account.status === "hidden" ? (
         <Notice>

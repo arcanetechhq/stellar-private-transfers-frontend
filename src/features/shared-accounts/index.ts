@@ -11,6 +11,12 @@ export {
   type SharedAccountNews,
 } from "./model/use-shared-accounts";
 export { useSharedAccountsConnection } from "./model/use-shared-accounts-connection";
+export {
+  forgetReceivedText,
+  useReceivedText,
+  useSharedAccountLink,
+} from "./model/use-received-text";
+export { passedLink, passedTextOf, readPassedFile } from "./lib/passed-text";
 export { sharedAccountPaths } from "./lib/shared-account-paths";
 export {
   sharedAccountErrorKey,
