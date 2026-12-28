@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { openedTermsSchema } from "../lib/sealed-terms";
 
 const RECEIPT_VERSION = 2;
 const RECEIPT_INDENT = 2;
@@ -12,8 +13,8 @@ const receiptSchema = z.object({
     invoiceId: z.string().min(1),
     accountAddress: z.string().min(1),
     asset: z.string().min(1),
-    amount: z.string().min(1),
-    description: z.string(),
+    amountHash: z.string().min(1),
+    descriptionHash: z.string().min(1),
     addressReveal: z.boolean(),
     expiresInDays: z.number(),
     time: z.string().min(1),
@@ -32,12 +33,23 @@ const receiptSchema = z.object({
   }),
 });
 
+const receiptFileSchema = receiptSchema.extend({ terms: openedTermsSchema });
+
 export type InvoiceReceipt = z.infer<typeof receiptSchema>;
+
+// NOTE: The server signs only the hashes of the terms. The file adds the terms, so its reader can see and check them.
+export type InvoiceReceiptFile = z.infer<typeof receiptFileSchema>;
 
 export function readInvoiceReceipt(value: unknown): InvoiceReceipt | undefined {
   return receiptSchema.safeParse(value).data;
 }
 
-export function serializeInvoiceReceipt(receipt: InvoiceReceipt): string {
+export function readInvoiceReceiptFile(
+  value: unknown,
+): InvoiceReceiptFile | undefined {
+  return receiptFileSchema.safeParse(value).data;
+}
+
+export function serializeInvoiceReceipt(receipt: InvoiceReceiptFile): string {
   return `${JSON.stringify(receipt, undefined, RECEIPT_INDENT)}\n`;
 }

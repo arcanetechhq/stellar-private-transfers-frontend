@@ -25,6 +25,23 @@ describe("verifyReceiptFile", () => {
     await expect(check({ content })).resolves.toEqual({ receipt: RECEIPT });
   });
 
+  it("keeps the terms away from the server", async () => {
+    const verify = jest.fn(async () => true);
+    await check({ content, verify });
+    const { terms, ...signed } = RECEIPT;
+    expect(terms.description).toBe("Coffee");
+    expect(verify).toHaveBeenCalledWith(signed);
+  });
+
+  it("refuses terms that differ from the signed hashes", async () => {
+    const verify = jest.fn(async () => true);
+    const terms = { ...RECEIPT.terms, amount: "4" };
+    await expect(
+      check({ content: JSON.stringify({ ...RECEIPT, terms }), verify }),
+    ).resolves.toEqual({ problem: "receiptInvalid" });
+    expect(verify).not.toHaveBeenCalled();
+  });
+
   it("refuses a receipt the server does not confirm", async () => {
     await expect(
       check({ content, verify: async () => false }),

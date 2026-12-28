@@ -55,6 +55,17 @@ export function amountInputToStroops(amount: string): bigint | undefined {
   return BigInt(whole) * STROOPS_PER_UNIT + BigInt(frac);
 }
 
+// NOTE: The transfer code takes the amount as a floating point number. A long amount could lose digits there and pay a wrong sum.
+export function isExactAmount(amount: string): boolean {
+  try {
+    return (
+      amountInputToStroops(amount) === displayAmountToStroops(Number(amount))
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function stroopsToAmountInputString(stroops: bigint): string {
   if (stroops <= 0n) {
     return "0";

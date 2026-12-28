@@ -7,6 +7,8 @@ const SUBMISSION_KIND = "invoice";
 type PaymentConsent = {
   operationId: string;
   accountAddress: string;
+  amount: string;
+  amountSalt: string;
   fee: string;
   time: string;
   signature: string;
@@ -31,13 +33,15 @@ export type SettlementPorts = {
 type SettlementInput = {
   invoiceId: string;
   invoice: Pick<KnownInvoice, "asset" | "amount" | "addressReveal">;
+  amountSalt: string;
   accountAddress: string;
   fee: bigint;
   ports: SettlementPorts;
 };
 
 async function signedConsent(input: SettlementInput): Promise<PaymentConsent> {
-  const { ports, invoiceId, invoice, accountAddress } = input;
+  const { ports, invoiceId, invoice, amountSalt, accountAddress } = input;
+  const { amount } = invoice;
   const operationId = ports.newOperationId();
   const fee = input.fee.toString();
   const time = ports.now().toISOString();
@@ -51,7 +55,15 @@ async function signedConsent(input: SettlementInput): Promise<PaymentConsent> {
       time,
     }),
   );
-  return { operationId, accountAddress, fee, time, signature };
+  return {
+    operationId,
+    accountAddress,
+    amount,
+    amountSalt,
+    fee,
+    time,
+    signature,
+  };
 }
 
 async function submitBound(

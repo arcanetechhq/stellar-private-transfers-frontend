@@ -1,9 +1,6 @@
 import { invoiceSellerSignatureHolds, type KnownInvoice } from "@/entities/invoice";
 import { getPrivacySdkClientOrThrow } from "@/shared/lib/privacy-sdk/transact-context.js";
-import {
-  amountInputToStroops,
-  displayAmountToStroops,
-} from "@/shared/lib/stellar/stroops";
+import { isExactAmount } from "@/shared/lib/stellar/stroops";
 import type { InvoicePaySource } from "../model/invoice-pay-gate";
 import { type PayFailure, payFailure } from "../model/pay-failure";
 import type {
@@ -72,11 +69,6 @@ async function isSignedInvoice(invoice: KnownInvoice): Promise<boolean> {
   });
 }
 
-// NOTE: The transfer code takes the amount as a floating point number. A long amount could lose digits there and pay a wrong sum.
-function isExactAmount(amount: string): boolean {
-  return amountInputToStroops(amount) === displayAmountToStroops(Number(amount));
-}
-
 async function isPayeeRegistered(input: InvoicePaymentStart): Promise<boolean> {
   const { status } = await getPrivacySdkClientOrThrow().checkRegistrationStatus({
     address: input.invoice.accountAddress,
@@ -141,10 +133,10 @@ function send(
 async function payFromPrivateBalance(
   input: InvoicePaymentStart,
 ): Promise<PayFailure | undefined> {
-  const canBeConfirmed =
-    input.invoice.acceptsPayments && (await isPayeeRegistered(input));
+  const { seal, acceptsPayments } = input.invoice;
+  const canBeConfirmed = acceptsPayments && (await isPayeeRegistered(input));
   const transfer = privateTransfer(input, await input.preparePayerKeys());
-  if (!canBeConfirmed) {
+  if (!canBeConfirmed || !seal) {
     return send(input, (onSubmitting) =>
       transfer({
         onSubmitting: ({ walletPublicKey, operationId, escrowNonce }) => {
@@ -160,6 +152,7 @@ async function payFromPrivateBalance(
   return settleInvoicePayment({
     invoiceId: input.invoiceId,
     invoice: input.invoice,
+    amountSalt: seal.amountSalt,
     accountAddress: input.payerAccountAddress,
     fee: input.fee,
     ports: settlementPorts({

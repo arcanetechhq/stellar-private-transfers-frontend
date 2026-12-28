@@ -1,7 +1,9 @@
 import {
   type InvoiceReceipt,
+  type InvoiceReceiptFile,
   MAX_INVOICE_RECEIPT_BYTES,
-  readInvoiceReceipt,
+  readInvoiceReceiptFile,
+  termsMatchHashes,
 } from "@/entities/invoice";
 
 export type ReceiptFileProblem =
@@ -12,23 +14,23 @@ export type ReceiptFileProblem =
 
 async function readReceiptFile(
   file: Blob,
-): Promise<InvoiceReceipt | undefined> {
+): Promise<InvoiceReceiptFile | undefined> {
   try {
     const content = new TextDecoder("utf-8", { fatal: true }).decode(
       await file.arrayBuffer(),
     );
-    return readInvoiceReceipt(JSON.parse(content));
+    return readInvoiceReceiptFile(JSON.parse(content));
   } catch {
     return undefined;
   }
 }
 
-// NOTE: The server checks the parsed receipt, not the file, so the page shows exactly the fields that were checked.
+// NOTE: The page shows exactly the fields that were checked: the server checks the parsed receipt, and the terms are compared here with the hashes in it. The server never gets the terms.
 export async function verifyReceiptFile(input: {
   file: Blob;
   invoiceId: string;
   verify: (receipt: InvoiceReceipt) => Promise<boolean>;
-}): Promise<{ receipt: InvoiceReceipt } | { problem: ReceiptFileProblem }> {
+}): Promise<{ receipt: InvoiceReceiptFile } | { problem: ReceiptFileProblem }> {
   if (input.file.size > MAX_INVOICE_RECEIPT_BYTES) {
     return { problem: "receiptTooLarge" };
   }
@@ -39,8 +41,12 @@ export async function verifyReceiptFile(input: {
   if (receipt.invoice.invoiceId !== input.invoiceId) {
     return { problem: "receiptOtherInvoice" };
   }
+  const { terms, ...signed } = receipt;
+  if (!(await termsMatchHashes(terms, signed.invoice))) {
+    return { problem: "receiptInvalid" };
+  }
   try {
-    return (await input.verify(receipt))
+    return (await input.verify(signed))
       ? { receipt }
       : { problem: "receiptInvalid" };
   } catch {

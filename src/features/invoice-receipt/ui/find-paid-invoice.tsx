@@ -1,7 +1,11 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { type InvoiceReceipt, invoiceSharePath } from "@/entities/invoice";
+import {
+  type InvoiceReceipt,
+  invoiceSharePath,
+  readInvoiceKey,
+} from "@/entities/invoice";
 import { requestReceiptByNote } from "../model/request-receipt";
 import { useReceiptRequester } from "../model/use-receipt-requester";
 
@@ -14,14 +18,16 @@ function SearchResult(properties: {
 }): React.JSX.Element {
   const { t: translate } = useTranslation("invoice");
   const { invoice, payment } = properties.receipt;
+  const key = readInvoiceKey(invoice.invoiceId);
   return (
     <div className="transaction-detail-row" data-testid="incoming-invoice">
       <Link
-        to={invoiceSharePath(invoice.invoiceId)}
+        to={invoiceSharePath(invoice.invoiceId, key)}
         data-testid="incoming-invoice-link"
       >
         {translate("invoiceLink")}
       </Link>
+      {key ? undefined : <span>{translate("fullLinkHint")}</span>}
       {payment.payerAddress ? (
         <span data-testid="incoming-invoice-payer">
           {translate("senderAddress")}: {payment.payerAddress}

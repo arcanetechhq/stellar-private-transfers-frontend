@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router";
 import {
   invoiceCreatedId,
   invoiceShareUrl,
+  readInvoiceKey,
 } from "@/entities/invoice";
 import { invoicePageView } from "../model/invoice-page-view";
 import { useInvoiceRead } from "../lib/use-invoice-read";
@@ -19,10 +20,10 @@ function CreatedInvoiceDialog(properties: {
     return undefined;
   }
   const view = invoicePageView(read);
-  if (view.heading !== "Invoice" && view.heading !== "Paid invoice") {
+  const invoice = "invoice" in view ? view.invoice : undefined;
+  if (!invoice) {
     return undefined;
   }
-  const { invoice } = view;
   return (
     <InvoiceDetails
       invoiceId={properties.invoiceId}
@@ -34,6 +35,7 @@ function CreatedInvoiceDialog(properties: {
       shareUrl={invoiceShareUrl({
         origin: globalThis.location.origin,
         invoiceId: properties.invoiceId,
+        key: readInvoiceKey(properties.invoiceId),
       })}
       close={() => {
         void navigate("/payment-links", { replace: true });

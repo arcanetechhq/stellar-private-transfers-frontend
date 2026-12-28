@@ -13,6 +13,7 @@ import { useCreateInvoiceForm } from "@/features/create-invoice";
 import { useCatalogAssetIdentity } from "@/entities/asset";
 import { PaymentSummary } from "./summary";
 
+const MAX_NOTE_LENGTH = 500;
 const EXPIRY_PERIODS = ["1", "7", "30", "0"] as const;
 
 function InvoiceExpiry(properties: {
@@ -116,6 +117,7 @@ function ComposerFields(properties: {
           id="pl-note"
           data-testid="create-invoice-description-input"
           placeholder={translate("noteHint")}
+          maxLength={MAX_NOTE_LENGTH}
           value={state.form.description}
           disabled={state.submitting}
           onChange={(event) => state.setDescription(event.target.value)}

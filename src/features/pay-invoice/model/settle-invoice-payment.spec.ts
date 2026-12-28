@@ -8,6 +8,7 @@ const HEX_BYTES = 32;
 const HTTP_CONFLICT = 409;
 const OPERATION_ID = "ab".repeat(HEX_BYTES);
 const COMMITMENT = "cd".repeat(HEX_BYTES);
+const AMOUNT_SALT = "ef".repeat(HEX_BYTES);
 const TIME = "2026-12-28T12:00:00.000Z";
 const FEE = 120_000n;
 
@@ -49,6 +50,7 @@ function settle(ports: SettlementPorts) {
   return settleInvoicePayment({
     invoiceId: "invoice-1",
     invoice: { asset: "CASSET", amount: "40", addressReveal: false },
+    amountSalt: AMOUNT_SALT,
     accountAddress: "GPAYER",
     fee: FEE,
     ports,
@@ -98,6 +100,8 @@ async function expectConsentCoversTheExactPayment(): Promise<void> {
   expect(reserve).toHaveBeenCalledWith({
     operationId: OPERATION_ID,
     accountAddress: "GPAYER",
+    amount: "40",
+    amountSalt: AMOUNT_SALT,
     fee: "120000",
     time: TIME,
     signature: "signature",

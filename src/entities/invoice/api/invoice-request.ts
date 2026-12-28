@@ -25,7 +25,7 @@ export function invoiceFetch(fetchInvoice?: InvoiceFetch): InvoiceFetch {
   return fetchInvoice ?? ((url, init) => fetch(url, init));
 }
 
-function parsed(text: string): unknown {
+export function parseJson(text: string): unknown {
   try {
     return JSON.parse(text) as unknown;
   } catch {
@@ -50,7 +50,7 @@ export async function postInvoiceRequest(input: {
     headers: { "content-type": "application/json" },
     body: JSON.stringify(input.body),
   });
-  const body = parsed(await response.text());
+  const body = parseJson(await response.text());
   if (!response.ok) {
     throw new InvoiceRequestError(response.status, refusalReason(body));
   }

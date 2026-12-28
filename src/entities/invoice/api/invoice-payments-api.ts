@@ -37,15 +37,26 @@ export function invoicePaymentConsentMessage(input: {
 export async function reserveInvoicePayment(
   input: PaymentCall & {
     accountAddress: string;
+    amount: string;
+    amountSalt: string;
     fee: string;
     time: string;
     signature: string;
   },
 ): Promise<void> {
-  const { operationId, accountAddress, fee, time, signature } = input;
+  const { operationId, accountAddress, amount, amountSalt } = input;
+  const { fee, time, signature } = input;
   await postInvoiceRequest({
     url: paymentsUrl(input),
-    body: { operationId, accountAddress, fee, time, signature },
+    body: {
+      operationId,
+      accountAddress,
+      amount,
+      amountSalt,
+      fee,
+      time,
+      signature,
+    },
     fetchInvoice: input.fetchInvoice,
   });
 }

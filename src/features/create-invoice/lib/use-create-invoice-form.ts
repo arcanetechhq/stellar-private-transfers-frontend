@@ -8,7 +8,7 @@ import {
 } from "@/entities/asset";
 import { i18n } from "@/shared/config/i18n-instance";
 import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environment";
-import { invoiceCreatedPath } from "@/entities/invoice";
+import { invoiceCreatedPath, rememberInvoiceKey } from "@/entities/invoice";
 import { createInvoiceFlow, CreateInvoiceError } from "./create-invoice-flow";
 import { signInvoiceCreateWithWallet } from "./sign-invoice-create";
 
@@ -55,6 +55,22 @@ function errorMessage(error: unknown): string {
     return error.message;
   }
   return i18n.t("createFailed", { ns: "invoice" });
+}
+
+async function createFromForm(
+  accountAddress: string | undefined,
+  draft: FormState,
+): Promise<string> {
+  const { invoiceId, key } = await createInvoiceFlow({
+    accountAddress,
+    draft,
+    now: () => new Date(),
+    apiBaseUrl: getRequiredApiBaseUrl(),
+    appOrigin: globalThis.location.origin,
+    sign: signInvoiceCreateWithWallet,
+  });
+  rememberInvoiceKey(invoiceId, key);
+  return invoiceId;
 }
 
 export function useCreateInvoiceForm() {
@@ -109,15 +125,8 @@ export function useCreateInvoiceForm() {
     setError(undefined);
     setSubmitting(true);
     try {
-      const created = await createInvoiceFlow({
-        accountAddress,
-        draft: form,
-        now: () => new Date(),
-        apiBaseUrl: getRequiredApiBaseUrl(),
-        appOrigin: globalThis.location.origin,
-        sign: signInvoiceCreateWithWallet,
-      });
-      void navigate(invoiceCreatedPath(created.invoiceId));
+      const invoiceId = await createFromForm(accountAddress, form);
+      void navigate(invoiceCreatedPath(invoiceId));
     } catch (error_) {
       setError(errorMessage(error_));
     } finally {

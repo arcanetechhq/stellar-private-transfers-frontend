@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { ArrowRight, Loader2, LockKeyhole } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router";
+import { Link, useLocation, useParams } from "react-router";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { selectWalletPublicKey } from "@/entities/wallet";
 import { useCatalogAssetIdentity } from "@/entities/asset";
@@ -24,6 +24,7 @@ function ContinuePayment(properties: { invoiceId: string }): React.JSX.Element {
   const dispatch = useAppDispatch();
   const connected = Boolean(useAppSelector(selectWalletPublicKey));
   const { openPicker } = useStellarWalletModal();
+  const { hash } = useLocation();
   const [connecting, setConnecting] = useState(false);
   if (!connected) {
     return (
@@ -51,7 +52,7 @@ function ContinuePayment(properties: { invoiceId: string }): React.JSX.Element {
   }
   return (
     <Link
-      to={"/pay/" + properties.invoiceId + "/confirm"}
+      to={{ pathname: "/pay/" + properties.invoiceId + "/confirm", hash }}
       className="pl-primary"
       data-testid="invoice-pay-continue"
     >

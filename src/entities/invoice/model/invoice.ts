@@ -1,3 +1,5 @@
+import type { TermHashes } from "../lib/sealed-terms";
+
 const INVOICE_STATUSES = [
   "free",
   "reserved",
@@ -28,9 +30,14 @@ export type KnownInvoice = InvoiceTerms &
     expiresAt: string | undefined;
     status: InvoiceStatus;
     acceptsPayments: boolean;
+    seal?: TermHashes & { amountSalt: string; descriptionSalt: string };
   };
 
-export type InvoiceRead = { known: false; expired: boolean } | KnownInvoice;
+// NOTE: A locked invoice exists, but this browser has no key that opens its terms.
+export type InvoiceRead =
+  | { known: false; expired: boolean }
+  | { known: false; expired: false; isLocked: true; isPaid: boolean }
+  | KnownInvoice;
 
 // NOTE: A server without invoice payments sends no status. Such an invoice reads as free and does not accept a confirmed payment.
 export function readInvoiceStatus(value: unknown): InvoiceStatus {

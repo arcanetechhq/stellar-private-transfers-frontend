@@ -1,4 +1,8 @@
-import { invoiceCreateProofMessage } from "../api/invoice-api";
+import {
+  invoiceCreateProofMessage,
+  invoiceSealedProofMessage,
+} from "../api/invoice-proof-messages";
+import type { TermHashes } from "./sealed-terms";
 
 const SIGNED_MESSAGE_PREFIX = "Stellar Signed Message:\n";
 const SIGNATURE_BYTES = 64;
@@ -28,6 +32,7 @@ export async function invoiceSellerSignatureHolds(input: {
   expiresInDays: number;
   time: string;
   signature: string;
+  seal?: TermHashes;
 }): Promise<boolean> {
   const signature = signatureBytes(input.signature);
   if (!signature) {
@@ -36,15 +41,9 @@ export async function invoiceSellerSignatureHolds(input: {
   try {
     const { Keypair } = await import("@stellar/stellar-sdk");
     const signer = Keypair.fromPublicKey(input.accountAddress);
-    const message = invoiceCreateProofMessage({
-      accountAddress: input.accountAddress,
-      asset: input.asset,
-      amount: input.amount,
-      description: input.description,
-      addressReveal: input.addressReveal,
-      expiresInDays: input.expiresInDays,
-      time: input.time,
-    });
+    const message = input.seal
+      ? invoiceSealedProofMessage({ ...input, ...input.seal })
+      : invoiceCreateProofMessage(input);
     const raw = new TextEncoder().encode(message);
     const prefixed = new TextEncoder().encode(
       `${SIGNED_MESSAGE_PREFIX}${message}`,

@@ -1,4 +1,4 @@
-import { Clock3, Link2Off, XCircle } from "lucide-react";
+import { Clock3, Link2Off, LockKeyhole, XCircle } from "lucide-react";
 import React from "react";
 import { useTranslation } from "react-i18next";
 
@@ -13,6 +13,11 @@ const STATUS_TEXT = {
     Icon: XCircle,
     title: "cancelled.title",
     text: "cancelled.notice",
+  },
+  "Locked invoice": {
+    Icon: LockKeyhole,
+    title: "locked.title",
+    text: "locked.notice",
   },
 } as const;
 

@@ -1,8 +1,5 @@
-import {
-  getInvoice,
-  invoiceCreateProofMessage,
-  postInvoice,
-} from "./invoice-api";
+import { getInvoice, postInvoice } from "./invoice-api";
+import { invoiceSealedProofMessage } from "./invoice-proof-messages";
 import type { InvoiceFetch } from "./invoice-request";
 
 const HTTP_CREATED = 201;
@@ -19,6 +16,11 @@ const ACCOUNT = "GPAYEEACCOUNT";
 const ASSET = "CASSET";
 const AMOUNT = "40";
 const DESCRIPTION = "Coffee and a croissant";
+const SEALED = {
+  sealedTerms: "c2VhbGVk",
+  amountHash: "amount-hash",
+  descriptionHash: "description-hash",
+};
 const TIME = "2026-12-17T12:00:00.000Z";
 const SIGNATURE = "ZmFrZS1zaWc=";
 
@@ -62,8 +64,7 @@ async function expectCreatePostsSignedFieldsAndReturnsId(): Promise<void> {
     apiBaseUrl: API_BASE,
     accountAddress: ACCOUNT,
     asset: ASSET,
-    amount: AMOUNT,
-    description: DESCRIPTION,
+    sealed: SEALED,
     addressReveal: true,
     expiresInDays: EXPIRES_IN_DAYS,
     time: TIME,
@@ -79,8 +80,7 @@ async function expectCreatePostsSignedFieldsAndReturnsId(): Promise<void> {
   expect(request.body).toEqual({
     accountAddress: ACCOUNT,
     asset: ASSET,
-    amount: AMOUNT,
-    description: DESCRIPTION,
+    ...SEALED,
     addressReveal: true,
     expiresInDays: EXPIRES_IN_DAYS,
     time: TIME,
@@ -99,8 +99,7 @@ async function expectCreateErrorsWhenServerRefuses(): Promise<void> {
       apiBaseUrl: API_BASE,
       accountAddress: ACCOUNT,
       asset: ASSET,
-      amount: AMOUNT,
-      description: DESCRIPTION,
+      sealed: SEALED,
       addressReveal: true,
       expiresInDays: EXPIRES_IN_DAYS,
       time: TIME,
@@ -201,11 +200,10 @@ async function expectExpiredInvoiceReadsAsExpired(): Promise<void> {
 }
 
 function expectProofMessageOrdersTheFields(): void {
-  const message = invoiceCreateProofMessage({
+  const message = invoiceSealedProofMessage({
     accountAddress: ACCOUNT,
     asset: ASSET,
-    amount: AMOUNT,
-    description: DESCRIPTION,
+    ...SEALED,
     addressReveal: true,
     expiresInDays: EXPIRES_IN_DAYS,
     time: TIME,
@@ -213,11 +211,11 @@ function expectProofMessageOrdersTheFields(): void {
 
   expect(message).toBe(
     [
-      "invoice",
+      "invoice-sealed",
       ACCOUNT,
       ASSET,
-      AMOUNT,
-      DESCRIPTION,
+      SEALED.amountHash,
+      SEALED.descriptionHash,
       "reveal",
       String(EXPIRES_IN_DAYS),
       TIME,
@@ -248,7 +246,7 @@ describe("Seam: invoice http", () => {
     expectExpiredInvoiceReadsAsExpired,
   );
   it(
-    "signs the invoice tag, the account, the asset, the amount, the description and the time",
+    "signs the account, the asset, the hashes of the terms and the time",
     expectProofMessageOrdersTheFields,
   );
 });

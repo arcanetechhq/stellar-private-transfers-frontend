@@ -1,7 +1,7 @@
 import { FileJson, Loader2, ShieldCheck, ShieldX } from "lucide-react";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type InvoiceReceipt, verifyInvoiceReceipt } from "@/entities/invoice";
+import { type InvoiceReceiptFile, verifyInvoiceReceipt } from "@/entities/invoice";
 import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environment";
 import {
   Dialog,
@@ -19,7 +19,7 @@ type VerifyStatus = "idle" | "checking" | ReceiptFileProblem;
 
 export function ReceiptFilePicker(properties: {
   invoiceId: string;
-  onVerified: (receipt: InvoiceReceipt) => void;
+  onVerified: (receipt: InvoiceReceiptFile) => void;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
   const [status, setStatus] = useState<VerifyStatus>("idle");

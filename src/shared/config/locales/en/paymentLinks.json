@@ -22,6 +22,10 @@
     "title": "Invoice cancelled",
     "notice": "The merchant cancelled this invoice. Ask for a new one."
   },
+  "locked": {
+    "title": "This link is not complete",
+    "notice": "The details of this invoice are encrypted, and the end of the link opens them. Ask the merchant for the full link and copy all of it."
+  },
   "network": "Network",
   "testnet": "Stellar Testnet",
   "mainnet": "Stellar Mainnet",
@@ -44,7 +48,7 @@
   "download": "Save QR code",
   "downloadReceipt": "Download receipt",
   "verifyReceipt": "Verify receipt",
-  "receiptIntro": "Choose a receipt JSON file. The server checks its signature and payment.",
+  "receiptIntro": "Choose a receipt JSON file. The server checks its signature and payment. The description stays in this browser.",
   "chooseReceipt": "Choose receipt file",
   "anotherReceipt": "Choose another receipt",
   "receiptChecking": "Checking receipt…",
@@ -110,7 +114,7 @@
   "yourWallet": "Your wallet",
   "connectToCreate": "Connect an account to create a link.",
   "connectToPay": "Connect an account to continue",
-  "invoiceSharing": "When someone pays, Arcane receives the invoice, including the amount and description. Leave out sensitive information.",
+  "invoiceSharing": "The amount and the description are encrypted, and only the link opens them. Arcane learns the amount when someone starts to pay, and never the description.",
   "addressReveal": "Address reveal",
   "source": "Source",
   "fee": "Fee",

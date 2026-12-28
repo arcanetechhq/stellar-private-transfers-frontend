@@ -42,4 +42,15 @@ describe("invoicePageView", () => {
       heading: "Expired invoice",
     });
   });
+
+  it("asks for the full link when the terms do not open", () => {
+    const locked = { known: false, expired: false, isLocked: true } as const;
+    expect(invoicePageView({ ...locked, isPaid: false })).toEqual({
+      heading: "Locked invoice",
+    });
+    expect(invoicePageView({ ...locked, isPaid: true })).toEqual({
+      heading: "Paid invoice",
+      invoice: undefined,
+    });
+  });
 });

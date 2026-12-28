@@ -4,20 +4,20 @@ import { useTranslation } from "react-i18next";
 import { useCatalogAssetIdentity } from "@/entities/asset";
 import {
   formatInvoiceExpiry,
-  type InvoiceReceipt,
+  type InvoiceReceiptFile,
 } from "@/entities/invoice";
 import { shortenStellarAddress } from "@/shared/lib/shorten-stellar-address";
 
 export function ReceiptSummary(properties: {
-  receipt: InvoiceReceipt;
+  receipt: InvoiceReceiptFile;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
-  const { invoice, payment } = properties.receipt;
+  const { invoice, payment, terms } = properties.receipt;
   const identity = useCatalogAssetIdentity(invoice.asset);
   const rows = [
     {
       label: "amountPaid",
-      value: `${invoice.amount} ${identity.ticker || invoice.asset}`,
+      value: `${terms.amount} ${identity.ticker || invoice.asset}`,
       testId: "receipt-amount",
     },
     {

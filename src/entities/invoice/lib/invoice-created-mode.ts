@@ -1,8 +1,12 @@
 export const INVOICE_CREATED_QUERY = "created";
 
-
-export function invoiceSharePath(invoiceId: string): string {
-  return `/pay/${encodeURIComponent(invoiceId)}`;
+// NOTE: Browsers do not send the part after "#" to a server, so the key stays with the people who have the link.
+export function invoiceSharePath(
+  invoiceId: string,
+  key: string | undefined,
+): string {
+  const path = `/pay/${encodeURIComponent(invoiceId)}`;
+  return key ? `${path}#${key}` : path;
 }
 
 export function invoiceCreatedPath(invoiceId: string): string {
@@ -19,7 +23,8 @@ export function invoiceCreatedId(search: string): string {
 export function invoiceShareUrl(input: {
   origin: string;
   invoiceId: string;
+  key: string | undefined;
 }): string {
   const origin = input.origin.replace(/\/$/u, "");
-  return `${origin}${invoiceSharePath(input.invoiceId)}`;
+  return `${origin}${invoiceSharePath(input.invoiceId, input.key)}`;
 }

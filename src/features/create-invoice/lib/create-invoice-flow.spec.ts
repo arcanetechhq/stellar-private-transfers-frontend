@@ -1,3 +1,4 @@
+import { getInvoice, type SealedTerms } from "@/entities/invoice";
 import {
   createInvoiceFlow,
   CreateInvoiceError,
@@ -15,12 +16,19 @@ const SIGNATURE = "ZmFrZS1zaWc=";
 const APP_ORIGIN = "https://pay.example";
 const API_BASE_URL = "https://transfers.example";
 const EXPIRES_IN_DAYS = 7;
+const DRAFT = {
+  asset: ASSET,
+  amount: AMOUNT,
+  description: DESCRIPTION,
+  addressReveal: true,
+  expiresInDays: EXPIRES_IN_DAYS,
+};
+const HTTP_OK = 200;
 
 type RecordedPost = {
   accountAddress: string;
   asset: string;
-  amount: string;
-  description: string;
+  sealed: SealedTerms;
   addressReveal: boolean;
   expiresInDays: number;
   time: string;
@@ -58,6 +66,23 @@ function fakePostInvoice(): {
   };
 }
 
+function openPosted(
+  posted: RecordedPost,
+  key: string,
+): ReturnType<typeof getInvoice> {
+  const { sealed, ...rest } = posted;
+  return getInvoice({
+    apiBaseUrl: API_BASE_URL,
+    invoiceId: INVOICE_ID,
+    key,
+    fetchInvoice: async () => ({
+      ok: true,
+      status: HTTP_OK,
+      text: async () => JSON.stringify({ ...rest, ...sealed }),
+    }),
+  });
+}
+
 const refuseEveryPost: PostInvoice = () =>
   Promise.reject(new Error("The invoice was not created."));
 
@@ -69,13 +94,7 @@ async function expectConnectedAccountCreatesAnInvoiceAndShareLink(): Promise<
 
   const result = await createInvoiceFlow({
     accountAddress: ACCOUNT,
-    draft: {
-      asset: ASSET,
-      amount: AMOUNT,
-      description: DESCRIPTION,
-      addressReveal: true,
-      expiresInDays: EXPIRES_IN_DAYS,
-    },
+    draft: DRAFT,
     now: () => NOW,
     apiBaseUrl: API_BASE_URL,
     appOrigin: APP_ORIGIN,
@@ -84,7 +103,9 @@ async function expectConnectedAccountCreatesAnInvoiceAndShareLink(): Promise<
   });
 
   expect(result.invoiceId).toBe(INVOICE_ID);
-  expect(result.shareUrl).toBe(`${APP_ORIGIN}/pay/${INVOICE_ID}`);
+  expect(result.shareUrl).toBe(
+    `${APP_ORIGIN}/pay/${INVOICE_ID}#${result.key}`,
+  );
   expect(result.shareUrl).not.toContain(ACCOUNT);
   expect(result.shareUrl).not.toContain(ASSET);
   expect(result.shareUrl).not.toContain(AMOUNT);
@@ -95,13 +116,21 @@ async function expectConnectedAccountCreatesAnInvoiceAndShareLink(): Promise<
     apiBaseUrl: API_BASE_URL,
     accountAddress: ACCOUNT,
     asset: ASSET,
-    amount: AMOUNT,
-    description: DESCRIPTION,
+    sealed: posting.calls[0].sealed,
     addressReveal: true,
     expiresInDays: EXPIRES_IN_DAYS,
     time: NOW.toISOString(),
     signature: SIGNATURE,
   });
+  const sent = JSON.stringify(posting.calls[0]) + signing.calls[0].message;
+  expect(sent).not.toContain(DESCRIPTION);
+  expect(sent).not.toContain(result.key);
+  expect(signing.calls[0].message).toContain(
+    posting.calls[0].sealed.amountHash,
+  );
+  await expect(openPosted(posting.calls[0], result.key)).resolves.toMatchObject(
+    { known: true, amount: AMOUNT, description: DESCRIPTION },
+  );
   expect(signing.calls).toHaveLength(1);
   expect(signing.calls[0].accountAddress).toBe(ACCOUNT);
 }
@@ -112,13 +141,7 @@ async function expectEmptyDescriptionIsAccepted(): Promise<void> {
 
   const result = await createInvoiceFlow({
     accountAddress: ACCOUNT,
-    draft: {
-      asset: ASSET,
-      amount: AMOUNT,
-      description: "",
-      addressReveal: true,
-      expiresInDays: EXPIRES_IN_DAYS,
-    },
+    draft: { ...DRAFT, description: "" },
     now: () => NOW,
     apiBaseUrl: API_BASE_URL,
     appOrigin: APP_ORIGIN,
@@ -127,7 +150,9 @@ async function expectEmptyDescriptionIsAccepted(): Promise<void> {
   });
 
   expect(result.invoiceId).toBe(INVOICE_ID);
-  expect(posting.calls[0].description).toBe("");
+  await expect(openPosted(posting.calls[0], result.key)).resolves.toMatchObject(
+    { known: true, description: "" },
+  );
 }
 
 async function expectAnUnconnectedAccountCannotCreate(): Promise<void> {
@@ -137,13 +162,7 @@ async function expectAnUnconnectedAccountCannotCreate(): Promise<void> {
   await expect(
     createInvoiceFlow({
       accountAddress: undefined,
-      draft: {
-      asset: ASSET,
-      amount: AMOUNT,
-      description: DESCRIPTION,
-      addressReveal: true,
-      expiresInDays: EXPIRES_IN_DAYS,
-    },
+      draft: DRAFT,
       now: () => NOW,
       apiBaseUrl: API_BASE_URL,
       appOrigin: APP_ORIGIN,
@@ -160,17 +179,18 @@ async function expectANonPositiveAmountIsRefusedWithoutASignature(): Promise<voi
   const signing = fakeSign();
   const posting = fakePostInvoice();
 
-  for (const amount of ["0", "-1", "", "abc"]) {
+  for (const amount of [
+    "0",
+    "-1",
+    "",
+    "abc",
+    "1.23456789",
+    "123456789012.1234567",
+  ]) {
     await expect(
       createInvoiceFlow({
         accountAddress: ACCOUNT,
-        draft: {
-          asset: ASSET,
-          amount,
-          description: DESCRIPTION,
-          addressReveal: true,
-          expiresInDays: EXPIRES_IN_DAYS,
-        },
+        draft: { ...DRAFT, amount },
         now: () => NOW,
         apiBaseUrl: API_BASE_URL,
         appOrigin: APP_ORIGIN,
@@ -191,13 +211,7 @@ async function expectAMissingAssetIsRefusedWithoutASignature(): Promise<void> {
   await expect(
     createInvoiceFlow({
       accountAddress: ACCOUNT,
-      draft: {
-        asset: "",
-        amount: AMOUNT,
-        description: DESCRIPTION,
-        addressReveal: true,
-        expiresInDays: EXPIRES_IN_DAYS,
-      },
+      draft: { ...DRAFT, asset: "" },
       now: () => NOW,
       apiBaseUrl: API_BASE_URL,
       appOrigin: APP_ORIGIN,
@@ -216,13 +230,7 @@ async function expectAServerRefusalSurfaces(): Promise<void> {
   await expect(
     createInvoiceFlow({
       accountAddress: ACCOUNT,
-      draft: {
-      asset: ASSET,
-      amount: AMOUNT,
-      description: DESCRIPTION,
-      addressReveal: true,
-      expiresInDays: EXPIRES_IN_DAYS,
-    },
+      draft: DRAFT,
       now: () => NOW,
       apiBaseUrl: API_BASE_URL,
       appOrigin: APP_ORIGIN,
@@ -236,7 +244,7 @@ async function expectAServerRefusalSurfaces(): Promise<void> {
 
 describe("createInvoiceFlow", () => {
   it(
-    "creates an invoice and a share link carrying only the invoice id",
+    "sends only sealed terms and puts the key in the link",
     expectConnectedAccountCreatesAnInvoiceAndShareLink,
   );
   it(
@@ -248,7 +256,7 @@ describe("createInvoiceFlow", () => {
     expectAnUnconnectedAccountCannotCreate,
   );
   it(
-    "refuses a non-positive amount without asking the wallet to sign",
+    "refuses an amount nobody can pay without asking the wallet to sign",
     expectANonPositiveAmountIsRefusedWithoutASignature,
   );
   it(

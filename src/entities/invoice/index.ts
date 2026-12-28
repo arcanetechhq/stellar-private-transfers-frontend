@@ -1,8 +1,5 @@
-export {
-  getInvoice,
-  invoiceCreateProofMessage,
-  postInvoice,
-} from "./api/invoice-api";
+export { getInvoice, postInvoice } from "./api/invoice-api";
+export { invoiceSealedProofMessage } from "./api/invoice-proof-messages";
 export {
   bindInvoicePayment,
   invoicePaymentConsentMessage,
@@ -25,8 +22,15 @@ export {
   invoiceSharePath,
   invoiceShareUrl,
 } from "./lib/invoice-created-mode";
+export { readInvoiceKey, rememberInvoiceKey } from "./lib/invoice-keys";
 export { invoiceReference } from "./lib/invoice-reference";
 export { invoiceSellerSignatureHolds } from "./lib/invoice-seller-signature";
+export {
+  type OpenedTerms,
+  type SealedTerms,
+  sealTerms,
+  termsMatchHashes,
+} from "./lib/sealed-terms";
 export { signInvoiceMessage } from "./lib/sign-invoice-message";
 export {
   type InvoiceRead,
@@ -36,7 +40,8 @@ export {
 } from "./model/invoice";
 export {
   type InvoiceReceipt,
+  type InvoiceReceiptFile,
   MAX_INVOICE_RECEIPT_BYTES,
-  readInvoiceReceipt,
+  readInvoiceReceiptFile,
   serializeInvoiceReceipt,
 } from "./model/invoice-receipt";
