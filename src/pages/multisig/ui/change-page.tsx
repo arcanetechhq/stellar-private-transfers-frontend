@@ -204,6 +204,11 @@ function ChangeContent({
           </Notice>
         ) : undefined}
         <p className="tre-muted">{translate("sameAddressHint")}</p>
+        {change.kind === "remove" || change.kind === "replace" ? (
+          <Notice>
+            <p>{translate("formerKeepsKey")}</p>
+          </Notice>
+        ) : undefined}
       </section>
     </div>
   );

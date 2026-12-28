@@ -14,7 +14,7 @@ import {
 import { Orbit } from "@/shared/ui/orbit";
 import { PaymentQrCode } from "@/shared/ui/payment-qr-code";
 import { AccountScreen } from "./account-screen";
-import { ActionButton, useCopy } from "./primitives";
+import { ActionButton, Notice, useCopy } from "./primitives";
 
 const ICON_SIZE = 16;
 const NOTE_ICON_SIZE = 19;
@@ -71,6 +71,9 @@ export function MultisigReceivePage(): React.JSX.Element {
               <p>{translate("receiveHint")}</p>
             </header>
             <ReceiveAddress address={account.address} />
+            <Notice>
+              <p>{translate("publicPaymentLost")}</p>
+            </Notice>
           </section>
           <section className="tre-panel groups-receive-check ui-card">
             <header>
