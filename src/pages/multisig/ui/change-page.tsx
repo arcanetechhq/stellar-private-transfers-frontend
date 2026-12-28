@@ -212,6 +212,7 @@ export function MultisigChangePage(): React.JSX.Element {
   return (
     <AccountScreen
       back={{ to: sharedAccountPaths.members, label: "backToMembers" }}
+      needsOpenAccount
     >
       {(account) => <ChangeContent account={account} />}
     </AccountScreen>

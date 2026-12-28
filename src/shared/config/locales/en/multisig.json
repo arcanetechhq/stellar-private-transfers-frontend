@@ -80,6 +80,12 @@
   "fewOpened": "Opened this account: {{opened}}. Approvals needed: {{required}}. Don’t send large sums here yet.",
   "behindHint": "Some data of this account is still missing, so the balance may be out of date. It updates automatically.",
   "unreadable": "Payments that can’t be read: {{total}}. The balance doesn’t include them.",
+  "closedLabel": "Closed",
+  "closedTitle": "This account is closed",
+  "closedHint": "Money was withdrawn from it without Arcane, and this shows the account’s details to everyone. It can’t pay, change its team or take deposits any more. Don’t send money to its address, open a new account instead.",
+  "closedMoneyHint": "There is still money in this account. Withdraw all of it on the exit page: download a new copy of the account first.",
+  "closedEmptyHint": "No money is left here. If some still arrives, it will appear here, and you can withdraw it on the exit page with a new copy.",
+  "closedOpenExit": "Copy and exit page",
   "portfolio": "Total balance",
   "est": "Est. USD",
   "available": "Available",
@@ -128,7 +134,8 @@
     "declined": "Rejected",
     "expired": "Expired",
     "outdated": "Outdated",
-    "invalid": "Invalid"
+    "invalid": "Invalid",
+    "closed": "Account closed"
   },
   "csv": {
     "date": "Date",
@@ -155,7 +162,7 @@
   "ownAccountNameHint": "Only you see this name. The team sees “{{name}}”.",
   "saveName": "Save name",
   "exitTitle": "Exit without Arcane",
-  "exitHint": "If Arcane is not available, enough members can still withdraw the money with a separate page. Everybody needs a copy of the account data.",
+  "exitHint": "If Arcane is not available, enough members can still withdraw the money with a separate page. Everybody needs a copy of the account data. The first such withdrawal closes the account for good: withdraw everything and open a new one.",
   "copyHint": "The copy holds the secrets of this account, so a password protects it. Nobody can restore this password: keep it apart from the file. Make a new copy after operations.",
   "copyPassword": "Password for the copy",
   "copyPasswordAgain": "Repeat the password",
@@ -262,7 +269,8 @@
     "declined": "Too many members rejected this request, it can’t get enough approvals.",
     "expired": "The approval deadline passed. Create a new request if it is still needed.",
     "outdated": "The team changed after this request was made. Create a new one.",
-    "invalid": "This request didn’t pass the checks and can’t be approved."
+    "invalid": "This request didn’t pass the checks and can’t be approved.",
+    "closed": "The account was closed before this request was executed."
   },
   "notice": {
     "title": "Multisig requests need your attention: {{total}}",
@@ -275,6 +283,7 @@
     "nothing_to_merge": "This balance is already in one part.",
     "not_in_team": "You are not a member of this team.",
     "account_is_behind": "Some data of this account hasn’t arrived yet. Try again in a moment.",
+    "account_closed": "This account is closed. Withdraw the rest of the money on the exit page and open a new account.",
     "request_not_open": "This request is already closed.",
     "payee_changed": "The recipient’s registration changed. Create a new request.",
     "fee_changed": "The fee changed. Create a new request.",

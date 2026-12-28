@@ -23,6 +23,7 @@ import { Orbit } from "@/shared/ui/orbit";
 import { formatAmount, formatMoment } from "../lib/format";
 import { dollarPortfolio, type PortfolioRow } from "../lib/portfolio";
 import { useAccountAssets, type AssetLabel } from "../model/use-account-assets";
+import { ExitLink } from "./closed-account";
 import { ActionButton, AssetIcon } from "./primitives";
 import { NO_STROOPS } from "@/shared/lib/stellar/stroops";
 
@@ -137,10 +138,16 @@ export function BalancePanel(properties: {
           </h2>
         </div>
       </div>
-      <QuickActions
-        account={account}
-        hasMoney={rows.some(({ total }) => total > NO_STROOPS)}
-      />
+      {account.isClosed ? (
+        <div className="tre-quick">
+          <ExitLink account={account} />
+        </div>
+      ) : (
+        <QuickActions
+          account={account}
+          hasMoney={rows.some(({ total }) => total > NO_STROOPS)}
+        />
+      )}
       <dl className="tre-breakdown">
         {(["available", "inRequests"] as const).map((key) => (
           <div key={key}>
@@ -186,7 +193,7 @@ function BalanceRow(properties: {
         );
       })}
       <td>
-        {row.total > NO_STROOPS ? (
+        {row.total > NO_STROOPS && !account.isClosed ? (
           <Link
             className="tre-icon"
             title={label}

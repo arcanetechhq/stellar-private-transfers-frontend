@@ -10,6 +10,7 @@ import {
 } from "@/features/shared-accounts";
 import { isJoining } from "../lib/activity";
 import { usePeople } from "../model/use-people";
+import { ClosedAccount } from "./closed-account";
 import { Welcome } from "./gate";
 import { Invitation } from "./invitation";
 import { ActionButton, BackLink, CopyValue } from "./primitives";
@@ -115,13 +116,14 @@ function canOpen(account: SharedAccountView, requestId?: string): boolean {
 
 export function AccountScreen(properties: {
   back?: { to: (accountId: string) => string; label: string };
+  needsOpenAccount?: boolean;
   children: (account: SharedAccountView) => React.ReactNode;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   const { accountId, requestId } = useParams();
   const { accounts } = useSharedAccounts();
   const account = accounts.find(({ id }) => id === accountId);
-  const { back, children } = properties;
+  const { back, needsOpenAccount, children } = properties;
   if (!account) {
     return <WrongWallet />;
   }
@@ -142,7 +144,11 @@ export function AccountScreen(properties: {
           </strong>
         </div>
       ) : undefined}
-      {children(account)}
+      {needsOpenAccount && account.isClosed ? (
+        <ClosedAccount account={account} />
+      ) : (
+        children(account)
+      )}
     </>
   );
 }

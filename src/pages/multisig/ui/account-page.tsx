@@ -9,6 +9,7 @@ import {
   useSharedAccounts,
 } from "@/features/shared-accounts";
 import { AccountScreen } from "./account-screen";
+import { ClosedNotice } from "./closed-account";
 import { AccountSelect } from "./account-select";
 import { ActivityPanel } from "./activity-panel";
 import { BalancePanel, BalanceTable } from "./balances";
@@ -73,6 +74,7 @@ function Warnings({
   return (
     <>
       <Issue issue={errorKey} />
+      <ClosedNotice account={account} />
       {account.status === "hidden" ? (
         <Notice>
           <div className="tre-bar">
@@ -95,7 +97,7 @@ function Warnings({
           <p>{translate("behindHint")}</p>
         </Notice>
       )}
-      {opened < required ? (
+      {opened < required && !account.isClosed ? (
         <Notice>
           <p>{translate("fewOpened", { opened, required })}</p>
         </Notice>

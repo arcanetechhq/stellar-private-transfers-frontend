@@ -44,11 +44,13 @@ function AccountOption(properties: {
         ) : undefined}
       </span>
       {account.team ? (
-        <span className="groups-account-status" data-active="true">
-          {translate("policy", {
-            required: account.team.threshold,
-            total: account.team.members.length,
-          })}
+        <span className="groups-account-status" data-active={!account.isClosed}>
+          {account.isClosed
+            ? translate("closedLabel")
+            : translate("policy", {
+                required: account.team.threshold,
+                total: account.team.members.length,
+              })}
         </span>
       ) : undefined}
     </SelectItem>

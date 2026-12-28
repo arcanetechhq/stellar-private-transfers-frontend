@@ -48,7 +48,8 @@ export type RequestStage =
   | "declined"
   | "expired"
   | "outdated"
-  | "invalid";
+  | "invalid"
+  | "closed";
 
 export function requestStage(request: SharedAccountRequest): RequestStage {
   if (request.status !== "open") {

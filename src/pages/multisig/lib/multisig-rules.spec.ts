@@ -65,6 +65,7 @@ function account(patch: Partial<SharedAccountView> = {}): SharedAccountView {
     status: "added",
     isMember: true,
     isUpToDate: true,
+    isClosed: false,
     team: {
       members: members.map((address) => ({
         address,
@@ -206,6 +207,7 @@ describe("activity", () => {
       "ready",
     );
     expect(requestStage(request({ status: "expired" }))).toBe("expired");
+    expect(requestStage(request({ status: "closed" }))).toBe("closed");
   });
 
   it("sorts closed requests and deposits by time", () => {

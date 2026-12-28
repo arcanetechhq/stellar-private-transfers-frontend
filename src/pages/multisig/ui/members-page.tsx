@@ -7,6 +7,7 @@ import { sharedAccountPaths } from "@/features/shared-accounts";
 import { usePeople } from "../model/use-people";
 import { AccountScreen } from "./account-screen";
 import { AccountSettings } from "./account-settings";
+import { ClosedNotice } from "./closed-account";
 import { PolicyCard, RosterItem } from "./policy";
 
 const ICON_SIZE = 17;
@@ -57,6 +58,7 @@ export function MultisigMembersPage(): React.JSX.Element {
     <AccountScreen back={{ to: sharedAccountPaths.account, label: "back" }}>
       {(account) => (
         <>
+          <ClosedNotice account={account} />
           <div className="tre-pair tre-members tre-activation">
             <PolicyCard
               name={account.name}
@@ -67,13 +69,15 @@ export function MultisigMembersPage(): React.JSX.Element {
                 threshold: account.team?.threshold ?? 0,
               }}
             >
-              <Link
-                className="tre-primary"
-                to={sharedAccountPaths.change(account.id)}
-              >
-                <Users size={ICON_SIZE} />
-                {translate("manage")}
-              </Link>
+              {account.isClosed ? undefined : (
+                <Link
+                  className="tre-primary"
+                  to={sharedAccountPaths.change(account.id)}
+                >
+                  <Users size={ICON_SIZE} />
+                  {translate("manage")}
+                </Link>
+              )}
             </PolicyCard>
             <Directory account={account} />
           </div>

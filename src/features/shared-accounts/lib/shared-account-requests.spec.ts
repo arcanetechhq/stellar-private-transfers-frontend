@@ -45,6 +45,7 @@ function account(patch: Partial<SharedAccountView>): SharedAccountView {
     status: "added",
     isMember: true,
     isUpToDate: true,
+    isClosed: false,
     team: {
       members: [
         { address: ME, isMe: true, hasOpened: true },
@@ -63,6 +64,12 @@ function account(patch: Partial<SharedAccountView>): SharedAccountView {
 }
 
 describe("requests waiting for me", () => {
+  it("asks for nothing in a closed account", () => {
+    expect(
+      needsMe(account({ isClosed: true }), request({ status: "closed" })),
+    ).toBe(false);
+  });
+
   it("waits for an approval, a confirmation and an execution", () => {
     expect(needsMe(account({}), request({ canApprove: true }))).toBe(true);
     expect(needsMe(account({}), request({ canConfirm: true }))).toBe(true);

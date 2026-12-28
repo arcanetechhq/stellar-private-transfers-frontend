@@ -30,6 +30,7 @@ const STAGE_LOOK = {
   expired: "expired",
   outdated: "expired",
   invalid: "rejected",
+  closed: "expired",
 } as const;
 
 export function Progress(properties: {

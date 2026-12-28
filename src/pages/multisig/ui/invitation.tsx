@@ -10,6 +10,7 @@ import { invitedTeam } from "../lib/activity";
 import { accountWithSameName } from "../lib/similar-names";
 import { useAction } from "../model/use-action";
 import { usePeople } from "../model/use-people";
+import { ClosedNotice } from "./closed-account";
 import { RosterItem } from "./policy";
 import { CopyValue, Issue, Notice, Spinner } from "./primitives";
 
@@ -98,10 +99,13 @@ export function Invitation({
         ) : undefined}
       </div>
       <SameNameWarning account={account} />
-      <div>
-        <span className="tre-muted">{translate("address")}</span>
-        <CopyValue value={account.address} />
-      </div>
+      <ClosedNotice account={account} />
+      {account.isClosed ? undefined : (
+        <div>
+          <span className="tre-muted">{translate("address")}</span>
+          <CopyValue value={account.address} />
+        </div>
+      )}
       <Team account={account} />
       <p>{translate("inviteHint")}</p>
       <Issue issue={errorKey} />

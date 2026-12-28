@@ -175,7 +175,10 @@ function PaymentContent(properties: {
 
 function PaymentPage({ kind }: { kind: PaymentKind }): React.JSX.Element {
   return (
-    <AccountScreen back={{ to: sharedAccountPaths.account, label: "back" }}>
+    <AccountScreen
+      back={{ to: sharedAccountPaths.account, label: "back" }}
+      needsOpenAccount
+    >
       {(account) => <PaymentContent account={account} kind={kind} />}
     </AccountScreen>
   );

@@ -9,6 +9,7 @@ import {
   useSharedAccountNews,
   useSharedAccounts,
 } from "@/features/shared-accounts";
+import { closedHintKey } from "../lib/closed-account";
 import { nameMarkers } from "../lib/similar-names";
 import { CreateLink, Welcome } from "./gate";
 import { Invitation } from "./invitation";
@@ -63,6 +64,12 @@ function AccountRow(properties: {
   const { t: translate } = useTranslation("multisig");
   const { account, marker } = properties;
   const { team } = account;
+  const policy = team
+    ? translate("policyLabel", {
+        required: team.threshold,
+        total: team.members.length,
+      })
+    : translate("notMember");
   return (
     <li>
       <Link className="tre-entry" to={sharedAccountPaths.account(account.id)}>
@@ -73,16 +80,16 @@ function AccountRow(properties: {
             {marker ? (
               <span className="groups-name-marker">{marker}</span>
             ) : undefined}
+            {account.isClosed ? (
+              <span className="groups-name-marker">
+                {translate("closedLabel")}
+              </span>
+            ) : undefined}
           </span>
           <ChevronRight size={CHEVRON_SIZE} aria-hidden="true" />
         </span>
         <span className="tre-destinations">
-          {team
-            ? translate("policyLabel", {
-                required: team.threshold,
-                total: team.members.length,
-              })
-            : translate("notMember")}
+          {account.isClosed ? translate(closedHintKey(account)) : policy}
         </span>
       </Link>
     </li>
