@@ -1,4 +1,3 @@
-import React from "react";
 import { useEffect, useRef } from "react";
 import { Bell, BellOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
