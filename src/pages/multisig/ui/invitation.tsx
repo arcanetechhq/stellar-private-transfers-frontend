@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import type { SharedAccountView } from "@arcanetech/privacy-sdk-stellar";
 import {
   sharedAccountPaths,
@@ -64,18 +64,17 @@ export function Invitation({
 }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   const navigate = useNavigate();
+  const { requestId } = useParams();
   const { busy, errorKey, run } = useAction();
   const answer = async (status: "added" | "hidden") => {
     const isSaved = await run(async (service) => {
       await service.setStatus(account.id, status);
       return true;
     });
-    if (isSaved) {
-      void navigate(
-        status === "added"
-          ? sharedAccountPaths.account(account.id)
-          : sharedAccountPaths.home,
-      );
+    if (isSaved && status === "hidden") {
+      void navigate(sharedAccountPaths.home);
+    } else if (isSaved && !requestId) {
+      void navigate(sharedAccountPaths.account(account.id));
     }
   };
   const { me } = usePeople();

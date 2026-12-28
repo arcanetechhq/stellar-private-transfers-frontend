@@ -81,7 +81,9 @@ function allowedDecisions(
   me: string,
 ): DecisionKind[] {
   const isAuthor = request.author === me;
-  const canDecline = !isAuthor && !request.declinedBy.includes(me);
+  const hasAnswered =
+    request.approvedBy.includes(me) || request.declinedBy.includes(me);
+  const canDecline = !isAuthor && !hasAnswered;
   const allowed: Record<DecisionKind, boolean> = {
     cancel: account.isMember && isAuthor,
     decline: account.isMember && canDecline,

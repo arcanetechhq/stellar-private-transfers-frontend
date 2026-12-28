@@ -16,7 +16,7 @@ import {
   type TeamDraft,
 } from "../lib/team-rules";
 import type { People } from "../model/use-people";
-import { CopyValue } from "./primitives";
+import { CopyValue, Notice } from "./primitives";
 
 const TITLE_ICON_SIZE = 22;
 const VOTE_ICON_SIZE = 15;
@@ -98,6 +98,11 @@ export function Threshold(properties: {
           ))}
         </SelectContent>
       </Select>
+      {threshold === total ? (
+        <Notice>
+          <p>{translate("everyoneWarning")}</p>
+        </Notice>
+      ) : undefined}
     </div>
   );
 }

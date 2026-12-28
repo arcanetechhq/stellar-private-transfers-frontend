@@ -9,6 +9,7 @@ import {
   isJoining,
   requestStage,
 } from "./activity";
+import { hasApprovedRequests } from "./approved-requests";
 import { accountWithSameName, nameMarkers } from "./similar-names";
 import { changeIssue, firstChange, nextTeam } from "./team-change";
 import { addressIssue, isValidName, namesOf, teamIssue } from "./team-rules";
@@ -80,6 +81,9 @@ function account(patch: Partial<SharedAccountView> = {}): SharedAccountView {
   };
 }
 
+const isWarned = (patch: Partial<SharedAccountRequest>) =>
+  hasApprovedRequests(account({ requests: [request(patch)] }));
+
 describe("team rules", () => {
   it("accepts only new G addresses", () => {
     expect(addressIssue(NEWCOMER, members)).toBeUndefined();
@@ -119,6 +123,13 @@ describe("team rules", () => {
 });
 
 describe("team change", () => {
+  it("warns about approvals that nobody can take back", () => {
+    const approvedBy = [first];
+    expect(isWarned({ status: "open", approvedBy })).toBe(true);
+    expect(isWarned({ status: "open", approvedBy: [] })).toBe(false);
+    expect(isWarned({ status: "done", approvedBy })).toBe(false);
+  });
+
   const change = firstChange(account());
   const before = { members, threshold: 2 };
 

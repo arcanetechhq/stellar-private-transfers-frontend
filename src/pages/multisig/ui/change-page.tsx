@@ -13,12 +13,13 @@ import {
   nextTeam,
   type ChangeDraft,
 } from "../lib/team-change";
+import { hasApprovedRequests } from "../lib/approved-requests";
 import { namesOf } from "../lib/team-rules";
 import { useAction } from "../model/use-action";
 import { usePeople } from "../model/use-people";
 import { AccountScreen } from "./account-screen";
 import { ChangeFields, ChooseKind } from "./change-fields";
-import { Confirmation, Issue, Spinner } from "./primitives";
+import { Confirmation, Issue, Notice, Spinner } from "./primitives";
 import { RegistryKey, useRegistryKeys } from "./registry-keys";
 import { ChangeIcon, TeamDifference } from "./team-difference";
 import { TermField } from "./term-field";
@@ -196,6 +197,11 @@ function ChangeContent({
           }
         />
         <p className="tre-muted">{translate("otherRequestsStay")}</p>
+        {hasApprovedRequests(account) ? (
+          <Notice>
+            <p>{translate("approvalsStayWarning")}</p>
+          </Notice>
+        ) : undefined}
         <p className="tre-muted">{translate("sameAddressHint")}</p>
       </section>
     </div>

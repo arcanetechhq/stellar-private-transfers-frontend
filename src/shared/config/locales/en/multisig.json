@@ -64,6 +64,7 @@
   "invalidAddress": "Enter a valid Stellar G address.",
   "duplicate": "Use a different address for each member.",
   "threshold": "Required approvals",
+  "everyoneWarning": "Everyone has to approve. If one member loses their wallet, the money is locked forever. A lower number is safer.",
   "policy": "{{required}} of {{total}}",
   "policyLabel": "{{required}} of {{total}} signatures",
   "approvalHint": "Every payment and every change of the team needs this many approvals. A payment is sent right after the last one.",
@@ -177,6 +178,7 @@
   "tooFewMembers": "An account needs at least 2 members.",
   "renameHint": "All members will see the new name. It doesn’t need approvals.",
   "changeHint": "Every member of the new team must confirm first. Then the current members approve the change.",
+  "approvalsStayWarning": "Some open requests already have approvals. An approval can’t be taken back: if a member you remove joins again later, their old approvals count. Finish those requests first if this matters.",
   "otherRequestsStay": "Other open requests stay open. They will need approvals under the new rules.",
   "proposalPreview": "Proposal preview",
   "approvalWindow": "Approval window",
@@ -280,6 +282,10 @@
     "unknown_account": "This account is not known in this wallet.",
     "unknown_request": "This request is not in the account.",
     "exchange": "Couldn’t reach the other members’ messages. Try again in a moment.",
+    "compliance": "Compliance didn’t allow this operation. The money stays in the account. Check the recipient, or send to someone else.",
+    "notConfirmed": "The network hasn’t confirmed this yet. Wait a few minutes and open the request again before you try once more.",
+    "refused": "The network refused this operation. The money stays in the account. Try again, or create a new request.",
+    "relayer": "The service that sends operations couldn’t take this one. The money stays in the account. Try again later.",
     "unavailable": "Couldn’t complete this. Check the connection and try again."
   }
 }

@@ -1,7 +1,9 @@
+import { isRelayApiError } from "@arcanetech/privacy-sdk-relay";
 import {
   SharedAccountError,
   SharedAccountExchangeError,
 } from "@arcanetech/privacy-sdk-stellar";
+import { relayErrorKey } from "./relay-error-key";
 
 export function sharedAccountErrorKey(error: unknown): string {
   if (error instanceof SharedAccountError) {
@@ -9,6 +11,9 @@ export function sharedAccountErrorKey(error: unknown): string {
   }
   if (error instanceof SharedAccountExchangeError) {
     return "errors.exchange";
+  }
+  if (isRelayApiError(error)) {
+    return relayErrorKey(error.reason);
   }
   return "errors.unavailable";
 }
