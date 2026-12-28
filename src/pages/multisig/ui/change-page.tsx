@@ -137,6 +137,7 @@ function ChangeForm(properties: {
   const isRename = change.kind === "rename";
   const needsCheck = invites && issue === undefined;
   const shownIssue = touched ? issue : undefined;
+  const hint = busy ? "hint.wallet" : "changeHint";
   return (
     <section className="tre-panel tre-stack ui-card">
       <h2>{translate("manage")}</h2>
@@ -160,7 +161,7 @@ function ChangeForm(properties: {
       {isRename ? undefined : (
         <TermField days={state.days} change={state.setDays} disabled={busy} />
       )}
-      <p>{translate(isRename ? "renameHint" : "changeHint")}</p>
+      <p>{translate(isRename ? "renameHint" : hint)}</p>
       <Issue issue={isFieldIssue(shownIssue) ? undefined : shownIssue} />
       <Issue issue={state.errorKey} />
       <SubmitChange state={state} disabled={needsCheck && !state.checked} />

@@ -13,14 +13,16 @@ import {
   getPrivacyTransactEnvironment,
 } from "@/shared/lib/privacy-sdk/transact-context.js";
 import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environment";
+import type { AssetDto } from "@/entities/asset";
 import { sharedAccountsStorage } from "./browser-storage";
+import { memberWallet } from "./member-wallet";
 import { quoteSharedAccountFee } from "./quote-shared-account-fee";
 import { readSharedAccountsOrigins } from "./shared-accounts-config";
 
 export type SharedAccountsMember = {
   wallet: string;
   secretHex: string;
-  assets: readonly string[];
+  assets: readonly AssetDto[];
 };
 
 function noteFinder(origin: string) {
@@ -53,7 +55,8 @@ export async function connectSharedAccounts(
     exchangeOrigin: origins.exchangeOrigin,
     relay: createSharedAccountRelay({ origin: origins.relayOrigin }),
     storage: sharedAccountsStorage,
-    assets: member.assets,
+    ...memberWallet(member.wallet, member.assets),
+    assets: member.assets.flatMap(({ clientContract }) => clientContract ?? []),
     quoteFee: (request) =>
       quoteSharedAccountFee(request, {
         apiBaseUrl,

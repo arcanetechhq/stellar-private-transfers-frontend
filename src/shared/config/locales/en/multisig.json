@@ -257,6 +257,7 @@
   },
   "hint": {
     "confirm": "Confirm that you have access as a member of the new team. This doesn’t approve the change.",
+    "wallet": "Confirm in your wallet. Check the action, the amount and the full address there.",
     "waitConfirm": "Waiting for all members of the new team to confirm. Approvals start after that.",
     "send": "Approvals are complete. Any member can execute this request.",
     "signed": "You approved. The other members can approve in their queue.",
@@ -291,6 +292,8 @@
     "member_not_registered": "A member hasn’t registered their personal address in Arcane.",
     "bad_team": "Check the members and the approval threshold.",
     "bad_amount": "Enter a positive amount with up to 7 decimals.",
+    "wallet_declined": "Your wallet didn’t confirm this. Nothing was signed or sent. Check that the wallet is unlocked and on the right network, then try again.",
+    "wrong_wallet": "Another address answered in the wallet. Nothing was signed or sent. Switch the wallet back to the address of this page and try again.",
     "needs_attention": "Read the warning before you approve.",
     "unknown_account": "This account is not known in this wallet.",
     "unknown_request": "This request is not in the account.",

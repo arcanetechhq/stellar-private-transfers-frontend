@@ -136,7 +136,9 @@ export function RequestControls({
 }: RequestProperties): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   const decision = useDecision(account, request);
-  const hint = hintOf({ account, request });
+  const { active } = decision;
+  const asksWallet = active !== undefined && active !== "decline";
+  const hint = asksWallet ? "hint.wallet" : hintOf({ account, request });
   if (decision.active === "send") {
     return <RequestProgress />;
   }

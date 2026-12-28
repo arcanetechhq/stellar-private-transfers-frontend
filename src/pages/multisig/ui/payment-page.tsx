@@ -46,7 +46,7 @@ function SignControls({ kind, state }: ControlsProperties): React.JSX.Element {
         </Confirmation>
       ) : undefined}
       <p id="gt-message" role="status" className="tre-muted">
-        {translate("firstApproval")}
+        {translate(busy ? "hint.wallet" : "firstApproval")}
       </p>
       <Issue issue={state.issue} />
       <div className="tre-actions">

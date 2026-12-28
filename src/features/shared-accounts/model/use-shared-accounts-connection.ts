@@ -34,7 +34,7 @@ function useMember(): SharedAccountsMember | undefined {
     return {
       wallet,
       secretHex: scalarHex,
-      assets: assets.flatMap(({ clientContract }) => clientContract ?? []),
+      assets,
     };
   }, [wallet, scalarHex, registryStatus, isClientReady, assets]);
 }
