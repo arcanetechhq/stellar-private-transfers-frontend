@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { SharedAccountView } from "@arcanetech/privacy-sdk-stellar";
 import { ValueFields } from "@/shared/ui/payment-composer";
 import { useAccountAssets } from "../model/use-account-assets";
+import type { PaymentKind } from "../lib/payment-draft";
 import type { PaymentState } from "../model/use-payment";
 import { usePeople } from "../model/use-people";
 import { ContactOptions } from "./member-fields";
@@ -10,11 +11,12 @@ import { TermField } from "./term-field";
 
 export function PaymentFields(properties: {
   account: SharedAccountView;
+  kind: PaymentKind;
   state: PaymentState;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   const { list } = useAccountAssets();
-  const { account, state } = properties;
+  const { account, kind, state } = properties;
   const { draft, edit, issue, busy } = state;
   const people = usePeople(account);
   const recipientName = people.nameOf(draft.recipient);
@@ -71,6 +73,9 @@ export function PaymentFields(properties: {
         />
         {recipientName ? (
           <p className="tre-muted">{recipientName}</p>
+        ) : undefined}
+        {kind === "withdrawal" ? (
+          <p className="tre-muted">{translate("noMemo")}</p>
         ) : undefined}
       </div>
       <TermField

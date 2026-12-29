@@ -7,7 +7,7 @@ import {
 } from "@/features/shared-accounts";
 import { deadlineAfter, DEFAULT_TERM_DAYS } from "../lib/request-term";
 import { useAction } from "../model/use-action";
-import { PublicWarning, SplitMoney } from "./payment-warnings";
+import { SplitMoney } from "./payment-warnings";
 import { Issue, Notice } from "./primitives";
 import type { RequestProperties } from "./request-properties";
 
@@ -33,7 +33,6 @@ export function RequestWarnings({
   };
   return (
     <>
-      {request.kind === "withdrawal" ? <PublicWarning /> : undefined}
       {request.kind === "merge" ? (
         <p className="tre-muted">{translate("mergeHint")}</p>
       ) : undefined}

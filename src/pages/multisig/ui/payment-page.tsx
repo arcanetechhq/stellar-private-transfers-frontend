@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { ArrowRight, Clock3, Users, Wallet } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
@@ -16,15 +16,10 @@ import { AccountScreen } from "./account-screen";
 import { PaymentFields } from "./payment-fields";
 import { PaymentPreview, PaymentTerms } from "./payment-preview";
 import { PaymentWarnings, SplitMoney } from "./payment-warnings";
-import { BackButton, Confirmation, Issue, Spinner } from "./primitives";
+import { BackButton, Issue, Spinner } from "./primitives";
 
 const ICON_SIZE = 17;
 const SMALL_ICON_SIZE = 16;
-
-type ControlsProperties = {
-  kind: PaymentKind;
-  state: PaymentState;
-};
 
 function isBlocked(review: PaymentReview | undefined): boolean {
   return (
@@ -34,18 +29,11 @@ function isBlocked(review: PaymentReview | undefined): boolean {
   );
 }
 
-function SignControls({ kind, state }: ControlsProperties): React.JSX.Element {
+function SignControls({ state }: { state: PaymentState }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
-  const [checked, setChecked] = useState(false);
   const { busy, review } = state;
-  const isPublic = kind === "withdrawal";
   return (
     <>
-      {isPublic ? (
-        <Confirmation checked={checked} change={setChecked} disabled={busy}>
-          {translate("publicConfirmation")}
-        </Confirmation>
-      ) : undefined}
       <p id="gt-message" role="status" className="tre-muted">
         {translate(busy ? "hint.wallet" : "firstApproval")}
       </p>
@@ -62,7 +50,7 @@ function SignControls({ kind, state }: ControlsProperties): React.JSX.Element {
         <button
           type="button"
           className="tre-primary"
-          disabled={busy || isBlocked(review) || (isPublic && !checked)}
+          disabled={busy || isBlocked(review)}
           onClick={state.propose}
         >
           {busy ? <Spinner /> : <Wallet size={ICON_SIZE} />}
@@ -157,15 +145,15 @@ function PaymentForm(properties: {
       {review ? (
         <PaymentTerms account={account} draft={draft} review={review} />
       ) : (
-        <PaymentFields account={account} state={state} />
+        <PaymentFields account={account} kind={kind} state={state} />
       )}
       <ApprovalPolicy account={account} review={review} />
-      <PaymentWarnings kind={kind} review={review} />
+      <PaymentWarnings review={review} />
       {review?.issue === "mergeFirst" ? (
         <SplitMoney busy={state.busy} merge={state.merge} />
       ) : undefined}
       {review ? (
-        <SignControls kind={kind} state={state} />
+        <SignControls state={state} />
       ) : (
         <DraftControls state={state} />
       )}
