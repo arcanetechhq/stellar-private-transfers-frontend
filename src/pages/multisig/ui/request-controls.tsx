@@ -196,8 +196,9 @@ export function RequestControls({
   const { active } = decision;
   const asksWallet = active !== undefined && active !== "decline";
   const hint = asksWallet ? "hint.wallet" : hintOf({ account, request });
-  if (active === "send" || sending.includes(request.id)) {
-    return <RequestProgress />;
+  const progress = sending[request.id];
+  if (progress) {
+    return <RequestProgress sending={progress} request={request} />;
   }
   if (request.status !== "open") {
     return <Closed account={account} request={request} decision={decision} />;

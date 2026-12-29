@@ -4,7 +4,7 @@ import type {
   SharedAccountsService,
   SharedAccountView,
 } from "@arcanetech/privacy-sdk-stellar";
-import { isFundedNow } from "@/features/shared-accounts";
+import { isFundedNow, sendSharedRequest } from "@/features/shared-accounts";
 import { useAction } from "./use-action";
 
 export type DecisionKind =
@@ -54,7 +54,7 @@ export function useDecision(
     return isDone === true;
   };
   const send = () =>
-    act("send", (service) => service.send(account.id, request.id));
+    act("send", () => sendSharedRequest(account.id, request.id));
   const approve = async (warningsRead: boolean) => {
     let isReady = false;
     const isApproved = await act("approve", async (service) => {

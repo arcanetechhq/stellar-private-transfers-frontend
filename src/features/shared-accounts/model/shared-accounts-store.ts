@@ -1,4 +1,5 @@
 import type {
+  SharedAccountSendStage,
   SharedAccountsService,
   SharedAccountView,
 } from "@arcanetech/privacy-sdk-stellar";
@@ -8,10 +9,9 @@ import {
 } from "../lib/connect-shared-accounts";
 import { sharedAccountErrorKey } from "../lib/shared-account-error-key";
 import { readSeenOutcomes, rememberSeenOutcomes } from "../lib/seen-outcomes";
-import {
-  readyAfterMyApproval,
-  type AccountRequest,
-} from "../lib/waiting-requests";
+import { readyAfterMyApproval } from "../lib/waiting-requests";
+
+export type Sending = { stage: SharedAccountSendStage; startedAt: number };
 
 export type SharedAccountsState = {
   wallet: string | undefined;
@@ -23,7 +23,7 @@ export type SharedAccountsState = {
   isExchangeReachable: boolean;
   errorKey: string | undefined;
   seenOutcomes: readonly string[];
-  sending: readonly string[];
+  sending: Readonly<Partial<Record<string, Sending>>>;
 };
 
 const LOCKED: SharedAccountsState = {
@@ -36,7 +36,7 @@ const LOCKED: SharedAccountsState = {
   isExchangeReachable: true,
   errorKey: undefined,
   seenOutcomes: [],
-  sending: [],
+  sending: {},
 };
 
 let state = LOCKED;
@@ -82,17 +82,34 @@ async function showStored(
   }
 }
 
-async function sendReady({ account, request }: AccountRequest): Promise<void> {
-  if (state.sending.includes(request.id)) {
+export async function sendSharedRequest(
+  accountId: string,
+  requestId: string,
+): Promise<void> {
+  if (state.sending[requestId]) {
     return;
   }
   const current = connection;
-  update({ sending: [...state.sending, request.id] });
-  await runOnSharedAccounts((service) =>
-    service.send(account.id, request.id),
-  ).catch(() => {});
-  if (connection === current) {
-    update({ sending: state.sending.filter((id) => id !== request.id) });
+  const startedAt = Date.now();
+  const onStage = (stage: SharedAccountSendStage) => {
+    if (connection === current) {
+      update({
+        sending: { ...state.sending, [requestId]: { stage, startedAt } },
+      });
+    }
+  };
+  onStage("checking");
+  try {
+    await runOnSharedAccounts((service) =>
+      service.send(accountId, requestId, { onStage }),
+    );
+  } finally {
+    if (connection === current) {
+      const others = Object.entries(state.sending).filter(
+        ([id]) => id !== requestId,
+      );
+      update({ sending: Object.fromEntries(others) });
+    }
   }
 }
 
@@ -116,7 +133,9 @@ async function loadFrom(
         errorKey: undefined,
       });
       for (const ready of readyAfterMyApproval(before, accounts)) {
-        void sendReady(ready);
+        void sendSharedRequest(ready.account.id, ready.request.id).catch(
+          () => {},
+        );
       }
     }
   } catch (error) {

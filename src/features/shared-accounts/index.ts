@@ -1,9 +1,13 @@
-export type { SharedAccountsState } from "./model/shared-accounts-store";
+export type {
+  Sending,
+  SharedAccountsState,
+} from "./model/shared-accounts-store";
 export {
   markOutcomesSeen,
   openSharedAccounts,
   refreshSharedAccounts,
   runOnSharedAccounts,
+  sendSharedRequest,
   showStoredAccounts,
 } from "./model/shared-accounts-store";
 export {
