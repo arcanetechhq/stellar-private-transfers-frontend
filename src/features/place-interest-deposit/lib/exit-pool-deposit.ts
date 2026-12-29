@@ -125,7 +125,7 @@ async function prepareDeposit(
     }),
   );
   if (prepared.status === "rejected") {
-    throw new Error(mapPrivacySdkErrors(prepared.errors));
+    throw new Error(mapPrivacySdkErrors(prepared.errors), { cause: prepared.errors });
   }
   return prepared.prepared;
 }

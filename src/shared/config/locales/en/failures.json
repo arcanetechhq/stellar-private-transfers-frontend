@@ -1,0 +1,12 @@
+{
+  "wrongAccount": "Freighter signed with a different account. Select the connected account in Freighter and try again.",
+  "declined": "Your wallet didn’t confirm the request. Nothing was sent. Check that Freighter is unlocked and on Testnet, then try again and confirm it.",
+  "expired": "The request waited too long in the wallet and expired. Nothing was sent. Try again and confirm it within 5 minutes.",
+  "wrongSigner": "The network didn’t accept the signature. Nothing was sent. In Freighter, select Testnet and the account connected here, then try again.",
+  "lowBalance": "This account doesn’t have enough XLM for the amount and the network fee.",
+  "busy": "The network didn’t take the transaction. Nothing was sent. Wait a few seconds and try again.",
+  "refused": "The network refused the transaction. Nothing was sent. Try again.",
+  "notAccepted": "The transaction didn’t pass the network check, so it wasn’t sent. Refresh the page and try again.",
+  "unconfirmed": "The network hasn’t confirmed the transaction yet. It may still go through. Check your balance in a few minutes before you try again.",
+  "offline": "Couldn’t reach the server or the network. Check the connection. If you already confirmed a transaction in the wallet, check your balance before you try again."
+}

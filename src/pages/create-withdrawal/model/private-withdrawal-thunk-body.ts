@@ -1,5 +1,6 @@
 import type { AppDispatch, RootState } from "@/store";
 import { mapPrivacySdkError } from "@/shared/lib/privacy-sdk/map-privacy-sdk-errors.js";
+import { reportFailure } from "@/shared/lib/failure";
 import {
   runPrivateWithdrawalMutation,
   type RunPrivateWithdrawalMutationResult,
@@ -36,6 +37,7 @@ export async function submitPrivateWithdrawalThunkBody(
       destinationAddress: resolved.payload.destinationAddress,
     });
   } catch (error: unknown) {
+    reportFailure("withdraw", error);
     return parameters.rejectWithValue(
       mapPrivacySdkError(error),
     ) as RunPrivateWithdrawalMutationResult;

@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { selectWalletPublicKey } from "@/entities/wallet";
 import { mapPrivacySdkError } from "@/shared/lib/privacy-sdk/map-privacy-sdk-errors.js";
+import { reportFailure } from "@/shared/lib/failure";
 import { ProtocolRelayClientError } from "@/shared/lib/protocol-relay";
 import { runDepositMutation } from "../lib/run-deposit-mutation.js";
 import type {
@@ -18,7 +19,7 @@ function toDepositError(error: unknown): Error {
   if (error instanceof ProtocolRelayClientError) {
     return error;
   }
-  return new Error(mapPrivacySdkError(error));
+  return new Error(mapPrivacySdkError(error), { cause: error });
 }
 
 export function useDepositTransaction() {
@@ -43,6 +44,7 @@ export function useDepositTransaction() {
           walletPublicKey,
         });
       } catch (error_) {
+        reportFailure("deposit", error_);
         const nextError = toDepositError(error_);
         setError(nextError);
         throw nextError;

@@ -4,6 +4,7 @@ import type { MutableRefObject } from "react";
 import type { EscrowIndexNote } from "@/entities/escrow-index";
 import { useGetAssetsQuery } from "@/entities/asset";
 import { useAppDispatch, type AppDispatch } from "@/store";
+import { failureMessage, reportFailure } from "@/shared/lib/failure";
 import { runEscrowSweepClaim } from "../lib/run-escrow-sweep-claim.js";
 import {
   claimNoteKey,
@@ -16,16 +17,6 @@ import {
   pendingEscrowClaimId,
   type EscrowClaimAssetCatalogEntry,
 } from "../lib/pending-escrow-asset-claims.js";
-
-function claimErrorMessage(error: unknown, fallback: string): string {
-  if (error instanceof Error && error.message.trim().length > 0) {
-    return error.message;
-  }
-  if (typeof error === "string" && error.trim().length > 0) {
-    return error;
-  }
-  return fallback;
-}
 
 async function runClickedEscrowClaim(input: {
   note: EscrowIndexNote;
@@ -92,7 +83,8 @@ function startReceiveClick(input: {
       input.bumpClaimed();
     })
     .catch((error_: unknown) => {
-      input.setError(claimErrorMessage(error_, input.fallbackError));
+      reportFailure("claim", error_);
+      input.setError(failureMessage(error_, input.fallbackError));
     })
     .finally(() => {
       input.setClaimingId(undefined);

@@ -20,10 +20,6 @@ export function isZeroBalanceRegistrationError(error: unknown): boolean {
   );
 }
 
-export function formatRegisterPrivateAddressError(error: unknown): string {
-  return readErrorText(error).trim();
-}
-
 export function logRegisterPrivateAddressError(error: unknown): void {
   if (isZeroBalanceRegistrationError(error)) {
     console.error(

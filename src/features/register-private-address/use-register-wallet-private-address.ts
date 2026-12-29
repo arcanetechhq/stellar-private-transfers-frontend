@@ -1,11 +1,9 @@
 import { useCallback, useState } from "react";
 import { useAppSelector } from "@/store";
 import { selectWalletPublicKey } from "@/entities/wallet";
+import { failureMessage, reportFailure } from "@/shared/lib/failure";
 import { getPrivacySdkClientOrThrow } from "@/shared/lib/privacy-sdk/transact-context.js";
-import {
-  formatRegisterPrivateAddressError,
-  logRegisterPrivateAddressError,
-} from "./register-private-address-flow-error";
+import { logRegisterPrivateAddressError } from "./register-private-address-flow-error";
 import { useWalletPrivateAddress } from "./wallet-private-address-context";
 
 export type RegisterPrivateAddressFlowStatus =
@@ -54,7 +52,8 @@ export function useRegisterWalletPrivateAddress() {
       logRegisterPrivateAddressError(error);
       setStatus("error");
       setHasError(true);
-      setErrorMessage(formatRegisterPrivateAddressError(error));
+      setErrorMessage(failureMessage(error, ""));
+      reportFailure("register", error);
       throw error;
     }
   }, [publicKey, ensureWalletPrivateAddress, ensureWalletScalar, refreshRegistryStatus]);

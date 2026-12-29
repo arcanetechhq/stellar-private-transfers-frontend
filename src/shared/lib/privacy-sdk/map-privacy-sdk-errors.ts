@@ -7,6 +7,7 @@ import {
   parseKytReasonCode,
 } from "@arcanetech/privacy-sdk-stellar/transact";
 import { i18n } from "@/shared/config/i18n-instance.js";
+import { knownFailureMessage } from "@/shared/lib/failure/failure-message";
 import {
   isWalletAccountMismatchError,
   isWalletAccountMismatchMessage,
@@ -107,7 +108,7 @@ function mapPrivacySdkErrorMessage(error: PrivacySdkError): string {
       return mapped;
     }
   }
-  return fallbackPrivacySdkErrorMessage(error);
+  return knownFailureMessage(error) ?? fallbackPrivacySdkErrorMessage(error);
 }
 
 function readErrorLikeMessage(error: unknown): string | undefined {
@@ -144,7 +145,7 @@ function mapThrownErrorMessage(message: string): string {
   if (message.includes("KYT inspect returned HTML")) {
     return message;
   }
-  return message;
+  return knownFailureMessage(message) ?? message;
 }
 
 export function mapPrivacySdkError(error: unknown): string {

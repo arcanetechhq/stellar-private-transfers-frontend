@@ -6,6 +6,7 @@ import {
   readRelayAction,
   type RelayActionState,
 } from "@/shared/lib/protocol-relay";
+import { reportFailure } from "@/shared/lib/failure";
 import type { SealedPrivateNote } from "@/shared/lib/payment-link/sealed-private-note";
 import type { EscrowPaymentLinkNote } from "./payment-link-transfer";
 import type { RecipientRegistryStatus } from "./recipient-registry-status";
@@ -101,6 +102,9 @@ export async function confirmConfidentialTransfer(input: {
     });
   } catch (error: unknown) {
     console.error("Private transfer failed:", error);
+    if (typeof error !== "string") {
+      reportFailure("transfer", error);
+    }
     input.controls.setSubmitError(readConfidentialTransferSubmitError(error));
     input.controls.setRelayAction(readRelayAction(error));
   } finally {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SharedAccountsService } from "@arcanetech/privacy-sdk-stellar";
+import { reportFailure } from "@/shared/lib/failure";
 import {
   runOnSharedAccounts,
   sharedAccountErrorKey,
@@ -50,6 +51,7 @@ export function useAction(): AccountAction {
         show(IDLE);
         return result;
       } catch (error) {
+        reportFailure("multisig", error);
         show({
           busy: false,
           errorKey: sharedAccountErrorKey(error),
