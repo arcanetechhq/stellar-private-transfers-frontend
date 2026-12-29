@@ -5,6 +5,7 @@ import {
   createFailureReporter,
   type FailureReport,
 } from "./create-failure-reporter";
+import { errorReportUrl } from "./error-report-url";
 import { redactSecrets } from "./redact-secrets";
 import texts from "../../config/locales/en/failures.json";
 
@@ -167,5 +168,20 @@ describe("the reporter", () => {
       report("page", new Error("x".repeat(index)));
     }
     expect(sent).toHaveLength(MAX_REPORTS);
+  });
+});
+
+describe("the address for reports", () => {
+  const url = "https://stand.example/api/app-errors";
+  const testnet = "Test SDF Network ; September 2015";
+  const mainnet = "Public Global Stellar Network ; September 2015";
+
+  it.each([
+    [url, testnet, url],
+    [url, undefined, url],
+    [url, mainnet, undefined],
+    [undefined, testnet, undefined],
+  ])("for %p on %p is %p", (address, networkPassphrase, expected) => {
+    expect(errorReportUrl({ url: address, networkPassphrase })).toBe(expected);
   });
 });
