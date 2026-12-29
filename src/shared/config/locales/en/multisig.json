@@ -292,7 +292,7 @@
     "declined": "Too many members rejected this request, it can’t get enough approvals.",
     "expired": "The approval deadline passed. Create a new request if it is still needed.",
     "outdated": "The account was used after this request was made, so it no longer fits. Create a new one.",
-    "waitsForAuthor": "This request was made for an earlier team. It can be approved again after its author opens Arcane, or create a new one.",
+    "waitsForAuthor": "This request was made for an earlier team. If it is still open, it comes back here after its author opens Arcane. Otherwise create a new one.",
     "wasOut": "You made this request before you left the team. Other members may still approve it. Cancel it if it is no longer needed.",
     "invalid": "This request didn’t pass the checks and can’t be approved.",
     "closed": "The account was closed before this request was executed."
