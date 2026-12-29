@@ -118,6 +118,7 @@
   "addressReveal": "Address reveal",
   "source": "Source",
   "fee": "Fee",
+  "total": "You pay in total",
   "privateBalance": "Private balance",
   "publicBalance": "Public balance",
   "pay": "Pay",

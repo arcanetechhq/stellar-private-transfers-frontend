@@ -1,10 +1,10 @@
 import type { AppDispatch } from "@/store";
 import { bindDepositRelayPorts } from "@/features/deposit";
-import type { PaymentSenders } from "@/features/pay-invoice";
+import { FeeChangedError, type PaymentSenders } from "@/features/pay-invoice";
 import { submitConfidentialTransferThunk } from "@/features/submit-confidential-transfer";
 import { prepareSdkDeposit } from "@/shared/lib/privacy-sdk/execute-sdk-deposit.js";
 import { routePreparedTransact } from "@/shared/lib/protocol-relay";
-import { displayAmountToStroops } from "@/shared/lib/stellar/stroops.js";
+import { stroopsToDisplayAmount } from "@/shared/lib/stellar/stroops.js";
 
 async function sendPublicDeposit(
   dispatch: AppDispatch,
@@ -14,12 +14,17 @@ async function sendPublicDeposit(
   if (!payeePrivateAddress) {
     throw new Error("Payee private address required");
   }
+  const depositStroops = input.amountStroops + input.feeStroops;
   const deposit = await prepareSdkDeposit({
     walletPublicKey: input.payerAccountAddress,
     privateAddress: payeePrivateAddress,
     assetId: input.assetId,
-    amountStroops: displayAmountToStroops(input.amountDisplay),
+    amountStroops: depositStroops,
   });
+  // NOTE: The SDK asks for the fee again and takes it out of the deposit. Nothing has been sent yet, so a changed fee can still stop the payment.
+  if (deposit.prepared.outputRecords[0]?.amount !== input.amountStroops) {
+    throw new FeeChangedError();
+  }
   const operationId = crypto.randomUUID();
   input.onSubmitting({
     walletPublicKey: input.payerAccountAddress,
@@ -39,7 +44,7 @@ async function sendPublicDeposit(
     display: {
       kind: "deposit",
       assetId: input.assetId,
-      amountDisplay: input.amountDisplay,
+      amountDisplay: stroopsToDisplayAmount(depositStroops),
       counterparty: payeePrivateAddress,
       senderPrivateAddress: payeePrivateAddress,
     },

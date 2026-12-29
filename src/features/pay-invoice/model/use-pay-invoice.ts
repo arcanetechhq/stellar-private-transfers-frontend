@@ -27,6 +27,7 @@ import {
 export type PayInvoiceModel = {
   gate: InvoicePayGate;
   feeDisplay: string;
+  totalDisplay: string;
   isPaying: boolean;
   isBusy: boolean;
   buttonLabel: string;
@@ -164,7 +165,7 @@ export function usePayInvoice(input: InvoiceInput): PayInvoiceModel {
     source: selectedSource,
     privateAddress: wallet.privateAddressStpl1,
   });
-  const { gate, feeStroops, feeDisplay } = useInvoicePayGate({
+  const { gate, feeStroops, feeDisplay, totalDisplay } = useInvoicePayGate({
     amount: invoice.amount,
     invoiceAsset: invoice.asset,
     hasPrivateAddress,
@@ -202,6 +203,7 @@ export function usePayInvoice(input: InvoiceInput): PayInvoiceModel {
     ...payButton({ gate, isPaying, failure, status: invoice.status }),
     gate,
     feeDisplay,
+    totalDisplay,
     isPaying,
     selectedSource: source,
     selectSource: (next) => {

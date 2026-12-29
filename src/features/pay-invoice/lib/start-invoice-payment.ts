@@ -1,6 +1,9 @@
 import { invoiceSellerSignatureHolds, type KnownInvoice } from "@/entities/invoice";
 import { getPrivacySdkClientOrThrow } from "@/shared/lib/privacy-sdk/transact-context.js";
-import { isExactAmount } from "@/shared/lib/stellar/stroops";
+import {
+  displayAmountToStroops,
+  isExactAmount,
+} from "@/shared/lib/stellar/stroops";
 import type { InvoicePaySource } from "../model/invoice-pay-gate";
 import { type PayFailure, payFailure } from "../model/pay-failure";
 import type {
@@ -37,7 +40,8 @@ export type PaymentSenders = {
     payeePrivateAddress: string;
     payerAccountAddress: string;
     assetId: string;
-    amountDisplay: number;
+    amountStroops: bigint;
+    feeStroops: bigint;
     onSubmitting: OnSubmitting;
   }) => Promise<PaymentSent>;
 };
@@ -105,7 +109,8 @@ async function publicDeposit(
     payeePrivateAddress: target.payeePrivateAddress,
     payerAccountAddress: input.payerAccountAddress,
     assetId: input.asset.assetId,
-    amountDisplay: Number(input.invoice.amount),
+    amountStroops: displayAmountToStroops(Number(input.invoice.amount)),
+    feeStroops: input.fee,
     onSubmitting: (payment) => {
       onSubmitting({ ...payment, ...escrow });
     },

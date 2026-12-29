@@ -11,6 +11,14 @@ export type PayFailure =
   | "unavailable"
   | "walletRejected";
 
+// NOTE: The deposit was prepared with another fee than the payer saw, so the payee would not get the exact amount.
+export class FeeChangedError extends Error {
+  constructor() {
+    super("The fee of this payment has changed.");
+    this.name = "FeeChangedError";
+  }
+}
+
 const HTTP_NOT_FOUND = 404;
 const HTTP_CONFLICT = 409;
 const HTTP_GONE = 410;
@@ -40,6 +48,9 @@ function serverRefusal(error: InvoiceRequestError): PayFailure {
 export function payFailure(error: unknown): PayFailure {
   if (error instanceof InvoiceRequestError) {
     return serverRefusal(error);
+  }
+  if (error instanceof FeeChangedError) {
+    return "feeChanged";
   }
   if (isOutcomeUnknown(error)) {
     return "noAnswer";

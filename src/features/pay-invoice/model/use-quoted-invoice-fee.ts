@@ -7,7 +7,11 @@ import {
   protocolFeeQuoteRequest,
   type ProtocolFeeKind,
 } from "@/shared/lib/protocol-fee/quote-request.js";
-import { quoteProtocolFee } from "@/shared/lib/protocol-fee/quote-protocol-fee.js";
+import {
+  type ProtocolFeeQuote,
+  quoteProtocolFee,
+} from "@/shared/lib/protocol-fee/quote-protocol-fee.js";
+import { depositFeeOnTop } from "@/shared/lib/protocol-fee/deposit-fee-on-top.js";
 import { amountInputToStroops } from "@/shared/lib/stellar/stroops.js";
 import { ZERO_STROOPS } from "@/shared/lib/privacy-sdk/constants.js";
 import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environment.js";
@@ -15,6 +19,25 @@ import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environm
 export type QuotedInvoiceFee = {
   feeStroops: bigint | undefined;
   feeDisplay: string;
+  totalDisplay: string;
+};
+
+function feeOnTop(input: {
+  kind: ProtocolFeeKind;
+  amountMinor: bigint;
+  quote: ProtocolFeeQuote;
+}): bigint {
+  const { kind, amountMinor, quote } = input;
+  const requiredFee = BigInt(quote.requiredFee);
+  return kind === "deposit" && requiredFee > ZERO_STROOPS
+    ? depositFeeOnTop({ amountMinor, feeRate: quote.feeRate })
+    : requiredFee;
+}
+
+const NO_QUOTE: QuotedInvoiceFee = {
+  feeStroops: undefined,
+  feeDisplay: "",
+  totalDisplay: "",
 };
 
 export function useQuotedInvoiceFee(input: {
@@ -25,57 +48,51 @@ export function useQuotedInvoiceFee(input: {
   ticker: string;
   attempt: number;
 }): QuotedInvoiceFee {
-  const [feeStroops, setFeeStroops] = useState<bigint | undefined>();
-  const [feeDisplay, setFeeDisplay] = useState<string>("");
+  const [quoted, setQuoted] = useState(NO_QUOTE);
+  const { kind, amount, attempt } = input;
   const feeAsset = input.feeAsset?.trim() ?? "";
   const decimals = protocolFeeDecimals(input.decimals);
   const ticker = input.ticker.trim();
 
   useEffect(() => {
-    const instructed = amountInputToStroops(input.amount);
-    if (!feeAsset || instructed === undefined || instructed <= ZERO_STROOPS) {
-      setFeeStroops(undefined);
-      setFeeDisplay("");
+    setQuoted(NO_QUOTE);
+    const amountMinor = amountInputToStroops(amount);
+    if (!feeAsset || amountMinor === undefined || amountMinor <= ZERO_STROOPS) {
       return;
     }
+    const display = (minor: bigint) =>
+      formatRequiredFeeDisplay({
+        requiredFeeMinor: minor.toString(),
+        decimals,
+        ticker,
+      }) ?? "";
     let cancelled = false;
-    setFeeStroops(undefined);
-    setFeeDisplay("");
     void quoteProtocolFee({
       apiBaseUrl: getRequiredApiBaseUrl(),
       request: protocolFeeQuoteRequest({
-        kind: input.kind,
+        kind,
         feeAsset,
-        instructedMinor: instructed.toString(),
+        instructedMinor: amountMinor.toString(),
       }),
     })
       .then((quote) => {
-        if (cancelled) {
-          return;
-        }
-        const formatted =
-          formatRequiredFeeDisplay({
-            requiredFeeMinor: quote.requiredFee,
-            decimals,
-            ticker,
-          }) ?? "";
-        setFeeDisplay(formatted);
-        try {
-          setFeeStroops(BigInt(quote.requiredFee));
-        } catch {
-          setFeeStroops(undefined);
-        }
+        const feeStroops = feeOnTop({ kind, amountMinor, quote });
+        return {
+          feeStroops,
+          feeDisplay: display(feeStroops),
+          totalDisplay: display(amountMinor + feeStroops),
+        };
       })
-      .catch(() => {
+      .catch(() => NO_QUOTE)
+      .then((next) => {
         if (!cancelled) {
-          setFeeStroops(undefined);
-          setFeeDisplay("");
+          setQuoted(next);
         }
       });
     return () => {
       cancelled = true;
     };
-  }, [input.kind, input.amount, feeAsset, decimals, ticker, input.attempt]);
+  }, [kind, amount, feeAsset, decimals, ticker, attempt]);
 
-  return { feeStroops, feeDisplay };
+  return quoted;
 }

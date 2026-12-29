@@ -3,6 +3,7 @@ export type {
   InvoicePayGate,
   InvoicePaySource,
 } from "./model/invoice-pay-gate";
+export { FeeChangedError } from "./model/pay-failure";
 export { sourceLabelFor } from "./model/invoice-pay-labels";
 export {
   type SentPayment,

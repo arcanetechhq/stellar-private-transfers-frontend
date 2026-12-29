@@ -22,6 +22,7 @@ function ConfirmLoadingCard(): React.JSX.Element {
         expiresAt={undefined}
         invoiceLoading
         feeDisplay=""
+        totalDisplay=""
         balanceDisplay=""
         balanceReady={false}
         balanceLabel={translate("privateBalance")}

@@ -24,6 +24,7 @@ function ExpiryAndFeeRows(properties: {
   invoiceLoading: boolean;
   expiry: string;
   feeDisplay: string;
+  totalDisplay: string;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
   return (
@@ -40,8 +41,16 @@ function ExpiryAndFeeRows(properties: {
         <span>{translate("fee")}</span>
         <ReviewValue
           loading={!properties.feeDisplay}
-          value={properties.feeDisplay || "—"}
+          value={properties.feeDisplay}
           testId="invoice-pay-fee"
+        />
+      </div>
+      <div className="send-review-detail-row">
+        <span>{translate("total")}</span>
+        <ReviewValue
+          loading={!properties.totalDisplay}
+          value={properties.totalDisplay}
+          testId="invoice-pay-total"
         />
       </div>
     </>
@@ -56,6 +65,7 @@ export function InvoicePayReviewRows(properties: {
   expiresAt: string | undefined;
   invoiceLoading: boolean;
   feeDisplay: string;
+  totalDisplay: string;
   balanceDisplay: string;
   balanceReady: boolean;
   balanceLabel: string;
@@ -111,6 +121,7 @@ export function InvoicePayReviewRows(properties: {
         invoiceLoading={properties.invoiceLoading}
         expiry={expiry}
         feeDisplay={properties.feeDisplay}
+        totalDisplay={properties.totalDisplay}
       />
     </div>
   );

@@ -5,6 +5,8 @@ import {
 } from "./start-invoice-payment";
 
 const DECIMALS = 7;
+const AMOUNT_STROOPS = 400_000_000n;
+const FEE_STROOPS = 4_040_405n;
 const checkRegistrationStatus = jest.fn();
 const settleInvoicePayment = jest.fn();
 const createCollectLink = jest.fn();
@@ -53,7 +55,7 @@ function start(
     invoice: { ...INVOICE, acceptsPayments: false },
     source: "private",
     asset: { assetId: "USDC", clientContract: "CASSET", decimals: DECIMALS, balanceStroops: 0n },
-    fee: 1n,
+    fee: FEE_STROOPS,
     payerAccountAddress: "GPAYER",
     preparePayerKeys: async () => "stpl1payer",
     onSent: jest.fn(),
@@ -87,7 +89,11 @@ describe("startInvoicePayment", () => {
     const input = start({ source: "public" });
     await expect(startInvoicePayment(input)).resolves.toBeUndefined();
     expect(input.senders.deposit).toHaveBeenCalledWith(
-      expect.objectContaining({ payeePrivateAddress: "stpl1escrow" }),
+      expect.objectContaining({
+        payeePrivateAddress: "stpl1escrow",
+        amountStroops: AMOUNT_STROOPS,
+        feeStroops: FEE_STROOPS,
+      }),
     );
     expect(createCollectLink).toHaveBeenCalledWith({
       payeeAccountAddress: "GPAYEE",

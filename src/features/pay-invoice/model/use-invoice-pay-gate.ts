@@ -39,12 +39,13 @@ export function useInvoicePayGate(input: {
   gate: InvoicePayGate;
   feeStroops: bigint | undefined;
   feeDisplay: string;
+  totalDisplay: string;
 } {
   const walletPublicKey = useAppSelector(selectWalletPublicKey);
   const catalogAsset = useCatalogAsset(input.invoiceAsset);
   const amountStroops = amountInputToStroops(input.amount) ?? ZERO_STROOPS;
   const quote = catalogQuoteFields(catalogAsset);
-  const { feeStroops, feeDisplay } = useQuotedInvoiceFee({
+  const { feeStroops, feeDisplay, totalDisplay } = useQuotedInvoiceFee({
     kind: feeKindForSource(input.selectedSource),
     amount: input.amount,
     feeAsset: quote.feeAsset,
@@ -55,6 +56,7 @@ export function useInvoicePayGate(input: {
   return {
     feeStroops,
     feeDisplay,
+    totalDisplay,
     gate: invoicePayGate({
       walletConnected: Boolean(walletPublicKey?.trim()),
       hasPrivateAddress: input.hasPrivateAddress,

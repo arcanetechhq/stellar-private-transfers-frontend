@@ -63,6 +63,7 @@ function PayReviewCardBody(properties: {
         expiresAt={invoice.expiresAt}
         invoiceLoading={false}
         feeDisplay={model.feeDisplay}
+        totalDisplay={model.totalDisplay}
         balanceDisplay={model.balanceDisplay}
         balanceReady={model.isBalanceReady}
         balanceLabel={translate(

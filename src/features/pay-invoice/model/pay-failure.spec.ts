@@ -1,5 +1,5 @@
 import { InvoiceRequestError } from "@/entities/invoice";
-import { payFailure } from "./pay-failure";
+import { FeeChangedError, payFailure } from "./pay-failure";
 
 const HTTP_CONFLICT = 409;
 const HTTP_GONE = 410;
@@ -20,6 +20,7 @@ describe("payFailure", () => {
       new InvoiceRequestError(HTTP_UNAVAILABLE, "ledger_unavailable"),
       "networkRejected",
     ],
+    [new FeeChangedError(), "feeChanged"],
     [new Error("User rejected the request"), "walletRejected"],
     [new Error("Failed to fetch"), "networkRejected"],
     [new Error("Proof failed"), "notBuilt"],
