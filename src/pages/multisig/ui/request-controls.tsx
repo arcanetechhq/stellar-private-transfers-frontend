@@ -89,7 +89,7 @@ function allowedDecisions(
     return [];
   }
   const allowed: Record<DecisionKind, boolean> = {
-    cancel: account.isMember && isAuthor,
+    cancel: request.canCancel,
     decline: account.isMember && canDecline && !request.canSend,
     confirm: request.canConfirm,
     approve: request.canApprove && !request.canSend && !request.willApprove,
@@ -159,6 +159,28 @@ function SendingNow(properties: {
   );
 }
 
+function closedKey({ status, kind }: SharedAccountRequest): string {
+  return status === "outdated" && kind !== "team-change"
+    ? "closed.waitsForAuthor"
+    : `closed.${status}`;
+}
+
+function Closed(
+  properties: RequestProperties & { decision: Decision },
+): React.JSX.Element {
+  const { t: translate } = useTranslation("multisig");
+  const { request, decision } = properties;
+  return (
+    <>
+      <p role="status" className="tre-muted">
+        {translate(request.canCancel ? "closed.wasOut" : closedKey(request))}
+      </p>
+      {request.canCancel ? <Buttons {...properties} /> : undefined}
+      <Issue issue={decision.errorKey} />
+    </>
+  );
+}
+
 export function RequestControls({
   account,
   request,
@@ -173,11 +195,7 @@ export function RequestControls({
     return <RequestProgress />;
   }
   if (request.status !== "open") {
-    return (
-      <p role="status" className="tre-muted">
-        {translate(`closed.${request.status}`)}
-      </p>
-    );
+    return <Closed account={account} request={request} decision={decision} />;
   }
   if (isFormer(account, me)) {
     return (

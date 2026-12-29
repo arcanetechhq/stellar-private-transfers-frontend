@@ -33,6 +33,7 @@ export function request(
     canConfirm: false,
     canApprove: false,
     canSend: false,
+    canCancel: false,
     willApprove: false,
     isUnsent: false,
     ...patch,

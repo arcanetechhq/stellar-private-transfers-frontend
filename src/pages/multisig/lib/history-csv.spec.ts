@@ -33,6 +33,7 @@ function request(patch: Partial<SharedAccountRequest>): SharedAccountRequest {
     confirmedBy: [],
     declinedBy: [],
     isStopLate: false,
+    canCancel: false,
     canConfirm: false,
     canApprove: false,
     canSend: false,
