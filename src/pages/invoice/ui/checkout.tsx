@@ -113,16 +113,16 @@ function CheckoutOrder(properties: { invoiceId: string }): React.JSX.Element {
       </dl>
       <FrozenReveal addressReveal={invoice.addressReveal} />
       {invoice.status === "free" ? (
-        <>
-          <ContinuePayment invoiceId={properties.invoiceId} />
-          <CancelInvoice
-            invoiceId={properties.invoiceId}
-            payeeAccountAddress={invoice.accountAddress}
-            refresh={refresh}
-          />
-        </>
+        <ContinuePayment invoiceId={properties.invoiceId} />
       ) : (
         <PaymentInProgress status={invoice.status} />
+      )}
+      {invoice.status === "submitting" ? undefined : (
+        <CancelInvoice
+          invoiceId={properties.invoiceId}
+          payeeAccountAddress={invoice.accountAddress}
+          refresh={refresh}
+        />
       )}
     </>
   );
