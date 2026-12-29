@@ -60,6 +60,25 @@ export function requestsWaitingForMe(
   );
 }
 
+export function readyAfterMyApproval(
+  before: readonly SharedAccountView[],
+  after: readonly SharedAccountView[],
+): AccountRequest[] {
+  const promised = new Set(
+    requestsOf(before, ({ request }) => request.willApprove).map(
+      ({ request }) => request.id,
+    ),
+  );
+  return requestsOf(
+    after,
+    ({ request }) =>
+      promised.has(request.id) &&
+      !request.willApprove &&
+      request.canSend &&
+      request.sendingBy === undefined,
+  );
+}
+
 export function wasRemovedBy(
   { status, formerTeam, newTeam }: SharedAccountRequest,
   wallet: string,

@@ -7,6 +7,7 @@ import { assetMoney, isFundedNow, moneyIssue } from "./request-money";
 import {
   finishedRequestsOf,
   needsMe,
+  readyAfterMyApproval,
   requestsWaitingForMe,
   wasRemovedBy,
 } from "./waiting-requests";
@@ -199,5 +200,25 @@ describe("money of an account", () => {
     expect(moneyIssue(money, spendableAtOnce + STROOP)).toBe("mergeFirst");
     expect(moneyIssue(money, total)).toBe("mergeFirst");
     expect(moneyIssue(money, total + STROOP)).toBe("notEnough");
+  });
+});
+
+const seen = (patch: Partial<SharedAccountRequest>) => [
+  account({ requests: [request({ kind: "team-change", ...patch })] }),
+];
+
+describe("what is sent without another click", () => {
+  const promised = seen({ willApprove: true });
+  const ready = seen({ canSend: true });
+
+  it("is what became ready with my promised approval", () => {
+    expect(readyAfterMyApproval(promised, ready)).toHaveLength(1);
+  });
+
+  it("is nothing else", () => {
+    expect(readyAfterMyApproval(ready, ready)).toEqual([]);
+    expect(readyAfterMyApproval(promised, seen({}))).toEqual([]);
+    const taken = seen({ canSend: true, sendingBy: OTHER });
+    expect(readyAfterMyApproval(promised, taken)).toEqual([]);
   });
 });

@@ -15,7 +15,7 @@ import { isJoining } from "../lib/activity";
 import { usePeople } from "../model/use-people";
 import { FormerRequests } from "./activity-panel";
 import { ClosedAccount } from "./closed-account";
-import { Welcome } from "./gate";
+import { Loading, Welcome } from "./gate";
 import { Invitation } from "./invitation";
 import { ActionButton, BackBar, CopyValue } from "./primitives";
 import { TeamDifference } from "./team-difference";
@@ -147,11 +147,11 @@ export function AccountScreen(properties: {
   children: (account: SharedAccountView) => React.ReactNode;
 }): React.JSX.Element {
   const { accountId, requestId } = useParams();
-  const { accounts } = useSharedAccounts();
+  const { accounts, isFirstLook } = useSharedAccounts();
   const account = accounts.find(({ id }) => id === accountId);
   const { back, needsOpenAccount, children } = properties;
   if (!account) {
-    return <WrongWallet />;
+    return isFirstLook ? <Loading /> : <WrongWallet />;
   }
   if (account.status === "new") {
     return <Invitation account={account} />;

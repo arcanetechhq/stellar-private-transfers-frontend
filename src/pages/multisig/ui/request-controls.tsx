@@ -2,7 +2,11 @@ import React, { useState } from "react";
 import { ArrowUpRight, Check, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { SharedAccountRequest } from "@arcanetech/privacy-sdk-stellar";
-import { isFundedNow, myAddress } from "@/features/shared-accounts";
+import {
+  isFundedNow,
+  myAddress,
+  useSharedAccounts,
+} from "@/features/shared-accounts";
 import { isFormer, requestStage } from "../lib/activity";
 import {
   useDecision,
@@ -188,10 +192,11 @@ export function RequestControls({
   const { t: translate } = useTranslation("multisig");
   const decision = useDecision(account, request);
   const { labelOf, me } = usePeople(account);
+  const { sending } = useSharedAccounts();
   const { active } = decision;
   const asksWallet = active !== undefined && active !== "decline";
   const hint = asksWallet ? "hint.wallet" : hintOf({ account, request });
-  if (decision.active === "send") {
+  if (active === "send" || sending.includes(request.id)) {
     return <RequestProgress />;
   }
   if (request.status !== "open") {

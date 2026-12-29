@@ -53,7 +53,8 @@
 }
 .groups-decision.gd-status {
   display: grid;
-  align-items: center;
+  gap: 12px;
+  align-content: center;
   justify-items: center;
   min-height: 300px;
 }

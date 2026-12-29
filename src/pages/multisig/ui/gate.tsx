@@ -72,7 +72,7 @@ export function CreateLink(): React.JSX.Element {
   );
 }
 
-function Loading(): React.JSX.Element {
+export function Loading(): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   return (
     <>

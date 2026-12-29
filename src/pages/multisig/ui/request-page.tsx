@@ -5,6 +5,7 @@ import type { SharedAccountView } from "@arcanetech/privacy-sdk-stellar";
 import {
   markOutcomesSeen,
   sharedAccountPaths,
+  useSharedAccounts,
 } from "@/features/shared-accounts";
 import { isFormer } from "../lib/activity";
 import { changeOf } from "../lib/team-change";
@@ -16,6 +17,7 @@ import {
   ConfirmationRoster,
   PaymentMembers,
 } from "./request-members";
+import { Spinner } from "./primitives";
 import type { RequestProperties } from "./request-properties";
 import { RequestDates, RequestSide } from "./request-side";
 import { RequestStatus } from "./request-status";
@@ -101,6 +103,7 @@ function RequestContent({
 }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   const { requestId } = useParams();
+  const { isFirstLook } = useSharedAccounts();
   const request = account.requests.find(({ id }) => id === requestId);
   const isFinished = request !== undefined && request.status !== "open";
   useEffect(() => {
@@ -111,7 +114,10 @@ function RequestContent({
   if (!request) {
     return (
       <section className="groups-decision tre-panel ui-card gd-status">
-        <p role="status">{translate("requestMissing")}</p>
+        {isFirstLook ? <Spinner /> : undefined}
+        <p role="status">
+          {translate(isFirstLook ? "loading" : "requestMissing")}
+        </p>
       </section>
     );
   }
