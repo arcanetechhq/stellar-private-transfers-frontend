@@ -382,6 +382,10 @@ a.groups-choice {
   grid-template-columns: auto 1fr auto;
   align-items: center;
 }
+.groups-workspace .groups-choice {
+  font-size: 16px;
+  font-weight: 500;
+}
 .groups-choice svg:first-child {
   color: var(--accent);
 }
