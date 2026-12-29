@@ -146,6 +146,24 @@ function History(properties: {
   );
 }
 
+export function FormerRequests({
+  account,
+}: {
+  account: SharedAccountView;
+}): React.JSX.Element {
+  const { t: translate } = useTranslation("multisig");
+  return (
+    <section className="tre-list ui-card" aria-label={translate("history")}>
+      <div className="tre-tabs">
+        <h3>{translate("history")}</h3>
+      </div>
+      <div className="tre-activity-body">
+        <History account={account} hidden={false} />
+      </div>
+    </section>
+  );
+}
+
 export function ActivityPanel(properties: {
   account: SharedAccountView;
   hidden: boolean;

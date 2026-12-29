@@ -10,6 +10,7 @@ import { AccountSettings } from "./account-settings";
 import { ClosedNotice } from "./closed-account";
 import { PassInvitation } from "./pass-on";
 import { PolicyCard, RosterItem } from "./policy";
+import { RegistryKey, useRegistryKeys } from "./registry-keys";
 
 const ICON_SIZE = 17;
 
@@ -22,6 +23,7 @@ function Directory({
   const people = usePeople(account);
   const members = account.team?.members ?? [];
   const opened = members.filter(({ hasOpened }) => hasOpened).length;
+  const { keys, failed } = useRegistryKeys(members.map(({ address }) => address));
   return (
     <section className="tre-panel tre-directory ui-card">
       <div className="tre-roster">
@@ -38,6 +40,7 @@ function Directory({
               address={address}
               index={index}
               people={people}
+              details={<RegistryKey keys={keys} address={address} failed={failed} />}
             >
               <span
                 className="tre-membership"

@@ -17,6 +17,7 @@ export {
   useSharedAccountLink,
 } from "./model/use-received-text";
 export { passedLink, passedTextOf, readPassedFile } from "./lib/passed-text";
+export { describeAsset } from "./lib/describe-asset";
 export { sharedAccountPaths } from "./lib/shared-account-paths";
 export {
   sharedAccountErrorKey,
@@ -26,12 +27,15 @@ export {
   myAddress,
   needsMe,
   requestsWaitingForMe,
+  wasRemovedBy,
   type AccountRequest,
 } from "./lib/waiting-requests";
 export {
   assetMoney,
+  isFundedNow,
   moneyIssue,
   requestCost,
+  requestMoneyIssue,
   type AssetMoney,
   type MoneyIssue,
 } from "./lib/request-money";

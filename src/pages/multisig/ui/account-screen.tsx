@@ -2,7 +2,10 @@ import React from "react";
 import { EyeOff, LogOut, Vault, Wallet } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
-import type { SharedAccountView } from "@arcanetech/privacy-sdk-stellar";
+import type {
+  SharedAccountRequest,
+  SharedAccountView,
+} from "@arcanetech/privacy-sdk-stellar";
 import {
   runOnSharedAccounts,
   sharedAccountPaths,
@@ -10,10 +13,12 @@ import {
 } from "@/features/shared-accounts";
 import { isJoining } from "../lib/activity";
 import { usePeople } from "../model/use-people";
+import { FormerRequests } from "./activity-panel";
 import { ClosedAccount } from "./closed-account";
 import { Welcome } from "./gate";
 import { Invitation } from "./invitation";
 import { ActionButton, BackLink, CopyValue } from "./primitives";
+import { TeamDifference } from "./team-difference";
 
 const ICON_SIZE = 17;
 const SMALL_ICON_SIZE = 16;
@@ -46,18 +51,32 @@ function WrongWallet(): React.JSX.Element {
 
 function JoinTeam(properties: {
   account: SharedAccountView;
-  requestId: string;
+  request: SharedAccountRequest;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
-  const { account, requestId } = properties;
+  const { account, request } = properties;
+  const { nameOf, labelOf } = usePeople(account);
+  const { newTeam, formerTeam } = request;
   return (
     <Welcome
       title={translate("joinTitle", { name: account.name })}
       hint={translate("joinHint")}
+      details={
+      <div className="tre-stack groups-welcome-details ui-card">
+        {request.author ? (
+          <span className="tre-muted">
+            {translate("by")} · <bdi>{labelOf(request.author)}</bdi>
+          </span>
+        ) : undefined}
+        {newTeam ? (
+          <TeamDifference before={formerTeam} next={newTeam} nameOf={nameOf} />
+        ) : undefined}
+      </div>
+      }
     >
       <Link
         className="tre-primary"
-        to={sharedAccountPaths.request(account.id, requestId)}
+        to={sharedAccountPaths.request(account.id, request.id)}
       >
         {translate("reviewNow")}
       </Link>
@@ -75,10 +94,10 @@ function Outside({
   const { me } = usePeople();
   const waiting = account.requests.find(({ canConfirm }) => canConfirm);
   if (waiting) {
-    return <JoinTeam account={account} requestId={waiting.id} />;
+    return <JoinTeam account={account} request={waiting} />;
   }
   const key = isJoining(account, me) ? "joining" : "former";
-  return (
+  const welcome = (
     <Welcome
       title={translate(`${key}Title`, { name: account.name })}
       hint={translate(`${key}Hint`)}
@@ -103,14 +122,19 @@ function Outside({
       <AllAccounts />
     </Welcome>
   );
+  return key === "former" && account.requests.length > 0 ? (
+    <>
+      {welcome}
+      <FormerRequests account={account} />
+    </>
+  ) : (
+    welcome
+  );
 }
 
 function canOpen(account: SharedAccountView, requestId?: string): boolean {
   return (
-    account.isMember ||
-    account.requests.some(
-      ({ id, canConfirm }) => canConfirm && id === requestId,
-    )
+    account.isMember || account.requests.some(({ id }) => id === requestId)
   );
 }
 

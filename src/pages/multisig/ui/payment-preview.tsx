@@ -6,7 +6,8 @@ import { assetMoney } from "@/features/shared-accounts";
 import { shortenStellarAddress } from "@/shared/lib/shorten-stellar-address";
 import { PaymentTicket } from "@/shared/ui/payment-composer";
 import { formatAmount } from "../lib/format";
-import { draftAmount, type PaymentDraft } from "../lib/payment-draft";
+import { amountOf } from "../lib/payment-amount";
+import type { PaymentDraft } from "../lib/payment-draft";
 import { isAccountAddress } from "../lib/team-rules";
 import { useAccountAssets } from "../model/use-account-assets";
 import type { PaymentReview, PaymentState } from "../model/use-payment";
@@ -98,7 +99,7 @@ export function PaymentPreview(properties: {
         }
         amountLabel={translate("transferAmount")}
         assetId={asset.ticker}
-        formattedAmount={formatAmount(draftAmount(draft) ?? NO_STROOPS)}
+        formattedAmount={formatAmount(amountOf(draft.amount) ?? NO_STROOPS)}
       >
         <span className="tre-payee">{translate("recipient")}</span>
         <bdi title={isValid ? draft.recipient : undefined}>

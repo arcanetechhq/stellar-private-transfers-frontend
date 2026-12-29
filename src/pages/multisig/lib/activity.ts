@@ -18,17 +18,24 @@ export function openRequests(
     .toReversed();
 }
 
+export function closedTime({
+  receipt,
+  closedAt,
+}: SharedAccountRequest): number | undefined {
+  return receipt?.time ?? closedAt;
+}
+
 export function accountHistory(
   account: SharedAccountView,
   now: number,
 ): HistoryItem[] {
+  let last = 0;
   const requests = account.requests
-    .filter(({ status }) => status !== "open")
-    .map((request) => ({
-      kind: "request" as const,
-      request,
-      time: request.receipt?.time ?? Math.min(request.expiresAt, now),
-    }));
+    .filter(({ status }) => status !== "open" || !account.isMember)
+    .map((request) => {
+      last = Math.min(closedTime(request) ?? last, now);
+      return { kind: "request" as const, request, time: last };
+    });
   const deposits = account.deposits.map((deposit) => ({
     kind: "deposit" as const,
     deposit,
@@ -40,6 +47,7 @@ export function accountHistory(
 }
 
 export type RequestStage =
+  | "sending"
   | "ready"
   | "confirming"
   | "open"
@@ -54,6 +62,9 @@ export type RequestStage =
 export function requestStage(request: SharedAccountRequest): RequestStage {
   if (request.status !== "open") {
     return request.status;
+  }
+  if (request.sendingBy !== undefined) {
+    return "sending";
   }
   const isConfirmed =
     !request.newTeam ||
@@ -79,6 +90,10 @@ function teamToJoin(
 
 export function isJoining(account: SharedAccountView, wallet: string): boolean {
   return !account.isMember && teamToJoin(account, wallet) !== undefined;
+}
+
+export function isFormer(account: SharedAccountView, wallet: string): boolean {
+  return !account.isMember && teamToJoin(account, wallet) === undefined;
 }
 
 export function invitedTeam(

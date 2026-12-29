@@ -9,7 +9,7 @@ import {
   Vault,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link, Outlet } from "react-router";
+import { Link, Outlet, useLocation } from "react-router";
 import { useWalletPrivateAddress } from "@/entities/private-address";
 import {
   areSharedAccountsAvailable,
@@ -31,6 +31,7 @@ export function Welcome(properties: {
   title: string;
   hint: string;
   alert?: boolean;
+  details?: React.ReactNode;
   children?: React.ReactNode;
 }): React.JSX.Element {
   return (
@@ -55,6 +56,7 @@ export function Welcome(properties: {
       ) : (
         <p role="status">{properties.hint}</p>
       )}
+      {properties.details}
       <div className="groups-welcome-actions">{properties.children}</div>
     </section>
   );
@@ -160,6 +162,7 @@ function Unlock(): React.JSX.Element {
 function GateContent(): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   const { status, errorKey } = useSharedAccounts();
+  const { pathname } = useLocation();
   if (!areSharedAccountsAvailable()) {
     return (
       <Welcome title={translate("title")} hint={translate("notConfigured")} />
@@ -170,7 +173,7 @@ function GateContent(): React.JSX.Element {
       return <Unlock />;
     }
     case "loading": {
-      return <Loading />;
+      return pathname === sharedAccountPaths.create ? <Outlet /> : <Loading />;
     }
     case "failed": {
       return (

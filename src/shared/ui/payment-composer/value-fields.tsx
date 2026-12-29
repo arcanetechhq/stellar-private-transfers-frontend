@@ -30,12 +30,16 @@ type ValueFieldsProperties = {
   asset: string;
   onAsset: (value: string) => void;
   disabled: boolean;
+  keepsCommas?: boolean;
   amountTestId?: string;
   assetTestId?: string;
 };
 
 function AmountField(properties: ValueFieldsProperties): React.JSX.Element {
   const errorId = properties.amountId + "-error";
+  const change = (text: string) => {
+    properties.onAmount(properties.keepsCommas ? text : text.replace(",", "."));
+  };
   return (
     <div className="pl-field">
       <label htmlFor={properties.amountId}>{properties.amountLabel}</label>
@@ -47,9 +51,9 @@ function AmountField(properties: ValueFieldsProperties): React.JSX.Element {
           autoComplete="off"
           placeholder={properties.placeholder}
           value={properties.amount}
-          onChange={(event) =>
-            properties.onAmount(event.target.value.trim().replace(",", "."))
-          }
+          onChange={(event) => {
+            change(event.target.value.trim());
+          }}
           style={
             { "--characters": properties.amount.length } as React.CSSProperties
           }

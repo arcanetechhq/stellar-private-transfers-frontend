@@ -2,7 +2,7 @@ import type {
   SharedAccountDeposit,
   SharedAccountRequest,
 } from "@arcanetech/privacy-sdk-stellar";
-import type { HistoryItem } from "./activity";
+import { closedTime, type HistoryItem } from "./activity";
 
 export type CsvLabels = {
   asset: (contract: string) => string;
@@ -68,7 +68,7 @@ function requestCells(
 ): CsvCells {
   return {
     ...moneyCells(request, labels),
-    date: dateOf(request.receipt?.time),
+    date: dateOf(closedTime(request)),
     operation: labels.text(`kind.${request.kind}`),
     status: labels.text(`status.${request.status}`),
     author: request.author && labels.person(request.author),

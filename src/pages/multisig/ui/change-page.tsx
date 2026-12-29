@@ -10,7 +10,9 @@ import {
   currentTeam,
   firstChange,
   isFieldIssue,
+  needsEveryone,
   nextTeam,
+  removesMember,
   type ChangeDraft,
 } from "../lib/team-change";
 import { hasApprovedRequests } from "../lib/approved-requests";
@@ -197,14 +199,19 @@ function ChangeContent({
               : nameOf(address)
           }
         />
+        {needsEveryone(before, change) ? (
+          <Notice>
+            <p>{translate("everyoneWarning")}</p>
+          </Notice>
+        ) : undefined}
         <p className="tre-muted">{translate("otherRequestsStay")}</p>
-        {hasApprovedRequests(account) ? (
+        {removesMember(change) && hasApprovedRequests(account) ? (
           <Notice>
             <p>{translate("approvalsStayWarning")}</p>
           </Notice>
         ) : undefined}
         <p className="tre-muted">{translate("sameAddressHint")}</p>
-        {change.kind === "remove" || change.kind === "replace" ? (
+        {removesMember(change) ? (
           <Notice>
             <p>{translate("formerKeepsKey")}</p>
           </Notice>

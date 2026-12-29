@@ -3,6 +3,8 @@ import type {
   SharedAccountView,
 } from "@arcanetech/privacy-sdk-stellar";
 
+import { requestMoneyIssue } from "./request-money";
+
 export type AccountRequest = {
   account: SharedAccountView;
   request: SharedAccountRequest;
@@ -24,14 +26,18 @@ export function needsMe(
   account: SharedAccountView,
   request: SharedAccountRequest,
 ): boolean {
-  if (request.status !== "open") {
+  if (request.status !== "open" || request.sendingBy !== undefined) {
     return false;
   }
-  if (request.canSend || request.canConfirm) {
+  if (request.canConfirm) {
     return true;
   }
+  if (request.canSend) {
+    return requestMoneyIssue(account, request) !== "notEnough";
+  }
   const me = myAddress(account);
-  return request.canApprove && !(me && request.declinedBy.includes(me));
+  const isAnswered = request.willApprove || !request.canApprove;
+  return !isAnswered && !(me && request.declinedBy.includes(me));
 }
 
 function requestsOf(
@@ -54,13 +60,26 @@ export function requestsWaitingForMe(
   );
 }
 
+export function wasRemovedBy(
+  { status, formerTeam, newTeam }: SharedAccountRequest,
+  wallet: string,
+): boolean {
+  return (
+    status === "done" &&
+    newTeam !== undefined &&
+    !newTeam.members.includes(wallet) &&
+    formerTeam?.members.includes(wallet) === true
+  );
+}
+
 export function finishedRequestsOf(
   accounts: readonly SharedAccountView[],
-  author: string,
+  wallet: string,
 ): AccountRequest[] {
   return requestsOf(
     accounts,
     ({ request }) =>
-      request.author === author && FINISHED_STATUSES.has(request.status),
+      wasRemovedBy(request, wallet) ||
+      (request.author === wallet && FINISHED_STATUSES.has(request.status)),
   );
 }

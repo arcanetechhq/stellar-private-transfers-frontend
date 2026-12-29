@@ -9,18 +9,21 @@ import type {
 import {
   myAddress,
   needsMe,
+  requestMoneyIssue,
   sharedAccountPaths,
 } from "@/features/shared-accounts";
-import { requestStage } from "../lib/activity";
+import { closedTime, requestStage } from "../lib/activity";
 import { formatMoment } from "../lib/format";
 import { useAccountAssets } from "../model/use-account-assets";
 import { usePeople } from "../model/use-people";
+import { ChangeLine } from "./change-line";
 import { AssetIcon, Money } from "./primitives";
 
 const ICON_SIZE = 17;
 const CHEVRON_SIZE = 15;
 
 const STAGE_LOOK = {
+  sending: "executing",
   ready: "ready",
   confirming: "pending",
   open: "pending",
@@ -39,7 +42,8 @@ export function Progress(properties: {
   label?: "progress" | "confirmations";
 }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
-  const { approved, required, label = "progress" } = properties;
+  const { required, label = "progress" } = properties;
+  const approved = Math.min(properties.approved, required);
   return (
     <span className="tre-progress">
       {translate(label, { approved, required })}
@@ -52,22 +56,34 @@ export function Progress(properties: {
   );
 }
 
+function openLabel(
+  account: SharedAccountView,
+  request: SharedAccountRequest,
+): string {
+  const me = myAddress(account);
+  if (me === undefined) {
+    return request.newTeam ? "status.open" : "status.left";
+  }
+  if (request.approvedBy.includes(me)) {
+    return "approvalSent";
+  }
+  if (request.declinedBy.includes(me)) {
+    return "rejectionSent";
+  }
+  return needsMe(account, request) ? "yourTurn" : "status.open";
+}
+
 function statusLabel(
   account: SharedAccountView,
   request: SharedAccountRequest,
 ): string {
   const stage = requestStage(request);
-  if (stage !== "open") {
-    return `status.${stage}`;
+  if (stage === "open") {
+    return openLabel(account, request);
   }
-  const me = myAddress(account);
-  if (me && request.approvedBy.includes(me)) {
-    return "approvalSent";
-  }
-  if (me && request.declinedBy.includes(me)) {
-    return "rejectionSent";
-  }
-  return needsMe(account, request) ? "yourTurn" : "status.open";
+  const isShort =
+    stage === "ready" && requestMoneyIssue(account, request) === "notEnough";
+  return isShort ? "status.unfunded" : `status.${stage}`;
 }
 
 export function RequestStatus(properties: {
@@ -76,9 +92,14 @@ export function RequestStatus(properties: {
 }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   const { account, request } = properties;
+  const label = statusLabel(account, request);
+  const look = STAGE_LOOK[requestStage(request)];
   return (
-    <span className="tre-status" data-state={STAGE_LOOK[requestStage(request)]}>
-      {translate(statusLabel(account, request))}
+    <span
+      className="tre-status"
+      data-state={label === "status.unfunded" ? "pending" : look}
+    >
+      {translate(label)}
     </span>
   );
 }
@@ -152,6 +173,17 @@ function ProgressRow({
   );
 }
 
+function useEntryTime(request: SharedAccountRequest): string {
+  const { t: translate } = useTranslation("multisig");
+  if (request.status === "open") {
+    return translate("until", { time: formatMoment(request.expiresAt) });
+  }
+  const closed = closedTime(request);
+  return closed === undefined
+    ? translate("dateUnknown")
+    : formatMoment(closed);
+}
+
 export function RequestEntry(properties: {
   account: SharedAccountView;
   request: SharedAccountRequest;
@@ -162,10 +194,8 @@ export function RequestEntry(properties: {
   const { account, request, hidden, showAccount } = properties;
   const people = usePeople(account);
   const { recipient } = request;
-  const isOpen = request.status === "open";
-  const time = request.receipt
-    ? formatMoment(request.receipt.time)
-    : translate("until", { time: formatMoment(request.expiresAt) });
+  const isOpen = request.status === "open" && account.isMember;
+  const time = useEntryTime(request);
   return (
     <li>
       <Link
@@ -187,6 +217,7 @@ export function RequestEntry(properties: {
             <bdi>{people.labelOf(recipient)}</bdi>
           </span>
         ) : undefined}
+        <ChangeLine account={account} request={request} />
         <span className="tre-bar tre-destinations">
           <span>
             {request.author

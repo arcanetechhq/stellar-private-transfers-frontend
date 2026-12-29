@@ -3,11 +3,12 @@ import type {
   SharedAccountRequest,
   SharedAccountView,
 } from "@arcanetech/privacy-sdk-stellar";
-import { assetMoney, moneyIssue } from "./request-money";
+import { assetMoney, isFundedNow, moneyIssue } from "./request-money";
 import {
   finishedRequestsOf,
   needsMe,
   requestsWaitingForMe,
+  wasRemovedBy,
 } from "./waiting-requests";
 
 const ME = "me";
@@ -30,6 +31,7 @@ function request(patch: Partial<SharedAccountRequest>): SharedAccountRequest {
     canConfirm: false,
     canApprove: false,
     canSend: false,
+    willApprove: false,
     isUnsent: false,
     ...patch,
   };
@@ -87,6 +89,39 @@ describe("requests waiting for me", () => {
     expect(
       needsMe(account({}), request({ canApprove: true, status: "done" })),
     ).toBe(false);
+  });
+
+  it("does not wait while another member sends the request", () => {
+    expect(
+      needsMe(account({}), request({ canSend: true, sendingBy: OTHER })),
+    ).toBe(false);
+  });
+
+  it("does not wait for an approval that is added by itself", () => {
+    expect(
+      needsMe(account({}), request({ canApprove: true, willApprove: true })),
+    ).toBe(false);
+  });
+
+  it("waits for money before the execution", () => {
+    const summary = { asset: "XLM", amount: 5000n, waitsForClaim: false };
+    const costly = request({ canSend: true, summary: { ...summary, fee: 1n } });
+    expect(needsMe(account({}), costly)).toBe(false);
+    expect(isFundedNow(account({}), costly)).toBe(false);
+  });
+
+  it("tells a former member about the change that removed them", () => {
+    const formerTeam = { members: [ME, OTHER], threshold: 2 };
+    const removal = request({
+      kind: "team-change",
+      status: "done",
+      formerTeam,
+      newTeam: { members: [OTHER, "third"], threshold: 2 },
+    });
+    const outside = account({ isMember: false, requests: [removal] });
+    expect(wasRemovedBy(removal, ME)).toBe(true);
+    expect(wasRemovedBy(removal, OTHER)).toBe(false);
+    expect(finishedRequestsOf([outside], ME)).toHaveLength(1);
   });
 
   it("ignores accounts that were not added", () => {

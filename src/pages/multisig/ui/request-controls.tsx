@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { ArrowUpRight, Check, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { myAddress } from "@/features/shared-accounts";
-import { requestStage } from "../lib/activity";
+import { isFundedNow, myAddress } from "@/features/shared-accounts";
+import { isFormer, requestStage } from "../lib/activity";
 import {
   useDecision,
   type Decision,
@@ -65,10 +65,10 @@ function hintOf({ account, request }: RequestProperties): string {
   }
   const stage = requestStage(request);
   if (stage === "confirming") {
-    return "hint.waitConfirm";
+    return request.willApprove ? "hint.willApprove" : "hint.waitConfirm";
   }
   if (request.canSend) {
-    return "hint.send";
+    return isFundedNow(account, request) ? "hint.send" : "hint.notFunded";
   }
   if (me && request.approvedBy.includes(me)) {
     return "hint.signed";
@@ -84,11 +84,14 @@ function allowedDecisions(
   const hasAnswered =
     request.approvedBy.includes(me) || request.declinedBy.includes(me);
   const canDecline = !isAuthor && !hasAnswered;
+  if (request.sendingBy !== undefined) {
+    return [];
+  }
   const allowed: Record<DecisionKind, boolean> = {
     cancel: account.isMember && isAuthor,
     decline: account.isMember && canDecline,
     confirm: request.canConfirm,
-    approve: request.canApprove && !request.canSend,
+    approve: request.canApprove && !request.canSend && !request.willApprove,
     send: request.canSend,
   };
   return DECISION_ORDER.filter((kind) => allowed[kind]);
@@ -103,6 +106,9 @@ function Buttons({
   const [checked, setChecked] = useState(false);
   const { me } = usePeople();
   const { needsAttention } = decision;
+  const isStopped = (kind: DecisionKind) =>
+    (kind === "approve" && needsAttention && !checked) ||
+    (kind === "send" && !isFundedNow(account, request));
   return (
     <>
       {needsAttention ? (
@@ -122,11 +128,26 @@ function Buttons({
             run={() =>
               kind === "approve" ? decision.approve(checked) : decision[kind]()
             }
-            disabled={kind === "approve" && needsAttention && !checked}
+            disabled={isStopped(kind)}
           />
         ))}
       </div>
     </>
+  );
+}
+
+function SendingNow(properties: {
+  text: string;
+  errorKey: string | undefined;
+}): React.JSX.Element {
+  return (
+    <div className="gd-execution-progress">
+      <p role="status">{properties.text}</p>
+      <div className="gd-progress-segments" aria-hidden="true">
+        <span data-segment="current" />
+      </div>
+      <Issue issue={properties.errorKey} />
+    </div>
   );
 }
 
@@ -136,6 +157,7 @@ export function RequestControls({
 }: RequestProperties): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   const decision = useDecision(account, request);
+  const { labelOf, me } = usePeople(account);
   const { active } = decision;
   const asksWallet = active !== undefined && active !== "decline";
   const hint = asksWallet ? "hint.wallet" : hintOf({ account, request });
@@ -149,7 +171,25 @@ export function RequestControls({
       </p>
     );
   }
+  if (isFormer(account, me)) {
+    return (
+      <p role="status" className="tre-muted">
+        {translate("hint.former")}
+      </p>
+    );
+  }
   const { errorKey, needsAttention } = decision;
+  const { sendingBy } = request;
+  if (sendingBy !== undefined) {
+    return (
+      <SendingNow
+        text={translate(sendingBy === me ? "hint.sendingMe" : "hint.sending", {
+          name: labelOf(sendingBy),
+        })}
+        errorKey={errorKey}
+      />
+    );
+  }
   return (
     <div className="gd-controls" aria-busy={decision.busy}>
       <p role="status" className="tre-muted">

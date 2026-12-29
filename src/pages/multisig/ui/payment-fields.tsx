@@ -32,6 +32,7 @@ export function PaymentFields(properties: {
         amountLabel={translate("amount")}
         placeholder={translate("amountHint")}
         amount={draft.amount}
+        keepsCommas
         onAmount={(amount) => {
           edit({ amount });
         }}

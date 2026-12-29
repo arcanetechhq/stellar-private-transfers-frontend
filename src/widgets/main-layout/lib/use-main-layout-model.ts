@@ -20,7 +20,7 @@ export function useMainLayoutModel() {
   const { t: translate } = useTranslation(["navigation", "common"]);
   const dispatch = useAppDispatch();
   const location = useLocation();
-  const mainReference = useRef<HTMLElement>(null);
+  const workspaceReference = useRef<HTMLDivElement>(null);
   const publicKey = useAppSelector(selectWalletPublicKey);
 
   const pageHeader = useMemo(
@@ -29,8 +29,8 @@ export function useMainLayoutModel() {
   );
 
   useLayoutEffect(() => {
-    mainReference.current?.scrollTo(0, 0);
-  }, [location.pathname, location.search, location.key]);
+    workspaceReference.current?.scrollTo(0, 0);
+  }, [location.pathname]);
 
   const multisigNavigation = useMultisigNavigation();
   const navigation = useMemo(
@@ -88,7 +88,7 @@ export function useMainLayoutModel() {
   return {
     translate,
     location,
-    mainReference,
+    workspaceReference,
     pageHeader,
     navigation,
     bottomNavigation,

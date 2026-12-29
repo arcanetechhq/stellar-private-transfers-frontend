@@ -43,7 +43,7 @@ export function RequestSide({
 }: RequestProperties): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   const people = usePeople(account);
-  const { author, receipt } = request;
+  const { author, receipt, closedAt } = request;
   return (
     <div className="pl-customer">
       <Ticket account={account} request={request} />
@@ -68,6 +68,12 @@ export function RequestSide({
           <dt>{translate("expiry")}</dt>
           <dd>{formatMoment(request.expiresAt)}</dd>
         </div>
+        {closedAt !== undefined && !receipt ? (
+          <div>
+            <dt>{translate("closedAt")}</dt>
+            <dd>{formatMoment(closedAt)}</dd>
+          </div>
+        ) : undefined}
         {receipt ? (
           <>
             <div>

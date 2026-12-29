@@ -1,90 +1,29 @@
 import { describe, expect, it, jest } from "@jest/globals";
-import type {
-  SharedAccountRequest,
-  SharedAccountView,
-} from "@arcanetech/privacy-sdk-stellar";
-import {
-  accountHistory,
-  invitedTeam,
-  isJoining,
-  requestStage,
-} from "./activity";
+import type { SharedAccountRequest } from "@arcanetech/privacy-sdk-stellar";
 import { hasApprovedRequests } from "./approved-requests";
 import { accountWithSameName, nameMarkers } from "./similar-names";
-import { changeIssue, firstChange, nextTeam } from "./team-change";
+import {
+  account,
+  first,
+  members,
+  NEWCOMER,
+  request,
+  second,
+  third,
+} from "./spec-fixtures";
+import {
+  changeIssue,
+  firstChange,
+  needsEveryone,
+  nextTeam,
+} from "./team-change";
 import { addressIssue, isValidName, namesOf, teamIssue } from "./team-rules";
 
 jest.mock("@/shared/lib/stellar/is-valid-stellar-public-address", () => ({
   isValidStellarPublicAddress: (value: string) => /^[GM]_[A-Z]+$/u.test(value),
 }));
 
-const NEWCOMER = "G_NEWCOMER";
-const first = "G_FIRST";
-const second = "G_SECOND";
-const third = "G_THIRD";
-const members = [first, second, third];
-const newTeam = { members: [...members, NEWCOMER], threshold: 2 };
-
 const TOO_LONG = 41;
-const NOW = 1000;
-const EXECUTED_AT = 300;
-const DEPOSITED_AT = 200;
-
-function request(patch: Partial<SharedAccountRequest>): SharedAccountRequest {
-  return {
-    id: "1",
-    kind: "payment",
-    status: "open",
-    author: first,
-    expiresAt: 5000,
-    summary: {
-      asset: "XLM",
-      amount: 15_000_000n,
-      recipient: NEWCOMER,
-      waitsForClaim: false,
-      fee: 10n,
-    },
-    approvedBy: [],
-    approvalsNeeded: 2,
-    confirmedBy: [],
-    declinedBy: [],
-    canConfirm: false,
-    canApprove: false,
-    canSend: false,
-    isUnsent: false,
-    ...patch,
-  };
-}
-
-function account(patch: Partial<SharedAccountView> = {}): SharedAccountView {
-  return {
-    id: "a",
-    address: NEWCOMER,
-    name: "Team",
-    teamName: "Team",
-    names: {},
-    status: "added",
-    isMember: true,
-    isUpToDate: true,
-    oldCopy: undefined,
-    isClosed: false,
-    team: {
-      members: members.map((address) => ({
-        address,
-        isMe: address === first,
-        hasOpened: true,
-      })),
-      threshold: 2,
-    },
-    balances: [],
-    unreadablePayments: 0,
-    unsentInvitations: 0,
-    canExportInvitation: false,
-    requests: [],
-    deposits: [],
-    ...patch,
-  };
-}
 
 const isWarned = (patch: Partial<SharedAccountRequest>) =>
   hasApprovedRequests(account({ requests: [request(patch)] }));
@@ -160,6 +99,17 @@ describe("team change", () => {
     ).toEqual({ members, threshold: 3 });
   });
 
+  it("warns when every member of the next team must approve", () => {
+    const incoming = { address: NEWCOMER, name: "" };
+    const all = { members, threshold: 3 };
+    const removal = { ...change, kind: "remove" as const, selected: second };
+    expect(needsEveryone(before, removal)).toBe(true);
+    expect(needsEveryone(all, { ...change, incoming })).toBe(false);
+    expect(
+      needsEveryone(all, { ...change, kind: "replace", selected: second }),
+    ).toBe(true);
+  });
+
   it("finds mistakes before a request is made", () => {
     expect(changeIssue(account(), change)).toBe("invalidAddress");
     expect(changeIssue(account(), { ...change, kind: "threshold" })).toBe(
@@ -195,73 +145,5 @@ describe("look-alike accounts", () => {
     ]);
     expect([...markers.keys()]).toEqual(["a", "b"]);
     expect(new Set(markers.values()).size).toBe(2);
-  });
-});
-
-describe("activity", () => {
-  it("shows confirmations before approvals", () => {
-    const newTeam = { members, threshold: 2 };
-    expect(requestStage(request({ newTeam, confirmedBy: [first] }))).toBe(
-      "confirming",
-    );
-    expect(requestStage(request({ newTeam, confirmedBy: members }))).toBe(
-      "open",
-    );
-    expect(requestStage(request({ approvedBy: [first, second] }))).toBe(
-      "ready",
-    );
-    expect(requestStage(request({ status: "expired" }))).toBe("expired");
-    expect(requestStage(request({ status: "closed" }))).toBe("closed");
-  });
-
-  it("sorts closed requests and deposits by time", () => {
-    const items = accountHistory(
-      account({
-        requests: [
-          request({
-            id: "1",
-            status: "done",
-            receipt: { time: EXECUTED_AT, txHash: "x" },
-          }),
-          request({ id: "2" }),
-          request({ id: "3", status: "cancelled", expiresAt: 9000 }),
-        ],
-        deposits: [
-          {
-            asset: "XLM",
-            amount: 1n,
-            receipt: { time: DEPOSITED_AT, txHash: "y" },
-          },
-          { asset: "XLM", amount: 1n },
-        ],
-      }),
-      NOW,
-    );
-    expect(items.map(({ time }) => time)).toEqual([
-      NOW,
-      EXECUTED_AT,
-      DEPOSITED_AT,
-      0,
-    ]);
-  });
-
-  it("shows a newcomer the team they are asked to join", () => {
-    const outside = account({
-      isMember: false,
-      team: undefined,
-      requests: [request({ newTeam })],
-    });
-    expect(invitedTeam(outside, NEWCOMER)).toEqual(newTeam);
-    expect(invitedTeam(outside, "G_OTHER")).toBeUndefined();
-  });
-
-  it("tells a future member from a former one", () => {
-    const outside = account({ isMember: false });
-    expect(isJoining(outside, NEWCOMER)).toBe(false);
-    expect(
-      isJoining({ ...outside, requests: [request({ newTeam })] }, NEWCOMER),
-    ).toBe(true);
-    const requests = [request({ newTeam, status: "done" })];
-    expect(isJoining({ ...outside, requests }, NEWCOMER)).toBe(false);
   });
 });

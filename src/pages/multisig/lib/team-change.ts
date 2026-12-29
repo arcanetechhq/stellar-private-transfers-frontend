@@ -94,6 +94,19 @@ export function changeIssue(
   return teamIssue(before, nextTeam(before, change));
 }
 
+export function needsEveryone(
+  before: TeamDraft,
+  change: ChangeDraft,
+): boolean {
+  const { members, threshold } = nextTeam(before, change);
+  const hasOwnWarning = change.kind === "threshold" || change.kind === "rename";
+  return !hasOwnWarning && threshold === members.length;
+}
+
+export function removesMember({ kind }: ChangeDraft): boolean {
+  return kind === "remove" || kind === "replace";
+}
+
 const FIELD_ISSUES = new Set(["invalidAddress", "duplicate", "invalidName"]);
 
 export function isFieldIssue(issue: string | undefined): boolean {

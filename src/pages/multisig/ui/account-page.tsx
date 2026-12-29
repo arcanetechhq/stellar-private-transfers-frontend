@@ -8,6 +8,7 @@ import {
   sharedAccountPaths,
   useSharedAccounts,
 } from "@/features/shared-accounts";
+import { hasMoney } from "../lib/closed-account";
 import { AccountScreen } from "./account-screen";
 import { ClosedNotice } from "./closed-account";
 import { AccountSelect } from "./account-select";
@@ -26,6 +27,7 @@ function Identity({
   account: SharedAccountView;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
+  const { syncedAt, errorKey } = useSharedAccounts();
   const members = account.team?.members ?? [];
   const opened = members.filter(({ hasOpened }) => hasOpened).length;
   return (
@@ -49,6 +51,9 @@ function Identity({
                 {translate("openedCount", { opened, total: members.length })}
               </span>
             ) : undefined}
+            {syncedAt === undefined && errorKey === undefined ? (
+              <span role="status">{translate("updating")}</span>
+            ) : undefined}
           </div>
         </div>
       </div>
@@ -68,7 +73,8 @@ function OldCopyNotice({
   account: SharedAccountView;
 }): React.JSX.Element | undefined {
   const { t: translate } = useTranslation("multisig");
-  return account.oldCopy ? (
+  const isNeeded = !account.isClosed || hasMoney(account);
+  return account.oldCopy && isNeeded ? (
     <Notice>
       <div className="tre-bar">
         <p>{translate(`oldCopy.${account.oldCopy}`)}</p>
@@ -110,7 +116,7 @@ function Warnings({
   account: SharedAccountView;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
-  const { errorKey } = useSharedAccounts();
+  const { errorKey, behind } = useSharedAccounts();
   const members = account.team?.members ?? [];
   const opened = members.filter(({ hasOpened }) => hasOpened).length;
   const required = account.team?.threshold ?? 0;
@@ -137,11 +143,11 @@ function Warnings({
           </div>
         </Notice>
       ) : undefined}
-      {account.isUpToDate ? undefined : (
+      {behind.includes(account.id) ? (
         <Notice>
           <p>{translate("behindHint")}</p>
         </Notice>
-      )}
+      ) : undefined}
       {opened < required && !account.isClosed ? (
         <Notice>
           <p>{translate("fewOpened", { opened, required })}</p>

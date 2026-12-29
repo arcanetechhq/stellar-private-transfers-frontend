@@ -69,9 +69,13 @@ export function useRegistryKeys(addresses: readonly string[]) {
 export function RegistryKey(properties: {
   keys: RegistryKeys | undefined;
   address: string;
-}): React.JSX.Element {
+  failed?: boolean;
+}): React.JSX.Element | undefined {
   const { t: translate } = useTranslation("multisig");
   const { keys, address } = properties;
+  if (properties.failed) {
+    return undefined;
+  }
   const key = keys?.get(address);
   if (key) {
     return (

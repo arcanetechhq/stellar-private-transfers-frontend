@@ -1,8 +1,12 @@
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it, jest } from "@jest/globals";
 import type { SharedAccountRequest } from "@arcanetech/privacy-sdk-stellar";
 import { formatAmount } from "./format";
 import { historyCsv } from "./history-csv";
 import { fileNameOf } from "./save-file";
+
+jest.mock("@/shared/lib/stellar/is-valid-stellar-public-address", () => ({
+  isValidStellarPublicAddress: (value: string) => /^[GM]_[A-Z]+$/u.test(value),
+}));
 
 const CSV_COLUMNS = 10;
 const LARGE_AMOUNT = 12_345_678_900_000_001n;
@@ -31,6 +35,8 @@ function request(patch: Partial<SharedAccountRequest>): SharedAccountRequest {
     canConfirm: false,
     canApprove: false,
     canSend: false,
+    willApprove: false,
+    isUnsent: false,
     ...patch,
   };
 }

@@ -30,6 +30,34 @@ function SameNameWarning({
   ) : undefined;
 }
 
+function InvitedBy({
+  account,
+}: {
+  account: SharedAccountView;
+}): React.JSX.Element | undefined {
+  const { t: translate } = useTranslation("multisig");
+  const { nameOf } = usePeople(account);
+  const { invitedBy } = account;
+  if (!invitedBy) {
+    return undefined;
+  }
+  const name = nameOf(invitedBy);
+  return (
+    <div>
+      <span className="tre-muted">
+        {translate("invitedBy")}
+        {name ? (
+          <>
+            {" "}
+            · <bdi>{name}</bdi>
+          </>
+        ) : undefined}
+      </span>
+      <CopyValue value={invitedBy} />
+    </div>
+  );
+}
+
 function Team({
   account,
 }: {
@@ -98,6 +126,7 @@ export function Invitation({
           </strong>
         ) : undefined}
       </div>
+      <InvitedBy account={account} />
       <SameNameWarning account={account} />
       <ClosedNotice account={account} />
       {account.isClosed ? undefined : (

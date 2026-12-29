@@ -47,6 +47,28 @@ export function assetMoney(
   };
 }
 
+export function requestMoneyIssue(
+  account: SharedAccountView,
+  request: SharedAccountRequest,
+): MoneyIssue | undefined {
+  const { asset } = request.summary;
+  const isPayout = request.kind === "payment" || request.kind === "withdrawal";
+  return asset && isPayout && account.isMember
+    ? moneyIssue(
+        assetMoney(account, { asset, except: request.id }),
+        requestCost(request),
+      )
+    : undefined;
+}
+
+export function isFundedNow(
+  account: SharedAccountView,
+  request: SharedAccountRequest,
+): boolean {
+  const issue = requestMoneyIssue(account, request);
+  return issue !== "notEnough" && issue !== "mergeFirst";
+}
+
 export type MoneyIssue = "notEnough" | "notEnoughWithOthers" | "mergeFirst";
 
 export function moneyIssue(

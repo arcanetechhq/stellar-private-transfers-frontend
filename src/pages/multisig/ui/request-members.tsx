@@ -1,5 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { requestStage } from "../lib/activity";
 import { usePeople } from "../model/use-people";
 import { RosterItem, Vote, type VoteState } from "./policy";
 import { Progress } from "./request-entry";
@@ -31,6 +32,12 @@ export function VoteRoster({
 }: RequestProperties): React.JSX.Element | undefined {
   const { t: translate } = useTranslation("multisig");
   const people = usePeople(account);
+  const isConfirming = requestStage(request) === "confirming";
+  const textOf = (address: string) => {
+    const vote = voteOf({ request }, address);
+    const isAuthor = isConfirming && request.author === address;
+    return isAuthor && vote === "waiting" ? "proposed" : VOTE_TEXT[vote];
+  };
   const current = (account.team?.members ?? []).map(({ address }) => address);
   const voters =
     request.status === "open"
@@ -45,7 +52,7 @@ export function VoteRoster({
         <h3>{translate("approvals")}</h3>
         {request.approvalsNeeded > 0 ? (
           <Progress
-            approved={request.approvedBy.length}
+            approved={request.approvedBy.length + (request.willApprove ? 1 : 0)}
             required={request.approvalsNeeded}
           />
         ) : undefined}
@@ -60,7 +67,7 @@ export function VoteRoster({
               index={index}
               people={people}
             >
-              <Vote state={vote}>{translate(VOTE_TEXT[vote])}</Vote>
+              <Vote state={vote}>{translate(textOf(address))}</Vote>
             </RosterItem>
           );
         })}

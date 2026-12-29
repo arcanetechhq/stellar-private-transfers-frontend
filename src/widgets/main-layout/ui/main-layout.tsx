@@ -85,7 +85,7 @@ function MainLayoutBody() {
               />
             )}
 
-            <div className="workspace">
+            <div className="workspace" ref={model.workspaceReference}>
               <MainLayoutHeader
                 translate={model.translate}
                 pageHeader={model.pageHeader}
@@ -99,7 +99,7 @@ function MainLayoutBody() {
                 setWalletOpen={model.setWalletOpen}
               />
 
-              <main ref={model.mainReference}>
+              <main>
                 <Outlet
                   key={`${model.location.pathname}:${model.location.key}`}
                 />

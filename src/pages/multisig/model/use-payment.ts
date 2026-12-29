@@ -10,9 +10,9 @@ import {
   checkPublicRecipient,
   type RecipientNotice,
 } from "../lib/check-recipient";
+import { amountOf } from "../lib/payment-amount";
 import {
   checkMoney,
-  draftAmount,
   draftIssue,
   type PaymentCheck,
   type PaymentDraft,
@@ -49,7 +49,7 @@ function useReview(source: Source) {
   const { me } = usePeople();
   return async (draft: PaymentDraft): Promise<PaymentReview> => {
     const { asset, recipient } = draft;
-    const amount = draftAmount(draft) ?? NO_STROOPS;
+    const amount = amountOf(draft.amount) ?? NO_STROOPS;
     const [fee, notice] = await Promise.all([
       quoteConfiguredFee({ asset, amount, kind }),
       kind === "payment"

@@ -310,7 +310,29 @@
   gap: 16px;
   align-items: start;
 }
-.groups-home .tre-tabs h3 {
+.groups-home {
+  grid-auto-flow: dense;
+}
+.groups-invitations {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 16px;
+}
+.groups-welcome-details {
+  width: min(100%, 520px);
+  margin-top: 20px;
+  padding: 18px;
+  text-align: left;
+}
+.groups-welcome:has(+ .tre-list) {
+  min-height: 0;
+  padding-bottom: 32px;
+}
+.groups-my-key {
+  margin-top: 12px;
+}
+.groups-home .tre-tabs h3,
+.tre-list > .tre-tabs h3 {
   margin: 0;
   padding: 12px 0;
   font-size: 15px;

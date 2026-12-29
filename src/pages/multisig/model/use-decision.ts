@@ -4,6 +4,7 @@ import type {
   SharedAccountsService,
   SharedAccountView,
 } from "@arcanetech/privacy-sdk-stellar";
+import { isFundedNow } from "@/features/shared-accounts";
 import { useAction } from "./use-action";
 
 export type DecisionKind =
@@ -13,16 +14,27 @@ export type DecisionKind =
   | "cancel"
   | "send";
 
+function canStart(
+  account: SharedAccountView,
+  request: SharedAccountRequest,
+): boolean {
+  return (
+    request.canSend &&
+    request.sendingBy === undefined &&
+    isFundedNow(account, request)
+  );
+}
+
 async function isReadyToSend(
   service: SharedAccountsService,
   target: { accountId: string; requestId: string },
 ): Promise<boolean> {
   const accounts = await service.list();
-  return accounts
-    .filter(({ id }) => id === target.accountId)
-    .some(({ requests }) =>
-      requests.some(({ id, canSend }) => canSend && id === target.requestId),
-    );
+  const account = accounts.find(({ id }) => id === target.accountId);
+  const request = account?.requests.find(({ id }) => id === target.requestId);
+  return (
+    account !== undefined && request !== undefined && canStart(account, request)
+  );
 }
 
 export function useDecision(

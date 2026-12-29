@@ -5,7 +5,7 @@ import {
   type AssetMoney,
   type MoneyIssue,
 } from "@/features/shared-accounts";
-import { amountInputToStroops, NO_STROOPS } from "@/shared/lib/stellar/stroops";
+import { amountOf } from "./payment-amount";
 import { isAccountAddress } from "./team-rules";
 
 export type PaymentKind = "payment" | "withdrawal";
@@ -16,16 +16,6 @@ export type PaymentDraft = {
   recipient: string;
   days: number;
 };
-
-const AMOUNT = /^\d{1,12}(?:\.\d{1,7})?$/u;
-
-export function draftAmount(draft: PaymentDraft): bigint | undefined {
-  if (!AMOUNT.test(draft.amount)) {
-    return undefined;
-  }
-  const amount = amountInputToStroops(draft.amount);
-  return amount && amount > NO_STROOPS ? amount : undefined;
-}
 
 export type DraftIssue =
   | "invalidAmount"
@@ -40,7 +30,7 @@ export function draftIssue(
   if (!draft.asset) {
     return "chooseAsset";
   }
-  if (draftAmount(draft) === undefined) {
+  if (amountOf(draft.amount) === undefined) {
     return "invalidAmount";
   }
   if (!isAccountAddress(draft.recipient)) {

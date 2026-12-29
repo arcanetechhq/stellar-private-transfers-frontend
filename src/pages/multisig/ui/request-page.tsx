@@ -6,7 +6,7 @@ import {
   markOutcomesSeen,
   sharedAccountPaths,
 } from "@/features/shared-accounts";
-import { currentTeam } from "../lib/team-change";
+import { isFormer } from "../lib/activity";
 import { AccountScreen } from "./account-screen";
 import { PassRequest } from "./pass-on";
 import { RequestControls } from "./request-controls";
@@ -24,24 +24,20 @@ function RequestPanel({
   request,
 }: RequestProperties): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
-  const { newTeam, kind, status } = request;
-  const { nameOf } = usePeople(account);
-  const isOpen = status === "open";
+  const { newTeam, kind, status, formerTeam } = request;
+  const { nameOf, me } = usePeople(account);
+  const isOpen = status === "open" && !isFormer(account, me);
   return (
     <div className="tre-stack tre-panel ui-card">
       <div className="tre-bar">
         <h2>{translate(`kind.${kind}`)}</h2>
         <RequestStatus account={account} request={request} />
       </div>
-      {newTeam && isOpen && account.team ? (
-        <TeamDifference
-          before={currentTeam(account)}
-          next={newTeam}
-          nameOf={nameOf}
-        />
+      {newTeam ? (
+        <TeamDifference before={formerTeam} next={newTeam} nameOf={nameOf} />
       ) : undefined}
       <RequestTerms account={account} request={request} />
-      {isOpen ? (
+      {isOpen && request.sendingBy === undefined ? (
         <RequestWarnings account={account} request={request} />
       ) : undefined}
       <VoteRoster account={account} request={request} />
@@ -49,7 +45,9 @@ function RequestPanel({
         <ConfirmationRoster account={account} request={request} />
       ) : undefined}
       <RequestControls account={account} request={request} />
-      <PassRequest account={account} request={request} />
+      {isOpen || request.isUnsent ? (
+        <PassRequest account={account} request={request} />
+      ) : undefined}
     </div>
   );
 }

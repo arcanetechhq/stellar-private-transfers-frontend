@@ -15,11 +15,13 @@ import {
   sharedAccountPaths,
   useSharedAccountNews,
   useSharedAccounts,
+  type AccountRequest,
 } from "@/features/shared-accounts";
 import { closedHintKey } from "../lib/closed-account";
 import { nameMarkers } from "../lib/similar-names";
 import { CreateLink, Welcome } from "./gate";
 import { Invitation } from "./invitation";
+import { MyKey } from "./my-key";
 import { ExchangeNotice } from "./pass-on";
 import { ActionButton, Issue } from "./primitives";
 import { RequestEntry } from "./request-entry";
@@ -39,10 +41,29 @@ function OpenLink(): React.JSX.Element {
   );
 }
 
+function RequestList({
+  items,
+}: {
+  items: readonly AccountRequest[];
+}): React.JSX.Element {
+  return (
+    <ul>
+      {items.map(({ account, request }) => (
+        <RequestEntry
+          key={request.id}
+          account={account}
+          request={request}
+          hidden={false}
+          showAccount
+        />
+      ))}
+    </ul>
+  );
+}
+
 function WaitingRequests(): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   const { waiting, outcomes } = useSharedAccountNews();
-  const items = [...waiting, ...outcomes];
   return (
     <section
       className="tre-list ui-card"
@@ -53,23 +74,19 @@ function WaitingRequests(): React.JSX.Element {
         <small>{waiting.length}</small>
       </div>
       <div className="tre-activity-body">
-        {items.length === 0 ? (
+        {waiting.length + outcomes.length === 0 ? (
           <div className="tre-empty">
             <Inbox size={EMPTY_ICON_SIZE} strokeWidth={1.4} />
             <p>{translate("nothingWaits")}</p>
           </div>
         ) : undefined}
-        <ul>
-          {items.map(({ account, request }) => (
-            <RequestEntry
-              key={request.id}
-              account={account}
-              request={request}
-              hidden={false}
-              showAccount
-            />
-          ))}
-        </ul>
+        <RequestList items={waiting} />
+        {outcomes.length > 0 ? (
+          <h4 className="groups-activity-note tre-destinations">
+            {translate("results")} · {outcomes.length}
+          </h4>
+        ) : undefined}
+        <RequestList items={outcomes} />
       </div>
     </section>
   );
@@ -175,9 +192,24 @@ function HiddenAccounts({
   );
 }
 
+function Invitations({
+  accounts,
+}: {
+  accounts: readonly SharedAccountView[];
+}): React.JSX.Element | undefined {
+  return accounts.length > 0 ? (
+    <div className="groups-invitations">
+      {accounts.map((account) => (
+        <Invitation key={account.id} account={account} />
+      ))}
+    </div>
+  ) : undefined;
+}
+
 export function MultisigHomePage(): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   const { accounts, errorKey } = useSharedAccounts();
+  const { waiting } = useSharedAccountNews();
   const added = accounts.filter(({ status }) => status === "added");
   const invitations = accounts.filter(({ status }) => status === "new");
   const hidden = accounts.filter(({ status }) => status === "hidden");
@@ -189,6 +221,7 @@ export function MultisigHomePage(): React.JSX.Element {
           <OpenLink />
         </Welcome>
         <HiddenAccounts accounts={hidden} />
+        <MyKey />
       </>
     );
   }
@@ -211,16 +244,14 @@ export function MultisigHomePage(): React.JSX.Element {
       </div>
       <Issue issue={errorKey} />
       <ExchangeNotice />
-      {invitations.map((account) => (
-        <Invitation key={account.id} account={account} />
-      ))}
-      {added.length > 0 ? (
-        <div className="groups-home">
-          <WaitingRequests />
-          <Accounts accounts={added} />
-        </div>
-      ) : undefined}
+      <div className="groups-home">
+        {waiting.length === 0 ? <Invitations accounts={invitations} /> : undefined}
+        {added.length > 0 ? <WaitingRequests /> : undefined}
+        {waiting.length > 0 ? <Invitations accounts={invitations} /> : undefined}
+        {added.length > 0 ? <Accounts accounts={added} /> : undefined}
+      </div>
       <HiddenAccounts accounts={hidden} />
+      <MyKey />
     </>
   );
 }

@@ -26,6 +26,8 @@
 }
 .gd-elapsed {
   display: inline-flex;
+  flex: none;
+  white-space: nowrap;
   align-items: center;
   gap: 5px;
   color: var(--text-muted);
