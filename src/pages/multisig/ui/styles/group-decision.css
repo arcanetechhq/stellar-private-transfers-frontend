@@ -1,0 +1,67 @@
+.groups-decision .tre-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  position: relative;
+}
+.groups-decision .tre-copy bdi {
+  max-width: 100%;
+  word-break: break-all;
+}
+.groups-decision .tre-copy small {
+  position: absolute;
+  right: 0;
+  bottom: -14px;
+  line-height: 15px;
+}
+.groups-decision .gd-terms,
+.groups-decision .gd-meta {
+  gap: 14px;
+}
+.groups-decision .gd-members ol[tabindex] {
+  max-height: 285px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.groups-decision .gd-members li {
+  padding-block: 13px;
+}
+.groups-decision .gd-members ol:not([tabindex]) li:last-child {
+  padding-bottom: 0;
+}
+.groups-decision .gd-controls {
+  display: grid;
+  gap: 10px;
+}
+.groups-decision .gd-controls button:disabled {
+  cursor: default;
+}
+.groups-decision .gd-transaction dd {
+  min-height: 42px;
+}
+.groups-decision .tre-status[data-receipt="failed"] {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+.groups-decision #gd-message {
+  min-height: 3em;
+}
+.groups-decision #gd-message[role="alert"] {
+  color: var(--danger);
+}
+.groups-decision #gd-message[data-outcome="confirmed"] {
+  color: var(--positive);
+}
+.groups-decision.gd-status {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  min-height: 300px;
+}
+@container treasury (max-width: 480px) {
+  .groups-decision #gd-message {
+    min-height: 4.5em;
+  }
+  .groups-decision .gd-transaction dd {
+    min-height: 60px;
+  }
+}

@@ -26,6 +26,19 @@ import {
   SettingsGeneral,
   SettingsNotifications,
 } from "@/pages/settings";
+import {
+  MultisigAccountPage,
+  MultisigChangePage,
+  MultisigCreatePage,
+  MultisigHomePage,
+  MultisigLayout,
+  MultisigMembersPage,
+  MultisigOpenPage,
+  MultisigReceivePage,
+  MultisigRequestPage,
+  MultisigTransferPage,
+  MultisigWithdrawPage,
+} from "@/pages/multisig";
 import { SettingsLayout } from "@/widgets/settings-layout";
 import { PublicPaymentLayout } from "./public-payment-layout";
 
@@ -54,6 +67,25 @@ export const router = createBrowserRouter([
       { path: "contacts", Component: Contacts },
       { path: "contacts/new", Component: AddContactPage },
       { path: "contacts/:contactId/edit", Component: EditContactPage },
+      {
+        path: "multisig",
+        Component: MultisigLayout,
+        children: [
+          { index: true, Component: MultisigHomePage },
+          { path: "new", Component: MultisigCreatePage },
+          { path: "open", Component: MultisigOpenPage },
+          { path: ":accountId", Component: MultisigAccountPage },
+          { path: ":accountId/members", Component: MultisigMembersPage },
+          { path: ":accountId/members/change", Component: MultisigChangePage },
+          { path: ":accountId/receive", Component: MultisigReceivePage },
+          { path: ":accountId/transfer", Component: MultisigTransferPage },
+          { path: ":accountId/withdraw", Component: MultisigWithdrawPage },
+          {
+            path: ":accountId/requests/:requestId",
+            Component: MultisigRequestPage,
+          },
+        ],
+      },
       { path: "about", Component: About },
       { path: "privacy-policy", Component: PrivacyPolicy },
       {

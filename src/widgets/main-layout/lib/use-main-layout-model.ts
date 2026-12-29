@@ -13,6 +13,7 @@ import { i18n } from "@/shared/config/i18n-instance";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { selectWalletPublicKey } from "@/entities/wallet";
 import type { MainLayoutNavItem } from "../ui/main-layout-sidebar";
+import { useMultisigNavigation } from "./use-multisig-navigation";
 import { resolveMainLayoutPageHeader } from "./resolve-main-layout-page-header";
 
 export function useMainLayoutModel() {
@@ -31,6 +32,7 @@ export function useMainLayoutModel() {
     mainReference.current?.scrollTo(0, 0);
   }, [location.pathname, location.search, location.key]);
 
+  const multisigNavigation = useMultisigNavigation();
   const navigation = useMemo(
     (): MainLayoutNavItem[] => [
       { name: translate("navigation:home"), icon: Home, href: "/" },
@@ -44,8 +46,9 @@ export function useMainLayoutModel() {
         icon: UserCircleIcon,
         href: "/contacts",
       },
+      ...multisigNavigation,
     ],
-    [translate],
+    [translate, multisigNavigation],
   );
 
   const bottomNavigation = useMemo((): MainLayoutNavItem[] => {

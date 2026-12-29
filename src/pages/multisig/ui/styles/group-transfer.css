@@ -1,0 +1,84 @@
+.groups-transfer .pl-form {
+  align-content: stretch;
+  grid-template-rows: auto 1fr auto auto auto;
+}
+.groups-transfer .gt-fields {
+  display: grid;
+  gap: 18px;
+  align-content: space-between;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 211px;
+  min-width: 0;
+}
+.groups-transfer .gt-fields .pl-value-row [role="alert"] {
+  display: none;
+}
+.groups-transfer .gt-terms .tre-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  position: relative;
+}
+.groups-transfer .gt-terms .tre-copy bdi {
+  max-width: 100%;
+  word-break: break-all;
+}
+.groups-transfer .gt-terms .tre-copy small {
+  position: absolute;
+  right: 0;
+  bottom: -15px;
+}
+.groups-transfer .tre-approval-policy > div {
+  min-height: 22px;
+}
+.groups-transfer .tre-approval-policy dt {
+  flex-shrink: 0;
+}
+.groups-transfer .tre-approval-policy time {
+  font-size: 13px;
+}
+.groups-transfer .tre-available > div {
+  min-height: 24px;
+}
+.groups-transfer .tre-available dd {
+  overflow-wrap: anywhere;
+}
+.groups-transfer .tre-available > div:nth-child(3) {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.groups-transfer .tre-actions {
+  flex-wrap: nowrap;
+}
+.groups-transfer .tre-actions .tre-primary {
+  min-height: 44px;
+  font-size: 15px;
+}
+.groups-transfer .pl-form :disabled {
+  cursor: default;
+}
+.groups-transfer #gt-message {
+  min-height: 40px;
+  line-height: 20px;
+}
+.groups-transfer #gt-message[role="alert"] {
+  color: var(--danger);
+}
+@media (prefers-reduced-motion: reduce) {
+}
+@container treasury (max-width: 920px) {
+  .groups-transfer #gt-message {
+    min-height: 60px;
+  }
+}
+@container treasury (max-width: 490px) {
+  .groups-transfer .gt-fields {
+    min-height: 295px;
+  }
+  .groups-transfer .tre-approval-policy > div:last-child {
+    min-height: 2lh;
+  }
+  .groups-transfer .tre-actions .tre-primary {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+}

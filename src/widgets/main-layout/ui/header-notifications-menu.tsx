@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import { Bell, BellOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { SharedAccountNotices } from "./shared-account-notices";
+import { useSharedAccountNews } from "@/features/shared-accounts";
 
 interface HeaderNotificationsMenuProperties {
   isOpen: boolean;
@@ -12,6 +14,8 @@ export function HeaderNotificationsMenu({
   onOpenChange,
 }: HeaderNotificationsMenuProperties) {
   const { t: translate } = useTranslation("common");
+  const { waiting, outcomes } = useSharedAccountNews();
+  const total = waiting.length + outcomes.length;
   const menuReference = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -55,6 +59,9 @@ export function HeaderNotificationsMenu({
         }}
       >
         <Bell size={18} strokeWidth={1.5} />
+        {total > 0 ? (
+          <span className="notification-menu__count">{total}</span>
+        ) : undefined}
       </button>
 
       {isOpen ? (
@@ -65,10 +72,18 @@ export function HeaderNotificationsMenu({
         >
           <h2 className="notification-menu__title">{translate("inbox")}</h2>
           <div className="notification-menu__divider" />
-          <div className="notification-menu__empty">
-            <BellOff size={40} strokeWidth={1.5} />
-            <p>{translate("noNotificationsYet")}</p>
-          </div>
+          {total > 0 ? (
+            <SharedAccountNotices
+              onOpen={() => {
+                onOpenChange(false);
+              }}
+            />
+          ) : (
+            <div className="notification-menu__empty">
+              <BellOff size={40} strokeWidth={1.5} />
+              <p>{translate("noNotificationsYet")}</p>
+            </div>
+          )}
         </div>
       ) : null}
     </div>

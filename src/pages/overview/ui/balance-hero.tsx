@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import "./balance-hero.css";
+import "@/shared/ui/balance-card/balance-card.css";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import {

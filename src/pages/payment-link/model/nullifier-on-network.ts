@@ -1,9 +1,11 @@
 export async function nullifierOnNetwork(input: {
   nullifier: string;
+  commitment: string;
   walletPublicKey: string;
   privKeyScalarHex: string | undefined;
   check: (query: {
     nullifier: string;
+    commitment: string;
     walletPublicKey: string;
     privKeyScalarHex: string;
   }) => Promise<{ spent: boolean }>;
@@ -15,6 +17,7 @@ export async function nullifierOnNetwork(input: {
   }
   const status = await input.check({
     nullifier: input.nullifier,
+    commitment: input.commitment,
     walletPublicKey,
     privKeyScalarHex: scalar,
   });

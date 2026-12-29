@@ -1,0 +1,51 @@
+.groups-receive {
+  --receive-qr: min(231px, 100cqw);
+  --receive-fields: 160px;
+  --receive-gap: 15px;
+}
+.groups-receive .tre-destination-details .tre-qr {
+  width: var(--receive-qr);
+  padding-block: 16px;
+}
+.groups-receive .tre-destination-details {
+  align-items: center;
+}
+.groups-receive-check {
+  grid-template-rows: auto 1fr auto;
+}
+.groups-receive-check .groups-receive-note {
+  align-self: center;
+  min-height: 122px;
+}
+.groups-receive-check [data-status="confirmed"] {
+  color: var(--positive);
+}
+.groups-receive-check
+  :is([data-status="invalid"], [data-status="unavailable"]) {
+  color: var(--danger);
+}
+.groups-receive-check .tre-secondary:disabled {
+  cursor: default;
+}
+.groups-receive-note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-content: center;
+  padding: 16px;
+  background: var(--surface-mid);
+  border-radius: var(--radius-4);
+}
+.groups-receive-note svg {
+  color: var(--accent);
+  margin-top: 1px;
+}
+.groups-receive-note p {
+  font-size: 13px;
+  margin-top: 4px;
+}
+@container destination (max-width: 400px) {
+  .groups-receive .tre-destination-details {
+    gap: var(--receive-gap);
+  }
+}

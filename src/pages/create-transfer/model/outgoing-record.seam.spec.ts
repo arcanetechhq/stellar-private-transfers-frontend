@@ -44,6 +44,7 @@ describe("Seam: outgoing record on payment link create", () => {
       asset: "USDC",
       noteKind: "private note",
       nullifier: "9001",
+      commitment: SEALED.commitment,
     });
   });
 

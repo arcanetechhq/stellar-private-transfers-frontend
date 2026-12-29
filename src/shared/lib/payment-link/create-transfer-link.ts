@@ -43,7 +43,10 @@ type OutgoingTransfer = {
   outgoingRecords?: OutgoingRecordStore | undefined;
 };
 
-function rememberOutgoingRecord(input: OutgoingTransfer, linkId: string): void {
+function rememberOutgoingRecord(
+  input: OutgoingTransfer,
+  created: { linkId: string; commitment: string },
+): void {
   if (
     !input.outgoingRecords ||
     !input.amount ||
@@ -54,7 +57,7 @@ function rememberOutgoingRecord(input: OutgoingTransfer, linkId: string): void {
   }
   try {
     input.outgoingRecords.remember({
-      linkId,
+      ...created,
       accountAddress: input.accountAddress,
       amount: input.amount,
       asset: input.asset,
@@ -80,6 +83,6 @@ export async function createPrivateTransferLink(
     accountAddress: input.accountAddress,
     ...sealed,
   });
-  rememberOutgoingRecord(input, linkId);
+  rememberOutgoingRecord(input, { linkId, commitment: sealed.commitment });
   return paymentLinkToPassOn({ origin: input.appOrigin, linkId });
 }

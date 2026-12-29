@@ -5,6 +5,7 @@ export type OutgoingRecord = {
   asset: string;
   noteKind: string;
   nullifier: string;
+  commitment?: string;
 };
 
 export type OutgoingRecordStore = {
