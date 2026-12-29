@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { ArrowUpRight, Check, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import type { SharedAccountRequest } from "@arcanetech/privacy-sdk-stellar";
 import { isFundedNow, myAddress } from "@/features/shared-accounts";
 import { isFormer, requestStage } from "../lib/activity";
 import {
@@ -136,6 +137,13 @@ function Buttons({
   );
 }
 
+function sendingHint(request: SharedAccountRequest, me: string): string {
+  if (request.isStopLate) {
+    return "hint.stopLate";
+  }
+  return request.sendingBy === me ? "hint.sendingMe" : "hint.sending";
+}
+
 function SendingNow(properties: {
   text: string;
   errorKey: string | undefined;
@@ -183,7 +191,7 @@ export function RequestControls({
   if (sendingBy !== undefined) {
     return (
       <SendingNow
-        text={translate(sendingBy === me ? "hint.sendingMe" : "hint.sending", {
+        text={translate(sendingHint(request, me), {
           name: labelOf(sendingBy),
         })}
         errorKey={errorKey}

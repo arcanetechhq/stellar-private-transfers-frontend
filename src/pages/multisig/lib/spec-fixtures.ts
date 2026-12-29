@@ -29,6 +29,7 @@ export function request(
     approvalsNeeded: 2,
     confirmedBy: [],
     declinedBy: [],
+    isStopLate: false,
     canConfirm: false,
     canApprove: false,
     canSend: false,

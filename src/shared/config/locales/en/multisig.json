@@ -283,7 +283,8 @@
     "former": "You are not in this account any more, so later answers to this request aren’t shown here.",
     "signed": "You approved. The other members can approve in their queue.",
     "approve": "Check the recipient and the total. The last approval sends the payment at once.",
-    "approveTeam": "Check who joins and who leaves. The last approval applies the change at once."
+    "approveTeam": "Check who joins and who leaves. The last approval applies the change at once.",
+    "stopLate": "{{name}} was already sending this request when it was stopped. It may still go through. Wait for the result here."
   },
   "closed": {
     "done": "This request was executed.",
