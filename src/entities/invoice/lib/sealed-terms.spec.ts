@@ -1,7 +1,8 @@
 import { hashTerms, openTerms, sealTerms } from "./sealed-terms";
 
 const SALT_BYTES = 32;
-const TERMS = { amount: "40.5", description: "Coffee" };
+const PARTIES = { accountAddress: "GPAYEE", asset: "CASSET" };
+const TERMS = { ...PARTIES, amount: "40.5", description: "Coffee" };
 
 describe("sealed terms", () => {
   // NOTE: The server has the same vector. Both sides must hash an amount in the same way.
@@ -31,8 +32,21 @@ describe("sealed terms", () => {
     const { key, sealed } = await sealTerms(TERMS);
     const flipped = sealed.sealedTerms.startsWith("A") ? "B" : "A";
     const sealedTerms = flipped + sealed.sealedTerms.slice(1);
-    await expect(openTerms({ ...sealed, sealedTerms }, key)).resolves.toBe(
-      undefined,
-    );
+    await expect(
+      openTerms({ ...PARTIES, ...sealed, sealedTerms }, key),
+    ).resolves.toBe(undefined);
+  });
+
+  it("opens only for the payee and the asset it was sealed for", async () => {
+    const { key, sealed } = await sealTerms(TERMS);
+    await expect(
+      openTerms({ ...PARTIES, ...sealed }, key),
+    ).resolves.toMatchObject({ amount: TERMS.amount });
+    await expect(
+      openTerms({ ...PARTIES, ...sealed, accountAddress: "GOTHER" }, key),
+    ).resolves.toBe(undefined);
+    await expect(
+      openTerms({ ...PARTIES, ...sealed, asset: "COTHER" }, key),
+    ).resolves.toBe(undefined);
   });
 });

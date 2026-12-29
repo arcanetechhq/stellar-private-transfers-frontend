@@ -93,7 +93,7 @@ export async function createInvoiceFlow(input: {
   }
 
   const time = input.now().toISOString();
-  const { key, sealed } = await sealTerms(draft);
+  const { key, sealed } = await sealTerms({ ...draft, accountAddress });
   const message = invoiceSealedProofMessage({
     accountAddress,
     asset: draft.asset,

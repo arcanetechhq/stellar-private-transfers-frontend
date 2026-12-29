@@ -122,6 +122,8 @@ const openSchema = z.object({
   description: z.string(),
 });
 const sealedSchema = z.object({
+  asset: z.string().min(1),
+  accountAddress: z.string().min(1),
   sealedTerms: z.string().min(1),
   amountHash: z.string().min(1),
   descriptionHash: z.string().min(1),

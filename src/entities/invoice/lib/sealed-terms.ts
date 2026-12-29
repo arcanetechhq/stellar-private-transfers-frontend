@@ -8,6 +8,7 @@ const HEX_RADIX = 16;
 const HEX_BYTE_LENGTH = 2;
 const AMOUNT_DOMAIN = "arcane-invoice-amount";
 const DESCRIPTION_DOMAIN = "arcane-invoice-description";
+const PARTIES_DOMAIN = "arcane-invoice-parties";
 const KEY_PATTERN = /^[\w-]{43}$/u;
 
 export const openedTermsSchema = z.object({
@@ -20,6 +21,7 @@ export const openedTermsSchema = z.object({
 export type OpenedTerms = z.infer<typeof openedTermsSchema>;
 export type TermHashes = { amountHash: string; descriptionHash: string };
 export type SealedTerms = TermHashes & { sealedTerms: string };
+export type InvoiceParties = { accountAddress: string; asset: string };
 
 function randomBytes(length: number): Uint8Array<ArrayBuffer> {
   return crypto.getRandomValues(new Uint8Array(length));
@@ -58,6 +60,18 @@ function importKey(bytes: Uint8Array<ArrayBuffer>): Promise<CryptoKey> {
   ]);
 }
 
+// NOTE: The payee and the asset are not secret, but the key in the link authenticates them. A server cannot move the terms to another account.
+function encryption(
+  iv: Uint8Array<ArrayBuffer>,
+  parties: InvoiceParties,
+): AesGcmParams {
+  const { accountAddress, asset } = parties;
+  const additionalData = new TextEncoder().encode(
+    JSON.stringify([PARTIES_DOMAIN, accountAddress, asset]),
+  );
+  return { name: ALGORITHM, iv, additionalData };
+}
+
 export function isInvoiceKey(key: string): boolean {
   return KEY_PATTERN.test(key);
 }
@@ -84,10 +98,9 @@ export async function termsMatchHashes(
   );
 }
 
-export async function sealTerms(input: {
-  amount: string;
-  description: string;
-}): Promise<{ key: string; sealed: SealedTerms }> {
+export async function sealTerms(
+  input: InvoiceParties & { amount: string; description: string },
+): Promise<{ key: string; sealed: SealedTerms }> {
   const terms: OpenedTerms = {
     amount: input.amount,
     description: input.description,
@@ -97,7 +110,7 @@ export async function sealTerms(input: {
   const key = randomBytes(KEY_BYTES);
   const iv = randomBytes(IV_BYTES);
   const ciphertext = await crypto.subtle.encrypt(
-    { name: ALGORITHM, iv },
+    encryption(iv, input),
     await importKey(key),
     new TextEncoder().encode(JSON.stringify(terms)),
   );
@@ -110,7 +123,7 @@ export async function sealTerms(input: {
 
 // NOTE: The payee signs the hashes and not the ciphertext. Terms with other hashes were never signed, so they do not open.
 export async function openTerms(
-  sealed: SealedTerms,
+  sealed: SealedTerms & InvoiceParties,
   key: string,
 ): Promise<OpenedTerms | undefined> {
   if (!isInvoiceKey(key)) {
@@ -119,7 +132,7 @@ export async function openTerms(
   try {
     const box = fromBase64Url(sealed.sealedTerms);
     const plain = await crypto.subtle.decrypt(
-      { name: ALGORITHM, iv: box.slice(0, IV_BYTES) },
+      encryption(box.slice(0, IV_BYTES), sealed),
       await importKey(fromBase64Url(key)),
       box.slice(IV_BYTES),
     );
