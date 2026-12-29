@@ -23,6 +23,7 @@ export type SharedAccountsState = {
   isExchangeReachable: boolean;
   errorKey: string | undefined;
   seenOutcomes: readonly string[];
+  hasSigned: boolean;
   sending: Readonly<Partial<Record<string, Sending>>>;
 };
 
@@ -36,6 +37,7 @@ const LOCKED: SharedAccountsState = {
   isExchangeReachable: true,
   errorKey: undefined,
   seenOutcomes: [],
+  hasSigned: false,
   sending: {},
 };
 
@@ -155,7 +157,13 @@ export async function openSharedAccounts(
   if (state.wallet === member.wallet && state.status !== "failed") {
     return;
   }
-  const current = connectSharedAccounts(member);
+  const current = connectSharedAccounts(member, {
+    onSigned: () => {
+      if (connection === current) {
+        update({ hasSigned: true });
+      }
+    },
+  });
   connection = current;
   connectedMember = member;
   update({
@@ -195,6 +203,9 @@ export async function runOnSharedAccounts<Result>(
   try {
     return await work(service);
   } finally {
+    if (connection === current) {
+      update({ hasSigned: false });
+    }
     const accounts = await service.list().catch(() => {});
     if (accounts && connection === current) {
       update({ accounts, isExchangeReachable: service.isExchangeReachable });

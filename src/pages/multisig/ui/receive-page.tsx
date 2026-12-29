@@ -58,6 +58,7 @@ function ReceiveAddress({ address }: { address: string }): React.JSX.Element {
         </label>
         <ActionButton
           className="tre-primary"
+          aria-label={translate(feedback ?? "copyAddress")}
           run={copyOrSelect}
           icon={
             result === "copied" ? (

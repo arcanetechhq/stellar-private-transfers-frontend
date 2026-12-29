@@ -18,6 +18,7 @@ import {
 import { hasApprovedRequests } from "../lib/approved-requests";
 import { namesOf } from "../lib/team-rules";
 import { useAction } from "../model/use-action";
+import { useWalletHint } from "../model/use-wallet-hint";
 import { usePeople } from "../model/use-people";
 import { AccountScreen } from "./account-screen";
 import { ChangeFields, ChooseKind } from "./change-fields";
@@ -139,7 +140,8 @@ function ChangeForm(properties: {
   const isRename = change.kind === "rename";
   const needsCheck = invites && issue === undefined;
   const shownIssue = touched ? issue : undefined;
-  const hint = busy ? "hint.wallet" : "changeHint";
+  const walletHint = useWalletHint();
+  const hint = busy ? walletHint : "changeHint";
   return (
     <section className="tre-panel tre-stack ui-card">
       <h2>{translate("manage")}</h2>

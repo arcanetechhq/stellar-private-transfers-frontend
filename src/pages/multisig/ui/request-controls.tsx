@@ -14,6 +14,7 @@ import {
   type DecisionKind,
 } from "../model/use-decision";
 import { usePeople } from "../model/use-people";
+import { useWalletHint } from "../model/use-wallet-hint";
 import { Confirmation, Issue, Notice, Spinner } from "./primitives";
 import { RequestProgress } from "./request-progress";
 import type { RequestProperties } from "./request-properties";
@@ -205,7 +206,8 @@ export function RequestControls({
   const { sending } = useSharedAccounts();
   const { active } = decision;
   const asksWallet = active !== undefined && active !== "decline";
-  const hint = asksWallet ? "hint.wallet" : hintOf({ account, request });
+  const walletHint = useWalletHint();
+  const hint = asksWallet ? walletHint : hintOf({ account, request });
   const progress = sending[request.id];
   if (progress) {
     return <RequestProgress sending={progress} request={request} />;

@@ -295,6 +295,7 @@
   "hint": {
     "confirm": "Confirm that you have access as a member of the new team. This doesn’t approve the change.",
     "wallet": "Confirm in your wallet. Check the action, the amount and the full address there.",
+    "saving": "Signed. Checking the network and saving your answer. Keep this tab open.",
     "waitConfirm": "Waiting for all members of the new team to confirm. Approvals start after that.",
     "send": "Approvals are complete. Any member can execute this request. Only its author can still cancel it.",
     "sending": "{{name}} is sending this request now. It can’t be rejected or cancelled any more.",
@@ -386,6 +387,7 @@
   "reference": "Proposal ID",
   "closedOn": "Closed on",
   "checkWallet": "Check your wallet",
+  "saving": "Saving…",
   "reviewInWallet": "Review in wallet",
   "transferHint": "Propose a payment from this treasury for member approval.",
   "withdrawHint": "Send to an ordinary Stellar address.",

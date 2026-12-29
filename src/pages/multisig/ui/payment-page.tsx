@@ -12,6 +12,7 @@ import {
   type PaymentReview,
   type PaymentState,
 } from "../model/use-payment";
+import { useWalletHint } from "../model/use-wallet-hint";
 import { AccountScreen } from "./account-screen";
 import { PaymentFields } from "./payment-fields";
 import { PaymentPreview, PaymentTerms } from "./payment-preview";
@@ -33,10 +34,12 @@ function isBlocked(review: PaymentReview | undefined): boolean {
 function SignControls({ state }: { state: PaymentState }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   const { busy, review } = state;
+  const walletHint = useWalletHint();
+  const waiting = walletHint === "hint.saving" ? "saving" : "checkWallet";
   return (
     <>
       <StatusLine id="gt-message" issue={state.issue}>
-        {translate(busy ? "hint.wallet" : "firstApproval")}
+        {translate(busy ? walletHint : "firstApproval")}
       </StatusLine>
       <div className="tre-actions">
         <BackButton
@@ -54,7 +57,7 @@ function SignControls({ state }: { state: PaymentState }): React.JSX.Element {
           onClick={state.propose}
         >
           {busy ? <Spinner /> : <Wallet size={ICON_SIZE} />}
-          {translate(busy ? "checkWallet" : "reviewInWallet")}
+          {translate(busy ? waiting : "reviewInWallet")}
         </button>
       </div>
     </>

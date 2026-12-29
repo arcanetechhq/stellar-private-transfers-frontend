@@ -25,6 +25,8 @@ export type SharedAccountsMember = {
   assets: readonly AssetDto[];
 };
 
+type ConnectionEvents = { onSigned: () => void };
+
 function noteFinder(origin: string) {
   const provider = createPrivateDataProvider({
     origin,
@@ -42,6 +44,7 @@ function noteFinder(origin: string) {
 
 export async function connectSharedAccounts(
   member: SharedAccountsMember,
+  { onSigned }: ConnectionEvents,
 ): Promise<SharedAccountsService> {
   const origins = readSharedAccountsOrigins();
   if (!origins) {
@@ -55,7 +58,7 @@ export async function connectSharedAccounts(
     exchangeOrigin: origins.exchangeOrigin,
     relay: createSharedAccountRelay({ origin: origins.relayOrigin }),
     storage: sharedAccountsStorage,
-    ...memberWallet(member.wallet, member.assets),
+    ...memberWallet(member.wallet, { assets: member.assets, onSigned }),
     assets: member.assets.flatMap(({ clientContract }) => clientContract ?? []),
     quoteFee: (request) =>
       quoteSharedAccountFee(request, {

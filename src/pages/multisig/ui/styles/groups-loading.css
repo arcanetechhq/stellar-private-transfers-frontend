@@ -82,6 +82,12 @@
   min-height: 38px;
   padding-block: 8px;
 }
+@container treasury (max-width: 995px) {
+  .groups-balance-check {
+    grid-row: 2;
+    min-height: 60px;
+  }
+}
 @keyframes groups-checking {
   to {
     opacity: 0.48;
