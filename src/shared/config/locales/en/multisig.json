@@ -126,7 +126,7 @@
   "confirmations": "{{approved}} of {{required}} confirmed",
   "kind": {
     "payment": "Private transfer",
-    "withdrawal": "Public withdrawal",
+    "withdrawal": "Withdrawal",
     "merge": "Combine balance",
     "team-change": "Team change",
     "deposit": "Deposit"
