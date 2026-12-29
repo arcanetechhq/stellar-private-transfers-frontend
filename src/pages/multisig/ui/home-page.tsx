@@ -195,7 +195,6 @@ function HiddenAccounts({
 export function MultisigAllPage(): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   const { accounts, errorKey } = useSharedAccounts();
-  const { waiting } = useSharedAccountNews();
   const added = accounts.filter(({ status }) => status === "added");
   const invitations = accounts.filter(({ status }) => status === "new");
   const hidden = accounts.filter(({ status }) => status === "hidden");
@@ -231,13 +230,8 @@ export function MultisigAllPage(): React.JSX.Element {
       <Issue issue={errorKey} />
       <ExchangeNotice />
       <div className="groups-home">
-        {waiting.length === 0 ? (
-          <Invitations accounts={invitations} />
-        ) : undefined}
+        <Invitations accounts={invitations} />
         {added.length > 0 ? <WaitingRequests /> : undefined}
-        {waiting.length > 0 ? (
-          <Invitations accounts={invitations} />
-        ) : undefined}
         {added.length > 0 ? <Accounts accounts={added} /> : undefined}
       </div>
       <HiddenAccounts accounts={hidden} />

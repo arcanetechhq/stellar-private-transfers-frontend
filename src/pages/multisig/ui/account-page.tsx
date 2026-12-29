@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import type { SharedAccountView } from "@arcanetech/privacy-sdk-stellar";
 import {
-  needsMe,
   runOnSharedAccounts,
   sharedAccountPaths,
   useSharedAccounts,
@@ -192,18 +191,14 @@ function Dashboard({
   const { hidden, toggle } = useHiddenAmounts();
   const tab = parameters.get("tab") === "history" ? "history" : "queue";
   const { accounts } = useSharedAccounts();
-  const isNeeded = account.requests.some((request) =>
-    needsMe(account, request),
-  );
-  const invitations = (
-    <Invitations accounts={accounts.filter(({ status }) => status === "new")} />
-  );
   useEffect(() => {
     rememberAccount(account.id);
   }, [account.id]);
   return (
     <>
-      {isNeeded ? undefined : invitations}
+      <Invitations
+        accounts={accounts.filter(({ status }) => status === "new")}
+      />
       <Identity account={account} />
       <Warnings account={account} />
       <div className="tre-dashboard">
@@ -220,7 +215,6 @@ function Dashboard({
         />
         <BalanceTable account={account} hidden={hidden} />
       </div>
-      {isNeeded ? invitations : undefined}
     </>
   );
 }
