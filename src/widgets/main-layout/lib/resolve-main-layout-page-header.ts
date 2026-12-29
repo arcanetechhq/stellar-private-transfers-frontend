@@ -34,7 +34,8 @@ const ROUTE_RULES: RouteRule[] = [
     backTo: "/",
   },
   {
-    match: (pathname) => pathname === "/place/blend" || pathname === "/place/xccy",
+    match: (pathname) =>
+      pathname === "/place/blend" || pathname === "/place/xccy",
     titleKey: "title",
     titleNamespace: "placement",
     backTo: "/place",
@@ -100,7 +101,7 @@ const ROUTE_RULES: RouteRule[] = [
     backTo: "/",
   },
   {
-    match: (pathname) => pathname === "/multisig",
+    match: (pathname) => /^\/multisig(\/(?!new$|open$)[^/]+)?\/?$/u.test(pathname),
     titleKey: "multisig",
     titleNamespace: "navigation",
     backTo: "/",

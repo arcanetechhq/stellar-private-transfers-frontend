@@ -32,7 +32,7 @@ export function ExitLink({
 }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   return (
-    <Link className="tre-primary" to={sharedAccountPaths.members(account.id)}>
+    <Link className="tre-primary" to={sharedAccountPaths.settings(account.id)}>
       <LockKeyhole size={ICON_SIZE} aria-hidden="true" />
       {translate("closedOpenExit")}
     </Link>

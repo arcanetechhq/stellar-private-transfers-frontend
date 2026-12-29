@@ -59,9 +59,10 @@ export function TeamDifference(properties: {
   before: TeamDraft | undefined;
   next: TeamDraft;
   nameOf: People["nameOf"];
+  rename?: { from: string; to: string };
 }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
-  const { before, next, nameOf } = properties;
+  const { before, next, nameOf, rename } = properties;
   const { leaving, joining, isSameSize, isSameThreshold } = teamDifference(
     before ?? next,
     next,
@@ -71,7 +72,7 @@ export function TeamDifference(properties: {
   return (
     <dl className="tre-details">
       <Persons
-        label={translate("leavingMember")}
+        label={translate("leaving")}
         addresses={leaving}
         nameOf={nameOf}
       />
@@ -80,14 +81,24 @@ export function TeamDifference(properties: {
         addresses={joining}
         nameOf={nameOf}
       />
+      {rename ? (
+        <div className="tre-wide">
+          <dt>{translate("name")}</dt>
+          <dd>
+            <bdi>{rename.from}</bdi>{" "}
+            <ArrowRight size={ARROW_SIZE} aria-hidden="true" />{" "}
+            <bdi>{rename.to || "—"}</bdi>
+          </dd>
+        </div>
+      ) : undefined}
       <div>
         <dt>{translate("threshold")}</dt>
-        <dd className="tre-row">
+        <dd>
           {policy(before ?? next)}
           {isSameSize && isSameThreshold ? undefined : (
             <>
-              <ArrowRight size={ARROW_SIZE} aria-hidden="true" />
-              {policy(next)}
+              {" "}
+              <ArrowRight size={ARROW_SIZE} aria-hidden="true" /> {policy(next)}
             </>
           )}
         </dd>

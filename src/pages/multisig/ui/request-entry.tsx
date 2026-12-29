@@ -1,154 +1,38 @@
 import React from "react";
-import { ArrowRightLeft, ChevronRight, Combine, Users } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import type {
-  SharedAccountRequest,
-  SharedAccountView,
-} from "@arcanetech/privacy-sdk-stellar";
-import {
-  myAddress,
-  needsMe,
-  requestMoneyIssue,
-  sharedAccountPaths,
-} from "@/features/shared-accounts";
+import { sharedAccountPaths } from "@/features/shared-accounts";
 import { closedTime, requestStage } from "../lib/activity";
 import { formatMoment } from "../lib/format";
-import { useAccountAssets } from "../model/use-account-assets";
+import { changeOf } from "../lib/team-change";
 import { usePeople } from "../model/use-people";
 import { ChangeLine } from "./change-line";
-import { AssetIcon, Money } from "./primitives";
+import { PaymentEntry } from "./payment-entry";
+import { Progress, RequestStatus } from "./request-status";
+import type { RequestProperties } from "./request-properties";
+import { ChangeIcon } from "./team-difference";
 
-const ICON_SIZE = 17;
 const CHEVRON_SIZE = 15;
 
-const STAGE_LOOK = {
-  sending: "executing",
-  ready: "ready",
-  confirming: "pending",
-  open: "pending",
-  done: "confirmed",
-  cancelled: "cancelled",
-  declined: "rejected",
-  expired: "expired",
-  outdated: "expired",
-  invalid: "rejected",
-  closed: "expired",
-} as const;
-
-export function Progress(properties: {
-  approved: number;
-  required: number;
-  label?: "progress" | "confirmations";
-}): React.JSX.Element {
-  const { t: translate } = useTranslation("multisig");
-  const { required, label = "progress" } = properties;
-  const approved = Math.min(properties.approved, required);
-  return (
-    <span className="tre-progress">
-      {translate(label, { approved, required })}
-      <span aria-hidden="true">
-        {Array.from({ length: required }, (_unused, index) => (
-          <i key={index} data-active={index < approved} />
-        ))}
-      </span>
-    </span>
-  );
-}
-
-function openLabel(
-  account: SharedAccountView,
-  request: SharedAccountRequest,
-): string {
-  const me = myAddress(account);
-  if (me === undefined) {
-    return request.newTeam ? "status.open" : "status.left";
-  }
-  if (request.approvedBy.includes(me)) {
-    return "approvalSent";
-  }
-  if (request.declinedBy.includes(me)) {
-    return "rejectionSent";
-  }
-  return needsMe(account, request) ? "yourTurn" : "status.open";
-}
-
-function statusLabel(
-  account: SharedAccountView,
-  request: SharedAccountRequest,
-): string {
-  const stage = requestStage(request);
-  if (stage === "open") {
-    return openLabel(account, request);
-  }
-  const isShort =
-    stage === "ready" && requestMoneyIssue(account, request) === "notEnough";
-  return isShort ? "status.unfunded" : `status.${stage}`;
-}
-
-export function RequestStatus(properties: {
-  account: SharedAccountView;
-  request: SharedAccountRequest;
-}): React.JSX.Element {
-  const { t: translate } = useTranslation("multisig");
-  const { account, request } = properties;
-  const label = statusLabel(account, request);
-  const look = STAGE_LOOK[requestStage(request)];
-  return (
-    <span
-      className="tre-status"
-      data-state={label === "status.unfunded" ? "pending" : look}
-    >
-      {translate(label)}
-    </span>
-  );
-}
-
-function RequestIcon({
-  kind,
-}: {
-  kind: SharedAccountRequest["kind"];
-}): React.JSX.Element {
-  if (kind === "merge") {
-    return <Combine size={ICON_SIZE} aria-hidden="true" />;
-  }
-  return kind === "team-change" ? (
-    <Users size={ICON_SIZE} aria-hidden="true" />
-  ) : (
-    <ArrowRightLeft size={ICON_SIZE} aria-hidden="true" />
-  );
-}
-
-export function RequestSummaryLine(properties: {
-  request: SharedAccountRequest;
+type EntryProperties = RequestProperties & {
   hidden: boolean;
-}): React.JSX.Element {
+  showAccount?: boolean;
+};
+
+function useEntryTime({ request }: RequestProperties): string {
   const { t: translate } = useTranslation("multisig");
-  const { describe } = useAccountAssets();
-  const { request, hidden } = properties;
-  const { summary, kind } = request;
-  if (!summary.asset) {
-    return (
-      <span className="tre-row tre-amount">
-        <RequestIcon kind={kind} />
-        {translate(`kind.${kind}`)}
-      </span>
-    );
+  const { status, createdAt, expiresAt } = request;
+  if (status === "open" && createdAt === undefined) {
+    return translate("until", { time: formatMoment(expiresAt) });
   }
-  const asset = describe(summary.asset);
-  return (
-    <span className="tre-row tre-amount">
-      <AssetIcon asset={asset} />
-      <Money amount={summary.amount} asset={asset} hidden={hidden} />
-    </span>
-  );
+  const time = status === "open" ? createdAt : closedTime(request);
+  return time === undefined ? translate("dateUnknown") : formatMoment(time);
 }
 
-function ProgressRow({
+function ChangeProgress({
   request,
-}: {
-  request: SharedAccountRequest;
-}): React.JSX.Element {
+}: Pick<RequestProperties, "request">): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   const isConfirming = requestStage(request) === "confirming";
   return (
@@ -173,29 +57,14 @@ function ProgressRow({
   );
 }
 
-function useEntryTime(request: SharedAccountRequest): string {
+function ChangeEntry(properties: EntryProperties): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
-  if (request.status === "open") {
-    return translate("until", { time: formatMoment(request.expiresAt) });
-  }
-  const closed = closedTime(request);
-  return closed === undefined
-    ? translate("dateUnknown")
-    : formatMoment(closed);
-}
-
-export function RequestEntry(properties: {
-  account: SharedAccountView;
-  request: SharedAccountRequest;
-  hidden: boolean;
-  showAccount?: boolean;
-}): React.JSX.Element {
-  const { t: translate } = useTranslation("multisig");
-  const { account, request, hidden, showAccount } = properties;
-  const people = usePeople(account);
-  const { recipient } = request;
-  const isOpen = request.status === "open" && account.isMember;
-  const time = useEntryTime(request);
+  const { account, request, showAccount } = properties;
+  const { labelOf } = usePeople(account);
+  const { author, status } = request;
+  const time = useEntryTime({ account, request });
+  const change = changeOf(request);
+  const isOpen = status === "open" && account.isMember;
   return (
     <li>
       <Link
@@ -208,26 +77,36 @@ export function RequestEntry(properties: {
           </span>
         ) : undefined}
         <span className="tre-bar">
-          <RequestSummaryLine request={request} hidden={hidden} />
-          <RequestStatus account={account} request={request} />
-        </span>
-        {recipient ? (
-          <span className="tre-destinations">
-            {translate(`kind.${request.kind}`)} · {translate("to")}{" "}
-            <bdi>{people.labelOf(recipient)}</bdi>
+          <span className="tre-row tre-amount">
+            <ChangeIcon kind={change ?? "replace"} />
+            {translate(change ? `change.${change}` : "kind.team-change")}
           </span>
-        ) : undefined}
-        <ChangeLine account={account} request={request} />
+          <RequestStatus account={account} request={request} isPersonal />
+        </span>
+        {status === "open" && !showAccount ? undefined : (
+          <ChangeLine account={account} request={request} />
+        )}
         <span className="tre-bar tre-destinations">
           <span>
-            {request.author
-              ? translate("shortFrom", { name: people.labelOf(request.author) })
-              : undefined}
+            {author ? translate("shortFrom", { name: labelOf(author) }) : ""}
           </span>
           <span>{time}</span>
         </span>
-        {isOpen ? <ProgressRow request={request} /> : undefined}
+        {isOpen ? <ChangeProgress request={request} /> : undefined}
       </Link>
     </li>
+  );
+}
+
+function OtherEntry(properties: EntryProperties): React.JSX.Element {
+  const time = useEntryTime(properties);
+  return <PaymentEntry {...properties} time={time} />;
+}
+
+export function RequestEntry(properties: EntryProperties): React.JSX.Element {
+  return properties.request.kind === "team-change" ? (
+    <ChangeEntry {...properties} />
+  ) : (
+    <OtherEntry {...properties} />
   );
 }

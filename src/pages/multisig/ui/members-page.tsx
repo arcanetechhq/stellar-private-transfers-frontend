@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import type { SharedAccountView } from "@arcanetech/privacy-sdk-stellar";
 import { sharedAccountPaths } from "@/features/shared-accounts";
+import { hasOpenChange } from "../lib/team-change";
 import { usePeople } from "../model/use-people";
 import { AccountScreen } from "./account-screen";
 import { AccountSettings } from "./account-settings";
@@ -23,7 +24,9 @@ function Directory({
   const people = usePeople(account);
   const members = account.team?.members ?? [];
   const opened = members.filter(({ hasOpened }) => hasOpened).length;
-  const { keys, failed } = useRegistryKeys(members.map(({ address }) => address));
+  const { keys, failed } = useRegistryKeys(
+    members.map(({ address }) => address),
+  );
   return (
     <section className="tre-panel tre-directory ui-card">
       <div className="tre-roster">
@@ -40,7 +43,9 @@ function Directory({
               address={address}
               index={index}
               people={people}
-              details={<RegistryKey keys={keys} address={address} failed={failed} />}
+              details={
+                <RegistryKey keys={keys} address={address} failed={failed} />
+              }
             >
               <span
                 className="tre-membership"
@@ -60,7 +65,7 @@ function Directory({
 export function MultisigMembersPage(): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   return (
-    <AccountScreen back={{ to: sharedAccountPaths.account, label: "back" }}>
+    <AccountScreen back={sharedAccountPaths.account}>
       {(account) => (
         <>
           <ClosedNotice account={account} />
@@ -74,6 +79,9 @@ export function MultisigMembersPage(): React.JSX.Element {
                 threshold: account.team?.threshold ?? 0,
               }}
             >
+              {hasOpenChange(account) ? (
+                <p>{translate("pendingChange")}</p>
+              ) : undefined}
               {account.isClosed ? undefined : (
                 <Link
                   className="tre-primary"

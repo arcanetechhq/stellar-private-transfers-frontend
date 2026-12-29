@@ -1,8 +1,12 @@
-import type { SharedAccountView } from "@arcanetech/privacy-sdk-stellar";
+import type {
+  SharedAccountRequest,
+  SharedAccountView,
+} from "@arcanetech/privacy-sdk-stellar";
 import {
   addressIssue,
   isValidName,
   MAX_MEMBERS,
+  teamDifference,
   teamIssue,
   type TeamDraft,
   type TeamMemberDraft,
@@ -16,7 +20,29 @@ export const CHANGE_KINDS = [
   "rename",
 ] as const;
 
-export type ChangeKind = typeof CHANGE_KINDS[number];
+export type ChangeKind = (typeof CHANGE_KINDS)[number];
+
+export type TeamChangeKind = Exclude<ChangeKind, "rename">;
+
+export function changeOf({
+  formerTeam,
+  newTeam,
+}: SharedAccountRequest): TeamChangeKind | undefined {
+  if (!formerTeam || !newTeam) {
+    return undefined;
+  }
+  const { joining, leaving } = teamDifference(formerTeam, newTeam);
+  if (joining.length > 0) {
+    return leaving.length > 0 ? "replace" : "add";
+  }
+  return leaving.length > 0 ? "remove" : "threshold";
+}
+
+export function hasOpenChange({ requests }: SharedAccountView): boolean {
+  return requests.some(
+    ({ status, newTeam }) => status === "open" && newTeam !== undefined,
+  );
+}
 
 export type ChangeDraft = {
   kind: ChangeKind;
@@ -94,10 +120,7 @@ export function changeIssue(
   return teamIssue(before, nextTeam(before, change));
 }
 
-export function needsEveryone(
-  before: TeamDraft,
-  change: ChangeDraft,
-): boolean {
+export function needsEveryone(before: TeamDraft, change: ChangeDraft): boolean {
   const { members, threshold } = nextTeam(before, change);
   const hasOwnWarning = change.kind === "threshold" || change.kind === "rename";
   return !hasOwnWarning && threshold === members.length;

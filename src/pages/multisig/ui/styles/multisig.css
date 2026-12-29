@@ -114,7 +114,9 @@
   line-height: 20px;
   font-weight: 500;
   border-radius: var(--radius-4);
-  transition: background-color 0.16s, color 0.16s;
+  transition:
+    background-color 0.16s,
+    color 0.16s;
 }
 .tre-primary,
 .tre-secondary {
@@ -252,7 +254,8 @@
   isolation: isolate;
   position: relative;
   overflow: hidden;
-  background: radial-gradient(
+  background:
+    radial-gradient(
       ellipse 80% 165% at 103% -6%,
       color-mix(in srgb, var(--accent) 19%, transparent),
       transparent 90%
@@ -350,6 +353,49 @@
 }
 .groups-history-tools {
   justify-content: flex-end;
+  padding: 9px var(--tre-pad);
+  border-bottom: 1px solid var(--border);
+}
+.tre-details dd > svg {
+  display: inline;
+  vertical-align: middle;
+}
+.groups-settings {
+  margin-top: 16px;
+}
+a.tre-entry,
+.tre-links a,
+a.groups-choice {
+  font-weight: 500;
+}
+.tre-list li > .groups-entry-link {
+  min-height: 0;
+  padding: 0 var(--tre-pad) 18px;
+  font-size: 13px;
+}
+.groups-transfer-choice {
+  grid-column: 1 / -1;
+}
+.groups-workspace .tre-pair .groups-choice {
+  display: grid;
+  text-align: left;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+}
+.groups-choice svg:first-child {
+  color: var(--accent);
+}
+.groups-choice span {
+  display: grid;
+  gap: 6px;
+  color: var(--text-muted);
+}
+.groups-choice strong {
+  color: var(--text);
+  font-size: 17px;
+}
+a.groups-choice:hover {
+  border-color: var(--accent);
 }
 @media (max-width: 850px) {
   .groups-home {

@@ -17,7 +17,7 @@ export function MultisigNotice(): React.JSX.Element | undefined {
   }
   return (
     <Link
-      to={sharedAccountPaths.home}
+      to={sharedAccountPaths.all}
       className="ui-card flex items-center justify-between gap-3 px-4 py-3"
     >
       <span className="flex items-center gap-3">

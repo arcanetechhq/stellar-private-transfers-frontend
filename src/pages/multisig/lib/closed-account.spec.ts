@@ -8,7 +8,7 @@ const STROOP = 1n;
 const accountWith = (...amounts: bigint[]) =>
   ({
     balances: amounts.map((amount) => ({ asset: "XLM", amount })),
-  } as unknown as SharedAccountView);
+  }) as unknown as SharedAccountView;
 
 describe("closed account", () => {
   it("reminds of the money that is left", () => {

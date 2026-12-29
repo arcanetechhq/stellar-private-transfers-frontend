@@ -28,12 +28,14 @@ import {
 } from "@/pages/settings";
 import {
   MultisigAccountPage,
+  MultisigAllPage,
   MultisigChangePage,
   MultisigCreatePage,
   MultisigHomePage,
   MultisigLayout,
   MultisigMembersPage,
   MultisigOpenPage,
+  MultisigProposePage,
   MultisigReceivePage,
   MultisigRequestPage,
   MultisigTransferPage,
@@ -72,11 +74,13 @@ export const router = createBrowserRouter([
         Component: MultisigLayout,
         children: [
           { index: true, Component: MultisigHomePage },
+          { path: "all", Component: MultisigAllPage },
           { path: "new", Component: MultisigCreatePage },
           { path: "open", Component: MultisigOpenPage },
           { path: ":accountId", Component: MultisigAccountPage },
           { path: ":accountId/members", Component: MultisigMembersPage },
           { path: ":accountId/members/change", Component: MultisigChangePage },
+          { path: ":accountId/propose", Component: MultisigProposePage },
           { path: ":accountId/receive", Component: MultisigReceivePage },
           { path: ":accountId/transfer", Component: MultisigTransferPage },
           { path: ":accountId/withdraw", Component: MultisigWithdrawPage },

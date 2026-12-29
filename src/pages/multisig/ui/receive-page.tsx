@@ -53,10 +53,7 @@ function ReceiveAddress({ address }: { address: string }): React.JSX.Element {
 export function MultisigReceivePage(): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   return (
-    <AccountScreen
-      back={{ to: sharedAccountPaths.account, label: "back" }}
-      needsOpenAccount
-    >
+    <AccountScreen back={sharedAccountPaths.account} needsOpenAccount>
       {(account) => (
         <div className="tre-pair tre-receive groups-receive">
           <section className="tre-panel tre-destination ui-card">

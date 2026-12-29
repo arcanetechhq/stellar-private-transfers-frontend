@@ -1,10 +1,9 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { requestStage } from "../lib/activity";
 import { usePeople } from "../model/use-people";
 import { RosterItem, Vote, type VoteState } from "./policy";
-import { Progress } from "./request-entry";
 import type { RequestProperties } from "./request-properties";
+import { Progress } from "./request-status";
 
 function voteOf(
   { request }: Pick<RequestProperties, "request">,
@@ -19,6 +18,8 @@ function voteOf(
   return request.status === "open" ? "waiting" : "none";
 }
 
+const VISIBLE_MEMBERS = 3;
+
 const VOTE_TEXT = {
   yes: "approved",
   no: "rejected",
@@ -26,53 +27,96 @@ const VOTE_TEXT = {
   none: "noVote",
 } as const;
 
-export function VoteRoster({
-  account,
+function votersOf({ account, request }: RequestProperties): string[] {
+  const current = (account.team?.members ?? []).map(({ address }) => address);
+  const { status, formerTeam, approvedBy, declinedBy } = request;
+  if (status === "open" && current.length > 0) {
+    return current;
+  }
+  return formerTeam
+    ? [...formerTeam.members]
+    : [...new Set([...approvedBy, ...declinedBy])];
+}
+
+function Approvals({
   request,
-}: RequestProperties): React.JSX.Element | undefined {
+}: Pick<RequestProperties, "request">): React.JSX.Element | undefined {
+  const { approvalsNeeded, approvedBy, willApprove } = request;
+  return approvalsNeeded > 0 ? (
+    <Progress
+      approved={approvedBy.length + (willApprove ? 1 : 0)}
+      required={approvalsNeeded}
+    />
+  ) : undefined;
+}
+
+function VoteList({ account, request }: RequestProperties): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   const people = usePeople(account);
-  const isConfirming = requestStage(request) === "confirming";
+  const isPayment = request.kind !== "team-change";
   const textOf = (address: string) => {
     const vote = voteOf({ request }, address);
-    const isAuthor = isConfirming && request.author === address;
-    return isAuthor && vote === "waiting" ? "proposed" : VOTE_TEXT[vote];
+    const isAuthor = request.author === address;
+    const hasSigned = isPayment ? vote === "yes" : vote === "waiting";
+    if (isAuthor && hasSigned) {
+      return "proposed";
+    }
+    return isPayment && vote === "none" ? "didNotVote" : VOTE_TEXT[vote];
   };
-  const current = (account.team?.members ?? []).map(({ address }) => address);
-  const voters =
-    request.status === "open"
-      ? current
-      : [...new Set([...request.approvedBy, ...request.declinedBy])];
-  if (voters.length === 0) {
-    return undefined;
-  }
+  const voters = votersOf({ account, request });
   return (
+    <ol
+      aria-label={translate("members")}
+      tabIndex={isPayment && voters.length > VISIBLE_MEMBERS ? 0 : undefined}
+    >
+      {voters.map((address, index) => (
+        <RosterItem
+          key={address}
+          address={address}
+          index={index}
+          people={people}
+        >
+          <Vote state={voteOf({ request }, address)}>
+            {translate(textOf(address))}
+          </Vote>
+        </RosterItem>
+      ))}
+    </ol>
+  );
+}
+
+export function PaymentMembers(
+  properties: RequestProperties,
+): React.JSX.Element | undefined {
+  const { t: translate } = useTranslation("multisig");
+  return votersOf(properties).length > 0 ? (
     <div className="tre-roster gd-members">
       <div className="tre-bar">
-        <h3>{translate("approvals")}</h3>
-        {request.approvalsNeeded > 0 ? (
-          <Progress
-            approved={request.approvedBy.length + (request.willApprove ? 1 : 0)}
-            required={request.approvalsNeeded}
-          />
-        ) : undefined}
+        <h3>{translate("members")}</h3>
+        <Approvals request={properties.request} />
       </div>
-      <ol aria-label={translate("approvals")}>
-        {voters.map((address, index) => {
-          const vote = voteOf({ request }, address);
-          return (
-            <RosterItem
-              key={address}
-              address={address}
-              index={index}
-              people={people}
-            >
-              <Vote state={vote}>{translate(textOf(address))}</Vote>
-            </RosterItem>
-          );
-        })}
-      </ol>
+      <VoteList {...properties} />
     </div>
+  ) : undefined;
+}
+
+export function ChangeMembers(
+  properties: RequestProperties,
+): React.JSX.Element {
+  const { t: translate } = useTranslation("multisig");
+  return (
+    <>
+      <div className="tre-bar">
+        <h2>{translate("approvals")}</h2>
+        <Approvals request={properties.request} />
+      </div>
+      <div className="tre-roster">
+        <div className="tre-bar">
+          <h3>{translate("members")}</h3>
+        </div>
+        <VoteList {...properties} />
+      </div>
+    </>
   );
 }
 
@@ -84,7 +128,7 @@ export function ConfirmationRoster({
   const people = usePeople(account);
   const members = request.newTeam?.members ?? [];
   return (
-    <div className="tre-roster gd-members">
+    <div className="tre-roster">
       <div className="tre-bar">
         <h3>{translate("nextTeam")}</h3>
         <Progress

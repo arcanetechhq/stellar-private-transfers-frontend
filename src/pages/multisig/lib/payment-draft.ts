@@ -18,10 +18,7 @@ export type PaymentDraft = {
 };
 
 export type DraftIssue =
-  | "invalidAmount"
-  | "invalidAddress"
-  | "sameAccount"
-  | "chooseAsset";
+  "invalidAmount" | "invalidAddress" | "sameAccount" | "chooseAsset";
 
 export function draftIssue(
   draft: PaymentDraft,

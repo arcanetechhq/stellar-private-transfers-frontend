@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { shortenStellarAddress } from "@/shared/lib/shorten-stellar-address";
 import { PaymentTicket } from "@/shared/ui/payment-composer";
+import { closedTime } from "../lib/activity";
 import { formatAmount, formatMoment } from "../lib/format";
 import { useAccountAssets } from "../model/use-account-assets";
 import { usePeople } from "../model/use-people";
@@ -37,58 +38,86 @@ function Ticket({
   );
 }
 
-export function RequestSide({
+function ClosedOn({
+  request,
+}: Pick<RequestProperties, "request">): React.JSX.Element | undefined {
+  const { t: translate } = useTranslation("multisig");
+  const time = closedTime(request);
+  return time === undefined ? undefined : (
+    <div>
+      <dt>{translate("closedOn")}</dt>
+      <dd>{formatMoment(time)}</dd>
+    </div>
+  );
+}
+
+export function RequestDates({
   account,
   request,
-}: RequestProperties): React.JSX.Element {
+  className = "",
+}: RequestProperties & { className?: string }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
-  const people = usePeople(account);
-  const { author, receipt, closedAt } = request;
+  const { nameOf } = usePeople(account);
+  const { author, receipt, createdAt } = request;
+  const name = author ? nameOf(author) : undefined;
+  const isClosedChange =
+    request.kind === "team-change" && closedTime(request) !== undefined;
   return (
-    <div className="pl-customer">
-      <Ticket account={account} request={request} />
-      <dl className="tre-details tre-panel ui-card gd-meta">
+    <dl className={`tre-details ${className}`}>
+      {author ? (
         <div className="tre-wide">
-          <dt>{translate("account")}</dt>
+          <dt>
+            {translate("by")}
+            {name ? ` · ${name}` : ""}
+          </dt>
           <dd>
-            <bdi>{account.name}</bdi>
+            <CopyValue value={author} />
           </dd>
         </div>
-        {author ? (
-          <div className="tre-wide">
-            <dt>
-              {translate("by")} · {people.labelOf(author)}
-            </dt>
-            <dd>
-              <CopyValue value={author} />
-            </dd>
-          </div>
-        ) : undefined}
+      ) : undefined}
+      {createdAt === undefined ? undefined : (
+        <div>
+          <dt>{translate("proposed")}</dt>
+          <dd>{formatMoment(createdAt)}</dd>
+        </div>
+      )}
+      {isClosedChange ? undefined : (
         <div>
           <dt>{translate("expiry")}</dt>
           <dd>{formatMoment(request.expiresAt)}</dd>
         </div>
-        {closedAt !== undefined && !receipt ? (
-          <div>
-            <dt>{translate("closedAt")}</dt>
-            <dd>{formatMoment(closedAt)}</dd>
-          </div>
-        ) : undefined}
-        {receipt ? (
-          <>
-            <div>
-              <dt>{translate("executedAt")}</dt>
-              <dd>{formatMoment(receipt.time)}</dd>
-            </div>
-            <div className="tre-wide gd-transaction">
-              <dt>{translate("transaction")}</dt>
-              <dd>
-                <CopyValue value={receipt.txHash} />
-              </dd>
-            </div>
-          </>
-        ) : undefined}
-      </dl>
+      )}
+      <ClosedOn request={request} />
+      <div className="tre-wide">
+        <dt>{translate("reference")}</dt>
+        <dd>
+          <CopyValue value={request.id} />
+        </dd>
+      </div>
+      {receipt ? (
+        <div className="tre-wide gd-transaction">
+          <dt>{translate("transaction")}</dt>
+          <dd>
+            <CopyValue value={receipt.txHash} />
+          </dd>
+        </div>
+      ) : undefined}
+    </dl>
+  );
+}
+
+export function RequestSide({
+  account,
+  request,
+}: RequestProperties): React.JSX.Element {
+  return (
+    <div className="pl-customer">
+      <Ticket account={account} request={request} />
+      <RequestDates
+        account={account}
+        request={request}
+        className="tre-panel ui-card gd-meta"
+      />
     </div>
   );
 }

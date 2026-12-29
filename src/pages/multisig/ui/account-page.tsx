@@ -1,18 +1,21 @@
-import React, { useState } from "react";
-import { Users, Vault } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Plus, Users, Vault } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import type { SharedAccountView } from "@arcanetech/privacy-sdk-stellar";
 import {
+  needsMe,
   runOnSharedAccounts,
   sharedAccountPaths,
   useSharedAccounts,
 } from "@/features/shared-accounts";
 import { hasMoney } from "../lib/closed-account";
+import { rememberAccount } from "../lib/last-account";
 import { AccountScreen } from "./account-screen";
 import { ClosedNotice } from "./closed-account";
 import { AccountSelect } from "./account-select";
 import { ActivityPanel } from "./activity-panel";
+import { Invitations } from "./invitation";
 import { BalancePanel, BalanceTable } from "./balances";
 import { ExchangeNotice } from "./pass-on";
 import { ActionButton, Issue, Notice } from "./primitives";
@@ -62,6 +65,10 @@ function Identity({
           <Users size={ICON_SIZE} />
           {translate("members")}
         </Link>
+        <Link to={sharedAccountPaths.create} state={{ from: account.id }}>
+          <Plus size={ICON_SIZE} />
+          {translate("create")}
+        </Link>
       </div>
     </div>
   );
@@ -80,7 +87,7 @@ function OldCopyNotice({
         <p>{translate(`oldCopy.${account.oldCopy}`)}</p>
         <Link
           className="tre-secondary"
-          to={sharedAccountPaths.members(account.id)}
+          to={sharedAccountPaths.settings(account.id)}
         >
           {translate("downloadCopy")}
         </Link>
@@ -184,8 +191,19 @@ function Dashboard({
   const [parameters, setParameters] = useSearchParams();
   const { hidden, toggle } = useHiddenAmounts();
   const tab = parameters.get("tab") === "history" ? "history" : "queue";
+  const { accounts } = useSharedAccounts();
+  const isNeeded = account.requests.some((request) =>
+    needsMe(account, request),
+  );
+  const invitations = (
+    <Invitations accounts={accounts.filter(({ status }) => status === "new")} />
+  );
+  useEffect(() => {
+    rememberAccount(account.id);
+  }, [account.id]);
   return (
     <>
+      {isNeeded ? undefined : invitations}
       <Identity account={account} />
       <Warnings account={account} />
       <div className="tre-dashboard">
@@ -202,6 +220,7 @@ function Dashboard({
         />
         <BalanceTable account={account} hidden={hidden} />
       </div>
+      {isNeeded ? invitations : undefined}
     </>
   );
 }

@@ -114,7 +114,9 @@ export function MultisigOpenPage(): React.JSX.Element {
   }, [received, open]);
   return (
     <>
-      <BackLink to={sharedAccountPaths.home}>{translate("back")}</BackLink>
+      <BackLink to={sharedAccountPaths.home}>
+        {translate("backToMultisig")}
+      </BackLink>
       <section className="tre-panel tre-stack ui-card" aria-busy={busy}>
         <h2>{translate("pass.openTitle")}</h2>
         <p className="tre-muted">{translate("pass.openHint")}</p>

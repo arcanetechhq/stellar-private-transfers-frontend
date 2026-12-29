@@ -60,7 +60,7 @@ export function RequestTerms({
 }: RequestProperties): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   const people = usePeople(account);
-  const { recipient } = request;
+  const { recipient, summary } = request;
   const name = recipient ? people.nameOf(recipient) : undefined;
   return (
     <dl className="tre-details gd-terms">
@@ -72,6 +72,14 @@ export function RequestTerms({
           </dt>
           <dd>
             <CopyValue value={recipient} />
+          </dd>
+        </div>
+      ) : undefined}
+      {summary.asset ? (
+        <div className="tre-wide">
+          <dt>{translate("contract")}</dt>
+          <dd>
+            <CopyValue value={summary.asset} />
           </dd>
         </div>
       ) : undefined}

@@ -1,10 +1,13 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Download, ExternalLink, EyeOff, PenLine } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import exitPageUrl from "@arcanetech/privacy-sdk-stellar/exit/page.html?url";
 import type { SharedAccountView } from "@arcanetech/privacy-sdk-stellar";
-import { sharedAccountPaths } from "@/features/shared-accounts";
+import {
+  ACCOUNT_SETTINGS,
+  sharedAccountPaths,
+} from "@/features/shared-accounts";
 import { isValidName } from "../lib/team-rules";
 import { useAction } from "../model/use-action";
 import { NameField } from "./policy";
@@ -118,15 +121,29 @@ export function AccountSettings({
 }: {
   account: SharedAccountView;
 }): React.JSX.Element {
+  const { t: translate } = useTranslation("multisig");
+  const { hash } = useLocation();
+  const section = useRef<HTMLDetailsElement>(null);
+  const isAsked = hash === ACCOUNT_SETTINGS || account.isClosed;
+  useEffect(() => {
+    if (hash === ACCOUNT_SETTINGS) {
+      section.current?.scrollIntoView();
+    }
+  }, [hash]);
   return (
-    <section className="tre-panel tre-stack ui-card">
-      <div className="tre-split">
+    <details
+      ref={section}
+      className="tre-panel ui-card groups-hidden"
+      open={isAsked || undefined}
+    >
+      <summary>{translate("settings")}</summary>
+      <div className="tre-split groups-settings">
         <OwnName account={account} />
         <CopyAndExit account={account} />
       </div>
       {account.status === "hidden" ? undefined : (
         <HideAccount account={account} />
       )}
-    </section>
+    </details>
   );
 }

@@ -24,7 +24,7 @@ const COLUMNS = [
   "transaction",
 ] as const;
 
-type CsvCells = Partial<Record<typeof COLUMNS[number], string>>;
+type CsvCells = Partial<Record<(typeof COLUMNS)[number], string>>;
 
 function safeCell(value: string): string {
   const guarded = /^[=+\-@\t\r]/u.test(value) ? `'${value}` : value;

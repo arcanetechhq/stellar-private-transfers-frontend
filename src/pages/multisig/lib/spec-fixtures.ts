@@ -9,7 +9,9 @@ export const second = "G_SECOND";
 export const third = "G_THIRD";
 export const members = [first, second, third];
 
-export function request(patch: Partial<SharedAccountRequest>): SharedAccountRequest {
+export function request(
+  patch: Partial<SharedAccountRequest>,
+): SharedAccountRequest {
   return {
     id: "1",
     kind: "payment",
@@ -36,7 +38,9 @@ export function request(patch: Partial<SharedAccountRequest>): SharedAccountRequ
   };
 }
 
-export function account(patch: Partial<SharedAccountView> = {}): SharedAccountView {
+export function account(
+  patch: Partial<SharedAccountView> = {},
+): SharedAccountView {
   return {
     id: "a",
     address: NEWCOMER,

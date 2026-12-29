@@ -28,11 +28,11 @@
 .groups-decision .gd-members ol:not([tabindex]) li:last-child {
   padding-bottom: 0;
 }
-.groups-decision .gd-controls {
+.groups-workspace .gd-controls {
   display: grid;
   gap: 10px;
 }
-.groups-decision .gd-controls button:disabled {
+.groups-workspace .gd-controls button:disabled {
   cursor: default;
 }
 .groups-decision .gd-transaction dd {

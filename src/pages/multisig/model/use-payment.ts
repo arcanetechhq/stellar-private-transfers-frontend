@@ -27,6 +27,7 @@ import { NO_STROOPS } from "@/shared/lib/stellar/stroops";
 export type PaymentReview = PaymentCheck & {
   amount: bigint;
   fee: bigint;
+  expiresAt: number;
   notice: RecipientNotice | undefined;
 };
 
@@ -62,6 +63,7 @@ function useReview(source: Source) {
       amount,
       fee,
       notice,
+      expiresAt: deadlineAfter(draft.days),
       ...checkMoney(account, { asset, amount, fee }),
     };
   };
@@ -76,7 +78,10 @@ function useSubmit(source: Source) {
       void navigate(sharedAccountPaths.request(account.id, requestId));
     }
   };
-  const propose = async (draft: PaymentDraft, amount: bigint) => {
+  const propose = async (
+    draft: PaymentDraft,
+    { amount, expiresAt }: PaymentReview,
+  ) => {
     open(
       await action.run((service) =>
         service.pay(account.id, {
@@ -84,7 +89,7 @@ function useSubmit(source: Source) {
           recipient: draft.recipient,
           asset: draft.asset,
           amount,
-          expiresAt: deadlineAfter(draft.days),
+          expiresAt,
         }),
       ),
     );
@@ -152,7 +157,7 @@ export function usePayment(source: Source) {
     issue: issue ?? action.errorKey,
     busy: checking || action.busy,
     startReview,
-    propose: () => (review ? propose(draft, review.amount) : undefined),
+    propose: () => (review ? propose(draft, review) : undefined),
     merge: () => merge(draft),
   };
 }

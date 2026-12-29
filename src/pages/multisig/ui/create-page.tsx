@@ -1,7 +1,10 @@
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
-import { sharedAccountPaths } from "@/features/shared-accounts";
+import { useLocation, useNavigate } from "react-router";
+import {
+  sharedAccountPaths,
+  useSharedAccounts,
+} from "@/features/shared-accounts";
 import {
   firstInvalidMember,
   isValidName,
@@ -12,7 +15,7 @@ import { useAction } from "../model/use-action";
 import { usePeople } from "../model/use-people";
 import { TeamFields } from "./member-fields";
 import { NameField, PolicyCard, RosterItem, Threshold } from "./policy";
-import { BackLink, Confirmation, Issue, Notice, Spinner } from "./primitives";
+import { BackBar, Confirmation, Issue, Notice, Spinner } from "./primitives";
 import { RegistryKey, useRegistryKeys } from "./registry-keys";
 
 type AccountDraft = {
@@ -132,6 +135,21 @@ function focusFirstError(form: HTMLFormElement, draft: AccountDraft): boolean {
   return true;
 }
 
+function SourceLink(): React.JSX.Element {
+  const { accounts } = useSharedAccounts();
+  const { state } = useLocation();
+  const from = (state as { from?: string } | null)?.from;
+  const source = accounts.find(({ id }) => id === from);
+  return (
+    <BackBar
+      to={
+        source ? sharedAccountPaths.account(source.id) : sharedAccountPaths.home
+      }
+      account={source}
+    />
+  );
+}
+
 export function MultisigCreatePage(): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   const { me } = usePeople();
@@ -157,11 +175,7 @@ export function MultisigCreatePage(): React.JSX.Element {
   };
   return (
     <>
-      <div className="tre-bar">
-        <BackLink to={sharedAccountPaths.home}>
-          {translate("allAccounts")}
-        </BackLink>
-      </div>
+      <SourceLink />
       <div className="tre-pair tre-members groups-compose">
         <section className="tre-panel ui-card">
           {review ? (

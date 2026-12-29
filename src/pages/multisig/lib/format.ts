@@ -9,3 +9,12 @@ export function formatMoment(time: number): string {
     minute: "2-digit",
   });
 }
+
+const DEADLINE = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeStyle: "medium",
+});
+
+export function formatDeadline(time: Date): string {
+  return DEADLINE.format(time);
+}

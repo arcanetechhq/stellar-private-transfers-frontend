@@ -1,5 +1,7 @@
 export { MultisigLayout } from "./ui/gate";
-export { MultisigHomePage } from "./ui/home-page";
+export { MultisigHomePage } from "./ui/start-page";
+export { MultisigAllPage } from "./ui/home-page";
+export { MultisigProposePage } from "./ui/propose-page";
 export { MultisigAccountPage } from "./ui/account-page";
 export { MultisigOpenPage } from "./ui/open-page";
 export { MultisigCreatePage } from "./ui/create-page";

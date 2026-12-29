@@ -20,7 +20,7 @@ import {
 import { closedHintKey } from "../lib/closed-account";
 import { nameMarkers } from "../lib/similar-names";
 import { CreateLink, Welcome } from "./gate";
-import { Invitation } from "./invitation";
+import { Invitations } from "./invitation";
 import { MyKey } from "./my-key";
 import { ExchangeNotice } from "./pass-on";
 import { ActionButton, Issue } from "./primitives";
@@ -192,21 +192,7 @@ function HiddenAccounts({
   );
 }
 
-function Invitations({
-  accounts,
-}: {
-  accounts: readonly SharedAccountView[];
-}): React.JSX.Element | undefined {
-  return accounts.length > 0 ? (
-    <div className="groups-invitations">
-      {accounts.map((account) => (
-        <Invitation key={account.id} account={account} />
-      ))}
-    </div>
-  ) : undefined;
-}
-
-export function MultisigHomePage(): React.JSX.Element {
+export function MultisigAllPage(): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   const { accounts, errorKey } = useSharedAccounts();
   const { waiting } = useSharedAccountNews();
@@ -245,9 +231,13 @@ export function MultisigHomePage(): React.JSX.Element {
       <Issue issue={errorKey} />
       <ExchangeNotice />
       <div className="groups-home">
-        {waiting.length === 0 ? <Invitations accounts={invitations} /> : undefined}
+        {waiting.length === 0 ? (
+          <Invitations accounts={invitations} />
+        ) : undefined}
         {added.length > 0 ? <WaitingRequests /> : undefined}
-        {waiting.length > 0 ? <Invitations accounts={invitations} /> : undefined}
+        {waiting.length > 0 ? (
+          <Invitations accounts={invitations} />
+        ) : undefined}
         {added.length > 0 ? <Accounts accounts={added} /> : undefined}
       </div>
       <HiddenAccounts accounts={hidden} />

@@ -164,3 +164,17 @@ export function Invitation({
     </section>
   );
 }
+
+export function Invitations({
+  accounts,
+}: {
+  accounts: readonly SharedAccountView[];
+}): React.JSX.Element | undefined {
+  return accounts.length > 0 ? (
+    <div className="groups-invitations">
+      {accounts.map((account) => (
+        <Invitation key={account.id} account={account} />
+      ))}
+    </div>
+  ) : undefined;
+}

@@ -43,7 +43,9 @@ export function PaymentFields(properties: {
         asset={selected?.assetId ?? ""}
         onAsset={(ticker) => {
           const next = options.find(({ assetId }) => assetId === ticker);
-          edit({ asset: next?.contract ?? "" });
+          if (next) {
+            edit({ asset: next.contract });
+          }
         }}
         options={options}
       />

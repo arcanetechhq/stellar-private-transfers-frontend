@@ -31,7 +31,7 @@ export function usePeople(account?: NamedAccount): People {
       labelOf: (address) =>
         address === me
           ? translate("you")
-          : nameOf(address) ?? shortenStellarAddress(address),
+          : (nameOf(address) ?? shortenStellarAddress(address)),
     };
   }, [contacts, teamNames, me, translate]);
 }

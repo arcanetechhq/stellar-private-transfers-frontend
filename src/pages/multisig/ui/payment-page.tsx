@@ -1,10 +1,11 @@
 import React, { useState } from "react";
-import { ArrowRight, Clock3, PenLine, Users } from "lucide-react";
+import { ArrowRight, Clock3, Users, Wallet } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import type { SharedAccountView } from "@arcanetech/privacy-sdk-stellar";
 import { sharedAccountPaths } from "@/features/shared-accounts";
 import { blocksPayment } from "../lib/check-recipient";
+import { formatDeadline } from "../lib/format";
 import type { PaymentKind } from "../lib/payment-draft";
 import {
   usePayment,
@@ -66,8 +67,8 @@ function SignControls({ kind, state }: ControlsProperties): React.JSX.Element {
           disabled={busy || isBlocked(review) || (isPublic && !checked)}
           onClick={state.propose}
         >
-          {busy ? <Spinner /> : <PenLine size={ICON_SIZE} />}
-          {translate("submitProposal")}
+          {busy ? <Spinner /> : <Wallet size={ICON_SIZE} />}
+          {translate(busy ? "checkWallet" : "reviewInWallet")}
         </button>
       </div>
     </>
@@ -91,6 +92,46 @@ function DraftControls({ state }: { state: PaymentState }): React.JSX.Element {
         {busy ? <Spinner /> : <ArrowRight size={ICON_SIZE} />}
       </button>
     </>
+  );
+}
+
+function ApprovalPolicy(properties: {
+  account: SharedAccountView;
+  review: PaymentReview | undefined;
+}): React.JSX.Element {
+  const { t: translate } = useTranslation("multisig");
+  const { account, review } = properties;
+  const deadline = review && new Date(review.expiresAt);
+  return (
+    <dl className="tre-details tre-approval-policy">
+      <div>
+        <dt>
+          <Users size={SMALL_ICON_SIZE} />
+          {translate("threshold")}
+        </dt>
+        <dd>
+          {translate("policy", {
+            required: account.team?.threshold,
+            total: account.team?.members.length,
+          })}
+        </dd>
+      </div>
+      <div>
+        <dt>
+          <Clock3 size={SMALL_ICON_SIZE} />
+          {translate("expiry")}
+        </dt>
+        <dd>
+          {deadline ? (
+            <time dateTime={deadline.toISOString()}>
+              {formatDeadline(deadline)}
+            </time>
+          ) : (
+            "—"
+          )}
+        </dd>
+      </div>
+    </dl>
   );
 }
 
@@ -120,27 +161,7 @@ function PaymentForm(properties: {
       ) : (
         <PaymentFields account={account} state={state} />
       )}
-      <dl className="tre-details tre-approval-policy">
-        <div>
-          <dt>
-            <Users size={SMALL_ICON_SIZE} />
-            {translate("threshold")}
-          </dt>
-          <dd>
-            {translate("policy", {
-              required: account.team?.threshold,
-              total: account.team?.members.length,
-            })}
-          </dd>
-        </div>
-        <div>
-          <dt>
-            <Clock3 size={SMALL_ICON_SIZE} />
-            {translate("approvalWindow")}
-          </dt>
-          <dd>{translate("days", { count: draft.days })}</dd>
-        </div>
-      </dl>
+      <ApprovalPolicy account={account} review={review} />
       <PaymentWarnings kind={kind} review={review} />
       {review?.issue === "mergeFirst" ? (
         <SplitMoney busy={state.busy} merge={state.merge} />
@@ -175,10 +196,7 @@ function PaymentContent(properties: {
 
 function PaymentPage({ kind }: { kind: PaymentKind }): React.JSX.Element {
   return (
-    <AccountScreen
-      back={{ to: sharedAccountPaths.account, label: "back" }}
-      needsOpenAccount
-    >
+    <AccountScreen back={sharedAccountPaths.account} needsOpenAccount>
       {(account) => <PaymentContent account={account} kind={kind} />}
     </AccountScreen>
   );

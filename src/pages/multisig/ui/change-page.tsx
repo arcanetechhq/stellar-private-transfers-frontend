@@ -198,6 +198,11 @@ function ChangeContent({
               ? change.incoming.name
               : nameOf(address)
           }
+          rename={
+            change.kind === "rename"
+              ? { from: account.teamName, to: change.name.trim() }
+              : undefined
+          }
         />
         {needsEveryone(before, change) ? (
           <Notice>
@@ -223,10 +228,7 @@ function ChangeContent({
 
 export function MultisigChangePage(): React.JSX.Element {
   return (
-    <AccountScreen
-      back={{ to: sharedAccountPaths.members, label: "backToMembers" }}
-      needsOpenAccount
-    >
+    <AccountScreen back={sharedAccountPaths.account} needsOpenAccount>
       {(account) => <ChangeContent account={account} />}
     </AccountScreen>
   );

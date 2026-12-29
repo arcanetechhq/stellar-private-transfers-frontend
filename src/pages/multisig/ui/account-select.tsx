@@ -72,14 +72,14 @@ export function AccountSelect({
   const marker = markers.get(account.id);
   const select = (value: string) => {
     if (value === ALL) {
-      void navigate(sharedAccountPaths.home);
+      void navigate(sharedAccountPaths.all);
       return;
     }
-    void navigate(
-      value === CREATE
-        ? sharedAccountPaths.create
-        : sharedAccountPaths.account(value),
-    );
+    if (value === CREATE) {
+      void navigate(sharedAccountPaths.create, { state: { from: account.id } });
+      return;
+    }
+    void navigate(sharedAccountPaths.account(value));
   };
   return (
     <h2 className="tre-name">

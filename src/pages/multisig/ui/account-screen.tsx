@@ -1,5 +1,5 @@
 import React from "react";
-import { EyeOff, LogOut, Vault, Wallet } from "lucide-react";
+import { EyeOff, LogOut, Wallet } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import type {
@@ -17,16 +17,15 @@ import { FormerRequests } from "./activity-panel";
 import { ClosedAccount } from "./closed-account";
 import { Welcome } from "./gate";
 import { Invitation } from "./invitation";
-import { ActionButton, BackLink, CopyValue } from "./primitives";
+import { ActionButton, BackBar, CopyValue } from "./primitives";
 import { TeamDifference } from "./team-difference";
 
 const ICON_SIZE = 17;
-const SMALL_ICON_SIZE = 16;
 
 function AllAccounts(): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   return (
-    <Link className="tre-secondary" to={sharedAccountPaths.home}>
+    <Link className="tre-secondary" to={sharedAccountPaths.all}>
       {translate("allAccounts")}
     </Link>
   );
@@ -62,16 +61,20 @@ function JoinTeam(properties: {
       title={translate("joinTitle", { name: account.name })}
       hint={translate("joinHint")}
       details={
-      <div className="tre-stack groups-welcome-details ui-card">
-        {request.author ? (
-          <span className="tre-muted">
-            {translate("by")} · <bdi>{labelOf(request.author)}</bdi>
-          </span>
-        ) : undefined}
-        {newTeam ? (
-          <TeamDifference before={formerTeam} next={newTeam} nameOf={nameOf} />
-        ) : undefined}
-      </div>
+        <div className="tre-stack groups-welcome-details ui-card">
+          {request.author ? (
+            <span className="tre-muted">
+              {translate("by")} · <bdi>{labelOf(request.author)}</bdi>
+            </span>
+          ) : undefined}
+          {newTeam ? (
+            <TeamDifference
+              before={formerTeam}
+              next={newTeam}
+              nameOf={nameOf}
+            />
+          ) : undefined}
+        </div>
       }
     >
       <Link
@@ -139,11 +142,10 @@ function canOpen(account: SharedAccountView, requestId?: string): boolean {
 }
 
 export function AccountScreen(properties: {
-  back?: { to: (accountId: string) => string; label: string };
+  back?: (accountId: string) => string;
   needsOpenAccount?: boolean;
   children: (account: SharedAccountView) => React.ReactNode;
 }): React.JSX.Element {
-  const { t: translate } = useTranslation("multisig");
   const { accountId, requestId } = useParams();
   const { accounts } = useSharedAccounts();
   const account = accounts.find(({ id }) => id === accountId);
@@ -159,15 +161,7 @@ export function AccountScreen(properties: {
   }
   return (
     <>
-      {back ? (
-        <div className="tre-bar">
-          <BackLink to={back.to(account.id)}>{translate(back.label)}</BackLink>
-          <strong className="tre-context">
-            <Vault size={SMALL_ICON_SIZE} />
-            <bdi>{account.name}</bdi>
-          </strong>
-        </div>
-      ) : undefined}
+      {back ? <BackBar to={back(account.id)} account={account} /> : undefined}
       {needsOpenAccount && account.isClosed ? (
         <ClosedAccount account={account} />
       ) : (

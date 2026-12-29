@@ -18,7 +18,10 @@ export {
 } from "./model/use-received-text";
 export { passedLink, passedTextOf, readPassedFile } from "./lib/passed-text";
 export { describeAsset } from "./lib/describe-asset";
-export { sharedAccountPaths } from "./lib/shared-account-paths";
+export {
+  ACCOUNT_SETTINGS,
+  sharedAccountPaths,
+} from "./lib/shared-account-paths";
 export {
   sharedAccountErrorKey,
   sharedAccountWarnings,

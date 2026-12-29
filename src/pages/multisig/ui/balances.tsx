@@ -1,10 +1,5 @@
 import React from "react";
-import {
-  ArrowDownLeft,
-  ArrowUpFromLine,
-  ArrowUpRight,
-  RefreshCw,
-} from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import type { SharedAccountView } from "@arcanetech/privacy-sdk-stellar";
@@ -28,6 +23,7 @@ import { ActionButton, AssetIcon } from "./primitives";
 import { NO_STROOPS } from "@/shared/lib/stellar/stroops";
 
 const ICON_SIZE = 17;
+const REFRESH_ICON_SIZE = 15;
 const HIDDEN_AMOUNT = "••••••";
 const COLUMNS = ["total", "inRequests", "available"] as const;
 
@@ -50,37 +46,25 @@ function amountWidth(value: string): React.CSSProperties {
   return { "--balance-width": value.length + 1 } as React.CSSProperties;
 }
 
-function QuickActions(properties: {
+function QuickActions({
+  account,
+}: {
   account: SharedAccountView;
-  hasMoney: boolean;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
-  const { account, hasMoney } = properties;
   return (
     <div className="tre-quick">
-      {hasMoney ? (
-        <>
-          <Link
-            className="balance-card__action-button"
-            data-variant="primary"
-            to={sharedAccountPaths.transfer(account.id)}
-          >
-            <ArrowUpRight />
-            {translate("propose")}
-          </Link>
-          <Link
-            className="balance-card__action-button"
-            data-variant="outline"
-            to={sharedAccountPaths.withdraw(account.id)}
-          >
-            <ArrowUpFromLine />
-            {translate("withdraw")}
-          </Link>
-        </>
-      ) : undefined}
       <Link
         className="balance-card__action-button"
-        data-variant={hasMoney ? "outline" : "primary"}
+        data-variant="primary"
+        to={sharedAccountPaths.propose(account.id)}
+      >
+        <ArrowUpRight />
+        {translate("propose")}
+      </Link>
+      <Link
+        className="balance-card__action-button"
+        data-variant="outline"
         to={sharedAccountPaths.receive(account.id)}
       >
         <ArrowDownLeft />
@@ -120,7 +104,7 @@ export function BalancePanel(properties: {
             aria-label={translate("refresh")}
             title={translate("refresh")}
             run={refreshSharedAccounts}
-            icon={<RefreshCw size={ICON_SIZE} />}
+            icon={<RefreshCw size={REFRESH_ICON_SIZE} />}
           />
         </div>
         <div className="balance-card__amount-row">
@@ -143,10 +127,7 @@ export function BalancePanel(properties: {
           <ExitLink account={account} />
         </div>
       ) : (
-        <QuickActions
-          account={account}
-          hasMoney={rows.some(({ total }) => total > NO_STROOPS)}
-        />
+        <QuickActions account={account} />
       )}
       <dl className="tre-breakdown">
         {(["available", "inRequests"] as const).map((key) => (
@@ -169,6 +150,7 @@ function BalanceRow(properties: {
   const { account, row, hidden } = properties;
   const { ticker, name } = row.label;
   const label = translate("tokenSend", { asset: ticker });
+  const canPropose = row.total > NO_STROOPS && !account.isClosed;
   return (
     <tr>
       <th scope="row">
@@ -193,7 +175,7 @@ function BalanceRow(properties: {
         );
       })}
       <td>
-        {row.total > NO_STROOPS && !account.isClosed ? (
+        {canPropose ? (
           <Link
             className="tre-icon"
             title={label}
@@ -202,7 +184,17 @@ function BalanceRow(properties: {
           >
             <ArrowUpRight size={ICON_SIZE} />
           </Link>
-        ) : undefined}
+        ) : (
+          <button
+            type="button"
+            className="tre-icon"
+            title={label}
+            aria-label={label}
+            disabled
+          >
+            <ArrowUpRight size={ICON_SIZE} />
+          </button>
+        )}
       </td>
     </tr>
   );

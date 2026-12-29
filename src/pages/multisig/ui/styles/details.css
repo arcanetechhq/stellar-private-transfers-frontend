@@ -28,7 +28,8 @@
   position: relative;
   color: #fff;
   border-color: #ffffff1a;
-  background: radial-gradient(
+  background:
+    radial-gradient(
       ellipse 70% 112% at 106% -12%,
       #72bfff,
       #2559c4 48%,

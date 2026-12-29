@@ -4,6 +4,7 @@ import {
   invitedTeam,
   isFormer,
   isJoining,
+  openRequests,
   requestStage,
 } from "./activity";
 import {
@@ -14,6 +15,7 @@ import {
   request,
   second,
 } from "./spec-fixtures";
+import { changeOf } from "./team-change";
 
 jest.mock("@/shared/lib/stellar/is-valid-stellar-public-address", () => ({
   isValidStellarPublicAddress: (value: string) => /^[GM]_[A-Z]+$/u.test(value),
@@ -25,6 +27,28 @@ const EXECUTED_AT = 300;
 const DEPOSITED_AT = 200;
 
 describe("activity", () => {
+  it("puts the newest open request first", () => {
+    const requests = [
+      request({ id: "new", createdAt: EXECUTED_AT }),
+      request({ id: "old", createdAt: DEPOSITED_AT }),
+      request({ id: "closed", status: "done", createdAt: NOW }),
+      request({ id: "undated" }),
+    ];
+    const queue = openRequests(account({ requests }));
+    expect(queue.map(({ id }) => id)).toEqual(["new", "old", "undated"]);
+  });
+
+  it("names a team change by what it does", () => {
+    const formerTeam = { members, threshold: 2 };
+    const changeTo = (next: string[], threshold = 2) =>
+      changeOf(request({ formerTeam, newTeam: { members: next, threshold } }));
+    expect(changeTo([...members, NEWCOMER])).toBe("add");
+    expect(changeTo([first])).toBe("remove");
+    expect(changeTo([first, NEWCOMER])).toBe("replace");
+    expect(changeTo([...members], 1)).toBe("threshold");
+    expect(changeOf(request({}))).toBeUndefined();
+  });
+
   it("shows confirmations before approvals", () => {
     const newTeam = { members, threshold: 2 };
     expect(requestStage(request({ newTeam, confirmedBy: [first] }))).toBe(

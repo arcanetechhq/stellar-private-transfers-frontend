@@ -59,10 +59,7 @@ export function teamDifference(before: TeamDraft, next: TeamDraft) {
 }
 
 export type TeamIssue =
-  | "noChange"
-  | "lowerFirst"
-  | "tooManyMembers"
-  | "tooFewMembers";
+  "noChange" | "lowerFirst" | "tooManyMembers" | "tooFewMembers";
 
 export function teamIssue(
   before: TeamDraft,

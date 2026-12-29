@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Check, ChevronLeft, Copy, Loader2 } from "lucide-react";
+import { Check, ChevronLeft, Copy, Loader2, Vault } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import type { SharedAccountView } from "@arcanetech/privacy-sdk-stellar";
 import { shortenStellarAddress } from "@/shared/lib/shorten-stellar-address";
 import { AssetRowIcon } from "@/shared/ui/asset-row-icon";
 import { formatAmount } from "../lib/format";
@@ -10,6 +11,7 @@ import type { AssetLabel } from "../model/use-account-assets";
 const FEEDBACK_MS = 2200;
 const ICON_SIZE = 15;
 const LARGE_ICON_SIZE = 17;
+const CONTEXT_ICON_SIZE = 16;
 
 type CopyResult = "copied" | "selectToCopy";
 
@@ -97,6 +99,27 @@ export function BackLink(properties: {
       <ChevronLeft size={LARGE_ICON_SIZE} />
       {properties.children}
     </Link>
+  );
+}
+
+export function BackBar(properties: {
+  to: string;
+  account: Pick<SharedAccountView, "name"> | undefined;
+}): React.JSX.Element {
+  const { t: translate } = useTranslation("multisig");
+  const { to, account } = properties;
+  return (
+    <div className="tre-bar">
+      <BackLink to={to}>
+        {translate(account ? "back" : "backToMultisig")}
+      </BackLink>
+      {account ? (
+        <strong className="tre-context">
+          <Vault size={CONTEXT_ICON_SIZE} />
+          <bdi>{account.name}</bdi>
+        </strong>
+      ) : undefined}
+    </div>
   );
 }
 

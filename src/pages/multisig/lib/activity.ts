@@ -10,12 +10,15 @@ export type HistoryItem =
   | { kind: "request"; request: SharedAccountRequest; time: number }
   | { kind: "deposit"; deposit: SharedAccountDeposit; time: number };
 
+const madeAt = ({ createdAt }: SharedAccountRequest): number => createdAt ?? 0;
+
 export function openRequests(
   account: SharedAccountView,
 ): SharedAccountRequest[] {
   return account.requests
     .filter(({ status }) => status === "open")
-    .toReversed();
+    .toReversed()
+    .toSorted((left, right) => madeAt(right) - madeAt(left));
 }
 
 export function closedTime({

@@ -121,7 +121,7 @@ function History(properties: {
   }
   return (
     <>
-      <div className="tre-bar groups-activity-note groups-history-tools">
+      <div className="tre-bar groups-history-tools">
         <ExportButton account={account} items={items} />
       </div>
       <ul>

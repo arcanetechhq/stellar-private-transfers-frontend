@@ -16,7 +16,7 @@ async function readRegistryKey(
     walletPublicKey,
   });
   return lookup.status === "registered"
-    ? lookup.privateAddressStpl1 ?? undefined
+    ? (lookup.privateAddressStpl1 ?? undefined)
     : undefined;
 }
 

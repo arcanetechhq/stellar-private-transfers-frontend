@@ -8,11 +8,7 @@ import { isFundedNow } from "@/features/shared-accounts";
 import { useAction } from "./use-action";
 
 export type DecisionKind =
-  | "approve"
-  | "confirm"
-  | "decline"
-  | "cancel"
-  | "send";
+  "approve" | "confirm" | "decline" | "cancel" | "send";
 
 function canStart(
   account: SharedAccountView,
