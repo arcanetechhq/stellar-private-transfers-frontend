@@ -131,6 +131,12 @@ export async function refreshSharedAccounts(): Promise<void> {
   }
 }
 
+export async function showStoredAccounts(): Promise<void> {
+  if (connection) {
+    await showStored(connection);
+  }
+}
+
 export async function runOnSharedAccounts<Result>(
   work: (service: SharedAccountsService) => Promise<Result>,
 ): Promise<Result> {

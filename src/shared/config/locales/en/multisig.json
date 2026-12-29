@@ -275,16 +275,16 @@
     "confirm": "Confirm that you have access as a member of the new team. This doesn’t approve the change.",
     "wallet": "Confirm in your wallet. Check the action, the amount and the full address there.",
     "waitConfirm": "Waiting for all members of the new team to confirm. Approvals start after that.",
-    "send": "Approvals are complete. Any member can execute this request.",
+    "send": "Approvals are complete. Any member can execute this request. Only its author can still cancel it.",
     "sending": "{{name}} is sending this request now. It can’t be rejected or cancelled any more.",
     "sendingMe": "You are sending this request. It can’t be rejected or cancelled any more.",
-    "notFunded": "Approvals are complete. Any member can execute this request once the balance allows it.",
+    "notFunded": "Approvals are complete. Any member can execute this request once the balance allows it. Only its author can still cancel it.",
     "willApprove": "You approved it when you signed the proposal. Your approval is added by itself after every member of the new team confirms: keep Arcane open or come back later.",
     "former": "You are not in this account any more, so later answers to this request aren’t shown here.",
     "signed": "You approved. The other members can approve in their queue.",
     "approve": "Check the recipient and the total. The last approval sends the payment at once.",
     "approveTeam": "Check who joins and who leaves. The last approval applies the change at once.",
-    "stopLate": "{{name}} was already sending this request when it was stopped. It may still go through. Wait for the result here."
+    "stopLate": "{{name}} was already sending this request when it was stopped or expired. It may still go through. Wait for the result here."
   },
   "closed": {
     "done": "This request was executed.",
@@ -365,5 +365,6 @@
   "pendingChange": "A membership change is already open. Only one of them can take effect.",
   "openClosed": "Votes and transaction",
   "settings": "Account name, copy and exit",
-  "didNotVote": "Didn’t vote"
+  "didNotVote": "Didn’t vote",
+  "authorApprovalHint": "{{name}} signed the proposal. Their approval is usually added when they next open Arcane."
 }

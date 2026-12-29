@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { Clock3 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { showStoredAccounts } from "@/features/shared-accounts";
 
 const SECOND_MS = 1000;
+const REFRESH_MS = 2000;
 const MINUTE = 60;
 const ICON_SIZE = 13;
 
@@ -16,12 +18,16 @@ export function RequestProgress(): React.JSX.Element {
     const timer = setInterval(() => {
       setSeconds(Math.floor((performance.now() - start) / SECOND_MS));
     }, SECOND_MS);
+    const refresh = setInterval(() => {
+      void showStoredAccounts().catch(() => {});
+    }, REFRESH_MS);
     const warn = (event: BeforeUnloadEvent) => {
       event.preventDefault();
     };
     globalThis.addEventListener("beforeunload", warn);
     return () => {
       clearInterval(timer);
+      clearInterval(refresh);
       globalThis.removeEventListener("beforeunload", warn);
     };
   }, []);

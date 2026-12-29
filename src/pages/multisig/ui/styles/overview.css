@@ -389,11 +389,6 @@
     --total-size: 44px;
   }
 }
-@container treasury (min-width: 651px) and (max-width: 830px) {
-  .tre-quick .balance-card__action-button svg {
-    display: none;
-  }
-}
 @container treasury (max-width: 650px) {
   .tre-dashboard {
     grid-template-columns: minmax(0, 1fr);
@@ -533,9 +528,6 @@
   }
   .tre-balance .balance-card__action-button {
     font-size: 13px;
-  }
-  .tre-quick .balance-card__action-button svg {
-    display: none;
   }
   .tre-breakdown {
     gap: 12px;

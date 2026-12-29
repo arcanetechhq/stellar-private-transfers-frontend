@@ -4,6 +4,7 @@ export {
   openSharedAccounts,
   refreshSharedAccounts,
   runOnSharedAccounts,
+  showStoredAccounts,
 } from "./model/shared-accounts-store";
 export {
   useSharedAccountNews,

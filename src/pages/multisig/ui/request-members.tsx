@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { usePeople } from "../model/use-people";
 import { RosterItem, Vote, type VoteState } from "./policy";
+import { requestStage } from "../lib/activity";
 import { votersOf } from "../lib/voters";
 import type { RequestProperties } from "./request-properties";
 import { Progress } from "./request-status";
@@ -91,6 +92,25 @@ export function PaymentMembers({
   ) : undefined;
 }
 
+function AuthorHint({
+  account,
+  request,
+}: RequestProperties): React.JSX.Element | undefined {
+  const { t: translate } = useTranslation("multisig");
+  const { me, labelOf } = usePeople(account);
+  const { author, approvedBy, declinedBy } = request;
+  const hasAnswered =
+    author === undefined || [...approvedBy, ...declinedBy].includes(author);
+  if (hasAnswered || author === me || requestStage(request) !== "open") {
+    return undefined;
+  }
+  return (
+    <p className="tre-muted">
+      {translate("authorApprovalHint", { name: labelOf(author) })}
+    </p>
+  );
+}
+
 export function ChangeMembers(
   properties: RequestProperties,
 ): React.JSX.Element {
@@ -106,6 +126,7 @@ export function ChangeMembers(
           <h3>{translate("members")}</h3>
         </div>
         <VoteList {...properties} />
+        <AuthorHint {...properties} />
       </div>
     </>
   );

@@ -90,7 +90,7 @@ function allowedDecisions(
   }
   const allowed: Record<DecisionKind, boolean> = {
     cancel: account.isMember && isAuthor,
-    decline: account.isMember && canDecline,
+    decline: account.isMember && canDecline && !request.canSend,
     confirm: request.canConfirm,
     approve: request.canApprove && !request.canSend && !request.willApprove,
     send: request.canSend,
