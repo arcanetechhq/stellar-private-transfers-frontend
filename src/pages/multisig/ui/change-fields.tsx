@@ -15,6 +15,7 @@ import {
   type ChangeKind,
 } from "../lib/team-change";
 import { MAX_MEMBERS, MIN_MEMBERS } from "../lib/team-rules";
+import { shortenStellarAddress } from "@/shared/lib/shorten-stellar-address";
 import { usePeople } from "../model/use-people";
 import { ContactOptions, MemberField } from "./member-fields";
 import { NameField, Threshold } from "./policy";
@@ -104,7 +105,7 @@ export function ChangeFields(properties: {
 }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   const { account, change, update, issue, disabled } = properties;
-  const people = usePeople(account);
+  const { me, nameOf } = usePeople(account);
   const { members } = currentTeam(account);
   const { kind } = change;
   return (
@@ -118,9 +119,10 @@ export function ChangeFields(properties: {
           select={(selected) => {
             update({ selected });
           }}
-          choices={members.map((address) => ({
+          choices={members.map((address, index) => ({
             value: address,
-            label: people.labelOf(address),
+            label: `${nameOf(address) ?? translate("member", { number: index + 1 })} · ${shortenStellarAddress(address)}`,
+            disabled: address === me,
           }))}
         />
       ) : undefined}

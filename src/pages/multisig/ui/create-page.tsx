@@ -15,7 +15,14 @@ import { useAction } from "../model/use-action";
 import { usePeople } from "../model/use-people";
 import { TeamFields } from "./member-fields";
 import { NameField, PolicyCard, RosterItem, Threshold } from "./policy";
-import { BackBar, Confirmation, Issue, Notice, Spinner } from "./primitives";
+import {
+  BackBar,
+  BackButton,
+  Confirmation,
+  Issue,
+  Notice,
+  Spinner,
+} from "./primitives";
 import { RegistryKey, useRegistryKeys } from "./registry-keys";
 
 type AccountDraft = {
@@ -99,14 +106,9 @@ function Review(properties: {
       {busy ? <p role="status">{translate("creating")}</p> : undefined}
       <Issue issue={errorKey} />
       <div className="tre-actions">
-        <button
-          type="button"
-          className="tre-back"
-          disabled={busy}
-          onClick={edit}
-        >
+        <BackButton disabled={busy} back={edit}>
           {translate("edit")}
-        </button>
+        </BackButton>
         <button
           type="button"
           className="tre-primary"

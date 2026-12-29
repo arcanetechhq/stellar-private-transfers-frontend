@@ -171,6 +171,36 @@ function ChangeForm(properties: {
   );
 }
 
+function ChangeEffects(properties: {
+  account: SharedAccountView;
+  change: ChangeDraft;
+}): React.JSX.Element {
+  const { t: translate } = useTranslation("multisig");
+  const { account, change } = properties;
+  const isRemoval = removesMember(change);
+  return (
+    <>
+      {needsEveryone(currentTeam(account), change) ? (
+        <Notice>
+          <p>{translate("everyoneWarning")}</p>
+        </Notice>
+      ) : undefined}
+      <p className="tre-muted">{translate("otherRequestsStay")}</p>
+      {isRemoval && hasApprovedRequests(account) ? (
+        <Notice>
+          <p>{translate("approvalsStayWarning")}</p>
+        </Notice>
+      ) : undefined}
+      <p className="tre-muted">{translate("sameAddressHint")}</p>
+      {isRemoval ? (
+        <Notice>
+          <p>{translate("formerKeepsKey")}</p>
+        </Notice>
+      ) : undefined}
+    </>
+  );
+}
+
 function ChangeContent({
   account,
 }: {
@@ -181,11 +211,12 @@ function ChangeContent({
   const { change } = state;
   const { nameOf } = usePeople(account);
   const before = currentTeam(account);
+  const isRename = change.kind === "rename";
   return (
     <div className="tre-pair groups-compose">
       <ChangeForm account={account} state={state} />
       <section className="tre-panel tre-stack ui-card">
-        <h2>{translate("proposalPreview")}</h2>
+        <h2>{translate(isRename ? "renamePreview" : "proposalPreview")}</h2>
         <strong className="tre-row">
           <ChangeIcon kind={change.kind} />
           {translate(`change.${change.kind}`)}
@@ -199,28 +230,14 @@ function ChangeContent({
               : nameOf(address)
           }
           rename={
-            change.kind === "rename"
+            isRename
               ? { from: account.teamName, to: change.name.trim() }
               : undefined
           }
         />
-        {needsEveryone(before, change) ? (
-          <Notice>
-            <p>{translate("everyoneWarning")}</p>
-          </Notice>
-        ) : undefined}
-        <p className="tre-muted">{translate("otherRequestsStay")}</p>
-        {removesMember(change) && hasApprovedRequests(account) ? (
-          <Notice>
-            <p>{translate("approvalsStayWarning")}</p>
-          </Notice>
-        ) : undefined}
-        <p className="tre-muted">{translate("sameAddressHint")}</p>
-        {removesMember(change) ? (
-          <Notice>
-            <p>{translate("formerKeepsKey")}</p>
-          </Notice>
-        ) : undefined}
+        {isRename ? undefined : (
+          <ChangeEffects account={account} change={change} />
+        )}
       </section>
     </div>
   );

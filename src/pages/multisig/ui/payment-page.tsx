@@ -16,7 +16,7 @@ import { AccountScreen } from "./account-screen";
 import { PaymentFields } from "./payment-fields";
 import { PaymentPreview, PaymentTerms } from "./payment-preview";
 import { PaymentWarnings, SplitMoney } from "./payment-warnings";
-import { Confirmation, Issue, Spinner } from "./primitives";
+import { BackButton, Confirmation, Issue, Spinner } from "./primitives";
 
 const ICON_SIZE = 17;
 const SMALL_ICON_SIZE = 16;
@@ -51,16 +51,14 @@ function SignControls({ kind, state }: ControlsProperties): React.JSX.Element {
       </p>
       <Issue issue={state.issue} />
       <div className="tre-actions">
-        <button
-          type="button"
-          className="tre-back"
+        <BackButton
           disabled={busy}
-          onClick={() => {
+          back={() => {
             state.edit({});
           }}
         >
           {translate("edit")}
-        </button>
+        </BackButton>
         <button
           type="button"
           className="tre-primary"

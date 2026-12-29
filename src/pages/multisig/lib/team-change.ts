@@ -61,9 +61,10 @@ export function currentTeam(account: SharedAccountView): TeamDraft {
 
 export function firstChange(account: SharedAccountView): ChangeDraft {
   const { members, threshold } = currentTeam(account);
+  const other = account.team?.members.find(({ isMe }) => !isMe);
   return {
     kind: members.length < MAX_MEMBERS ? "add" : "replace",
-    selected: members.at(-1) ?? "",
+    selected: other?.address ?? "",
     incoming: { address: "", name: "" },
     threshold,
     name: account.teamName,

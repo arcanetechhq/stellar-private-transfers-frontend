@@ -91,18 +91,21 @@ export function TeamDifference(properties: {
           </dd>
         </div>
       ) : undefined}
-      <div>
-        <dt>{translate("threshold")}</dt>
-        <dd>
-          {policy(before ?? next)}
-          {isSameSize && isSameThreshold ? undefined : (
-            <>
-              {" "}
-              <ArrowRight size={ARROW_SIZE} aria-hidden="true" /> {policy(next)}
-            </>
-          )}
-        </dd>
-      </div>
+      {rename ? undefined : (
+        <div>
+          <dt>{translate("threshold")}</dt>
+          <dd>
+            {policy(before ?? next)}
+            {isSameSize && isSameThreshold ? undefined : (
+              <>
+                {" "}
+                <ArrowRight size={ARROW_SIZE} aria-hidden="true" />{" "}
+                {policy(next)}
+              </>
+            )}
+          </dd>
+        </div>
+      )}
     </dl>
   );
 }

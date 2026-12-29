@@ -77,6 +77,12 @@ describe("team change", () => {
   const change = firstChange(account());
   const before = { members, threshold: 2 };
 
+  it("starts with somebody else, because the author has to stay", () => {
+    const mine = account().team!.members.find(({ isMe }) => isMe);
+    expect(change.selected).not.toBe(mine?.address);
+    expect(members).toContain(change.selected);
+  });
+
   it("changes only what was asked", () => {
     const incoming = { address: NEWCOMER, name: "" };
     expect(nextTeam(before, { ...change, incoming })).toEqual({

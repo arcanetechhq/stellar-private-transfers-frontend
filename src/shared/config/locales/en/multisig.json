@@ -204,6 +204,7 @@
   "lowerFirst": "Too few members would remain. Reduce the threshold first or replace the member.",
   "tooManyMembers": "An account can have up to 10 members.",
   "tooFewMembers": "An account needs at least 2 members.",
+  "renamePreview": "Preview",
   "renameHint": "All members will see the new name. It doesn’t need approvals.",
   "changeHint": "Every member of the new team must confirm first. Then the current members approve the change. Your approval is part of your signature and is added after the confirmations.",
   "approvalsStayWarning": "Some open requests already have approvals. An approval can’t be taken back: if a member you remove joins again later, their old approvals count. Finish those requests first if this matters.",

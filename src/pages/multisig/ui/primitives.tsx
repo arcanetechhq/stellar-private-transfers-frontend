@@ -102,6 +102,24 @@ export function BackLink(properties: {
   );
 }
 
+export function BackButton(properties: {
+  disabled: boolean;
+  back: () => void;
+  children: React.ReactNode;
+}): React.JSX.Element {
+  return (
+    <button
+      type="button"
+      className="tre-back"
+      disabled={properties.disabled}
+      onClick={properties.back}
+    >
+      <ChevronLeft size={LARGE_ICON_SIZE} aria-hidden="true" />
+      {properties.children}
+    </button>
+  );
+}
+
 export function BackBar(properties: {
   to: string;
   account: Pick<SharedAccountView, "name"> | undefined;
