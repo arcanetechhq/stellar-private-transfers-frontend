@@ -381,9 +381,12 @@
   .tre-breakdown {
     grid-row: 2;
   }
+  .tre-quick {
+    flex-wrap: nowrap;
+  }
   .tre-quick .balance-card__action-button {
     flex: 1 1 auto;
-    padding-inline: 14px;
+    padding-inline: 8px;
   }
   .tre-balance h2.balance-card__amount {
     --total-size: 44px;
