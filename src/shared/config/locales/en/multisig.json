@@ -34,6 +34,7 @@
   "invite": "Multisig invitation",
   "invitedBy": "Invited by",
   "inviteHint": "Anyone can invite you. Add the account only if you expected it and know these members. Adding it doesn’t approve any payment.",
+  "reviewInvitation": "Review members",
   "addToMine": "Add to my accounts",
   "hide": "Hide",
   "hideHint": "Hiding affects only you. You stay a member, and the others can still see it.",

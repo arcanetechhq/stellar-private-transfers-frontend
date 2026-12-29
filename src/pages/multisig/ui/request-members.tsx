@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { usePeople } from "../model/use-people";
 import { RosterItem, Vote, type VoteState } from "./policy";
+import { votersOf } from "../lib/voters";
 import type { RequestProperties } from "./request-properties";
 import { Progress } from "./request-status";
 
@@ -26,17 +27,6 @@ const VOTE_TEXT = {
   waiting: "waiting",
   none: "noVote",
 } as const;
-
-function votersOf({ account, request }: RequestProperties): string[] {
-  const current = (account.team?.members ?? []).map(({ address }) => address);
-  const { status, formerTeam, approvedBy, declinedBy } = request;
-  if (status === "open" && current.length > 0) {
-    return current;
-  }
-  return formerTeam
-    ? [...formerTeam.members]
-    : [...new Set([...approvedBy, ...declinedBy])];
-}
 
 function Approvals({
   request,
@@ -63,13 +53,13 @@ function VoteList({ account, request }: RequestProperties): React.JSX.Element {
     }
     return isPayment && vote === "none" ? "didNotVote" : VOTE_TEXT[vote];
   };
-  const voters = votersOf({ account, request });
+  const voters = votersOf(account, request);
   return (
     <ol
       aria-label={translate("members")}
       tabIndex={isPayment && voters.length > VISIBLE_MEMBERS ? 0 : undefined}
     >
-      {voters.map((address, index) => (
+      {voters.map(({ address, index }) => (
         <RosterItem
           key={address}
           address={address}
@@ -85,17 +75,18 @@ function VoteList({ account, request }: RequestProperties): React.JSX.Element {
   );
 }
 
-export function PaymentMembers(
-  properties: RequestProperties,
-): React.JSX.Element | undefined {
+export function PaymentMembers({
+  account,
+  request,
+}: RequestProperties): React.JSX.Element | undefined {
   const { t: translate } = useTranslation("multisig");
-  return votersOf(properties).length > 0 ? (
+  return votersOf(account, request).length > 0 ? (
     <div className="tre-roster gd-members">
       <div className="tre-bar">
         <h3>{translate("members")}</h3>
-        <Approvals request={properties.request} />
+        <Approvals request={request} />
       </div>
-      <VoteList {...properties} />
+      <VoteList account={account} request={request} />
     </div>
   ) : undefined;
 }

@@ -15,6 +15,7 @@ import {
   MIN_MEMBERS,
   type TeamDraft,
 } from "../lib/team-rules";
+import { shortenStellarAddress } from "@/shared/lib/shorten-stellar-address";
 import type { People } from "../model/use-people";
 import { CopyValue, Notice } from "./primitives";
 
@@ -168,7 +169,7 @@ export function Vote(properties: {
 
 export function RosterItem(properties: {
   address: string;
-  index: number;
+  index: number | undefined;
   people: People;
   children?: React.ReactNode;
   details?: React.ReactNode;
@@ -176,7 +177,10 @@ export function RosterItem(properties: {
   const { t: translate } = useTranslation("multisig");
   const { address, people, index } = properties;
   const name =
-    people.nameOf(address) ?? translate("member", { number: index + 1 });
+    people.nameOf(address) ??
+    (index === undefined
+      ? shortenStellarAddress(address)
+      : translate("member", { number: index + 1 }));
   return (
     <li>
       <div className="tre-bar">

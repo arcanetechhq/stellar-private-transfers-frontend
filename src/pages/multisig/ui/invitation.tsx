@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
 import type { SharedAccountView } from "@arcanetech/privacy-sdk-stellar";
@@ -86,12 +86,7 @@ function Team({
   );
 }
 
-export function Invitation({
-  account,
-}: {
-  account: SharedAccountView;
-}): React.JSX.Element {
-  const { t: translate } = useTranslation("multisig");
+function useAnswer(account: SharedAccountView) {
   const navigate = useNavigate();
   const { requestId } = useParams();
   const { busy, errorKey, run } = useAction();
@@ -106,60 +101,90 @@ export function Invitation({
       void navigate(sharedAccountPaths.account(account.id));
     }
   };
+  return { busy, errorKey, answer };
+}
+
+function Heading({
+  account,
+}: {
+  account: SharedAccountView;
+}): React.JSX.Element {
+  const { t: translate } = useTranslation("multisig");
   const { me } = usePeople();
   const team = invitedTeam(account, me);
+  return (
+    <div className="tre-bar">
+      <h3 role="status">
+        {translate("invite")} · <bdi>{account.name}</bdi>
+      </h3>
+      {team ? (
+        <strong>
+          {translate("policyLabel", {
+            required: team.threshold,
+            total: team.members.length,
+          })}
+        </strong>
+      ) : undefined}
+    </div>
+  );
+}
+
+export function Invitation({
+  account,
+  isShort = false,
+}: {
+  account: SharedAccountView;
+  isShort?: boolean;
+}): React.JSX.Element {
+  const { t: translate } = useTranslation("multisig");
+  const { busy, errorKey, answer } = useAnswer(account);
+  const [isReviewed, setIsReviewed] = useState(!isShort);
   return (
     <section
       className="tre-panel tre-stack ui-card"
       aria-label={translate("invite")}
     >
-      <div className="tre-bar">
-        <h3 role="status">
-          {translate("invite")} · <bdi>{account.name}</bdi>
-        </h3>
-        {team ? (
-          <strong>
-            {translate("policyLabel", {
-              required: team.threshold,
-              total: team.members.length,
-            })}
-          </strong>
-        ) : undefined}
-      </div>
+      <Heading account={account} />
       <InvitedBy account={account} />
       <SameNameWarning account={account} />
       <ClosedNotice account={account} />
-      {account.isClosed ? undefined : (
+      {isReviewed && !account.isClosed ? (
         <div>
           <span className="tre-muted">{translate("address")}</span>
           <CopyValue value={account.address} />
         </div>
-      )}
-      <Team account={account} />
-      <p>{translate("inviteHint")}</p>
+      ) : undefined}
+      {isReviewed ? <Team account={account} /> : undefined}
       <Issue issue={errorKey} />
-      <div className="tre-actions">
-        <button
-          type="button"
-          className="tre-secondary"
-          disabled={busy}
-          onClick={() => {
-            void answer("hidden");
-          }}
-        >
-          {translate("hide")}
-        </button>
-        <button
-          type="button"
-          className="tre-primary"
-          disabled={busy}
-          onClick={() => {
-            void answer("added");
-          }}
-        >
-          {busy ? <Spinner /> : undefined}
-          {translate("addToMine")}
-        </button>
+      <div className="tre-bar">
+        <p>{translate("inviteHint")}</p>
+        <div className="tre-row">
+          <button
+            type="button"
+            className="tre-secondary"
+            disabled={busy}
+            onClick={() => {
+              void answer("hidden");
+            }}
+          >
+            {translate("hide")}
+          </button>
+          <button
+            type="button"
+            className="tre-primary"
+            disabled={busy}
+            onClick={() => {
+              if (isReviewed) {
+                void answer("added");
+              } else {
+                setIsReviewed(true);
+              }
+            }}
+          >
+            {busy ? <Spinner /> : undefined}
+            {translate(isReviewed ? "addToMine" : "reviewInvitation")}
+          </button>
+        </div>
       </div>
     </section>
   );
@@ -173,7 +198,7 @@ export function Invitations({
   return accounts.length > 0 ? (
     <div className="groups-invitations">
       {accounts.map((account) => (
-        <Invitation key={account.id} account={account} />
+        <Invitation key={account.id} account={account} isShort />
       ))}
     </div>
   ) : undefined;
