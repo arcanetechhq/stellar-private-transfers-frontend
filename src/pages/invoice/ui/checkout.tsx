@@ -6,6 +6,7 @@ import { useAppDispatch, useAppSelector } from "@/store";
 import { selectWalletPublicKey } from "@/entities/wallet";
 import { useCatalogAssetIdentity } from "@/entities/asset";
 import { formatInvoiceExpiry, type InvoiceStatus } from "@/entities/invoice";
+import { CancelInvoice } from "@/features/cancel-invoice";
 import {
   connectFreighterWallet,
   isWalletPickerUiEnabled,
@@ -77,7 +78,7 @@ function PaymentInProgress(properties: {
 
 function CheckoutOrder(properties: { invoiceId: string }): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
-  const { read } = useInvoiceRead(properties.invoiceId);
+  const { read, refresh } = useInvoiceRead(properties.invoiceId);
   const identity = useCatalogAssetIdentity(read?.known ? read.asset : "");
   if (!read) {
     return (
@@ -112,7 +113,14 @@ function CheckoutOrder(properties: { invoiceId: string }): React.JSX.Element {
       </dl>
       <FrozenReveal addressReveal={invoice.addressReveal} />
       {invoice.status === "free" ? (
-        <ContinuePayment invoiceId={properties.invoiceId} />
+        <>
+          <ContinuePayment invoiceId={properties.invoiceId} />
+          <CancelInvoice
+            invoiceId={properties.invoiceId}
+            payeeAccountAddress={invoice.accountAddress}
+            refresh={refresh}
+          />
+        </>
       ) : (
         <PaymentInProgress status={invoice.status} />
       )}

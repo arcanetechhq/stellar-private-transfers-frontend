@@ -1,4 +1,8 @@
 export { getInvoice, postInvoice } from "./api/invoice-api";
+export {
+  invoiceCancelProofMessage,
+  postInvoiceCancel,
+} from "./api/invoice-cancel-api";
 export { invoiceSealedProofMessage } from "./api/invoice-proof-messages";
 export {
   bindInvoicePayment,

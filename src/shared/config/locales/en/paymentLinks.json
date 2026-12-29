@@ -20,7 +20,16 @@
   "expiredNotice": "This invoice has expired. Ask the merchant for a new one.",
   "cancelled": {
     "title": "Invoice cancelled",
-    "notice": "The merchant cancelled this invoice. Ask for a new one."
+    "notice": "This invoice can't be paid any more. If you still need to pay, ask the merchant for a new one."
+  },
+  "cancel": {
+    "action": "Cancel invoice",
+    "keep": "Keep invoice",
+    "title": "Cancel this invoice?",
+    "notice": "Nobody will be able to pay it, and you can't undo this. A payment from a public balance may already be on its way without showing here, so check your balance first.",
+    "beingPaid": "Someone is paying this invoice, so it can't be cancelled now.",
+    "notSigned": "Your wallet didn't sign the request. The invoice is still open.",
+    "failed": "Couldn't cancel the invoice. Try again."
   },
   "locked": {
     "title": "This link is not complete",
