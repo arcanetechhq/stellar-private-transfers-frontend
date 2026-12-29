@@ -110,7 +110,7 @@
   gap: 12px;
   margin-top: 26px;
 }
-.groups-welcome-actions button {
+.groups-welcome-actions :is(a, button) {
   min-height: 44px;
   padding-inline: 20px;
 }

@@ -5,42 +5,23 @@ import { Link } from "react-router";
 import type { SharedAccountView } from "@arcanetech/privacy-sdk-stellar";
 import { getAssetUsdPrice } from "@/entities/asset";
 import {
-  assetMoney,
   refreshSharedAccounts,
   sharedAccountPaths,
-  useSharedAccounts,
 } from "@/features/shared-accounts";
 import {
   BalanceAmount,
   BalanceVisibilityButton,
 } from "@/shared/ui/balance-card";
 import { Orbit } from "@/shared/ui/orbit";
-import { formatAmount, formatMoment } from "../lib/format";
-import { dollarPortfolio, type PortfolioRow } from "../lib/portfolio";
-import { useAccountAssets, type AssetLabel } from "../model/use-account-assets";
+import { HIDDEN_AMOUNT } from "../lib/format";
+import { dollarPortfolio } from "../lib/portfolio";
+import { useAssetRows } from "../model/use-asset-rows";
+import { useIsChecking } from "../model/use-is-checking";
+import { BalanceCheck } from "./balance-check";
 import { ExitLink } from "./closed-account";
-import { ActionButton, AssetIcon } from "./primitives";
-import { NO_STROOPS } from "@/shared/lib/stellar/stroops";
+import { ActionButton } from "./primitives";
 
-const ICON_SIZE = 17;
 const REFRESH_ICON_SIZE = 15;
-const HIDDEN_AMOUNT = "••••••";
-const COLUMNS = ["total", "inRequests", "available"] as const;
-
-type AssetRow = PortfolioRow & { label: AssetLabel };
-
-function useRows(account: SharedAccountView): AssetRow[] {
-  const { list, describe } = useAccountAssets();
-  const contracts = new Set([
-    ...list.map(({ contract }) => contract),
-    ...account.balances.map(({ asset }) => asset),
-  ]);
-  return [...contracts].map((asset) => ({
-    asset,
-    label: describe(asset),
-    ...assetMoney(account, { asset }),
-  }));
-}
 
 function amountWidth(value: string): React.CSSProperties {
   return { "--balance-width": value.length + 1 } as React.CSSProperties;
@@ -81,7 +62,8 @@ export function BalancePanel(properties: {
 }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   const { account, hidden, toggle } = properties;
-  const rows = useRows(account);
+  const rows = useAssetRows(account);
+  const isChecking = useIsChecking();
   const { values } = dollarPortfolio(rows, (asset) => {
     const row = rows.find((item) => item.asset === asset);
     return getAssetUsdPrice(row?.label.dto?.assetId ?? asset);
@@ -129,117 +111,18 @@ export function BalancePanel(properties: {
       ) : (
         <QuickActions account={account} />
       )}
-      <dl className="tre-breakdown">
-        {(["available", "inRequests"] as const).map((key) => (
-          <div key={key}>
-            <dt>{translate(key)}</dt>
-            <dd style={amountWidth(values[key])}>{show(values[key])}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
-}
-
-function BalanceRow(properties: {
-  account: SharedAccountView;
-  row: AssetRow;
-  hidden: boolean;
-}): React.JSX.Element {
-  const { t: translate } = useTranslation("multisig");
-  const { account, row, hidden } = properties;
-  const { ticker, name } = row.label;
-  const label = translate("tokenSend", { asset: ticker });
-  const canPropose = row.total > NO_STROOPS && !account.isClosed;
-  return (
-    <tr>
-      <th scope="row">
-        <span className="tre-row">
-          <AssetIcon asset={row.label} />
-          <span>
-            {ticker}
-            <small className="tre-asset-name">{name}</small>
-          </span>
-        </span>
-      </th>
-      {COLUMNS.map((key) => {
-        const text = hidden ? HIDDEN_AMOUNT : formatAmount(row[key]);
-        return (
-          <td
-            key={key}
-            style={{ "--cell-width": text.length } as React.CSSProperties}
-          >
-            <small>{translate(key)}</small>
-            <bdi>{text}</bdi>
-          </td>
-        );
-      })}
-      <td>
-        {canPropose ? (
-          <Link
-            className="tre-icon"
-            title={label}
-            aria-label={label}
-            to={`${sharedAccountPaths.transfer(account.id)}?asset=${row.asset}`}
-          >
-            <ArrowUpRight size={ICON_SIZE} />
-          </Link>
-        ) : (
-          <button
-            type="button"
-            className="tre-icon"
-            title={label}
-            aria-label={label}
-            disabled
-          >
-            <ArrowUpRight size={ICON_SIZE} />
-          </button>
-        )}
-      </td>
-    </tr>
-  );
-}
-
-export function BalanceTable(properties: {
-  account: SharedAccountView;
-  hidden: boolean;
-}): React.JSX.Element {
-  const { t: translate } = useTranslation("multisig");
-  const { account, hidden } = properties;
-  const { syncedAt } = useSharedAccounts();
-  const rows = useRows(account);
-  return (
-    <section className="tre-assets ui-card">
-      <div className="tre-bar">
-        <h3>{translate("walletAssets")}</h3>
-        <span>
-          {syncedAt
-            ? translate("lastUpdated", { time: formatMoment(syncedAt) })
-            : translate("notSynced")}
-        </span>
-      </div>
-      <table className="tre-balances" aria-label={translate("assets")}>
-        <thead>
-          <tr>
-            {["asset", ...COLUMNS].map((key) => (
-              <th scope="col" key={key}>
-                {translate(key)}
-              </th>
-            ))}
-            <th scope="col" aria-label={translate("propose")} />
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <BalanceRow
-              key={row.asset}
-              account={account}
-              row={row}
-              hidden={hidden}
-            />
+      {isChecking ? (
+        <BalanceCheck />
+      ) : (
+        <dl className="tre-breakdown">
+          {(["available", "inRequests"] as const).map((key) => (
+            <div key={key}>
+              <dt>{translate(key)}</dt>
+              <dd style={amountWidth(values[key])}>{show(values[key])}</dd>
+            </div>
           ))}
-        </tbody>
-      </table>
+        </dl>
+      )}
     </section>
   );
 }

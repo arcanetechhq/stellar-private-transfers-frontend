@@ -16,7 +16,8 @@ import { AccountScreen } from "./account-screen";
 import { PaymentFields } from "./payment-fields";
 import { PaymentPreview, PaymentTerms } from "./payment-preview";
 import { PaymentWarnings, SplitMoney } from "./payment-warnings";
-import { BackButton, Issue, Spinner } from "./primitives";
+import { BackButton, Spinner } from "./primitives";
+import { StatusLine } from "./status-line";
 
 const ICON_SIZE = 17;
 const SMALL_ICON_SIZE = 16;
@@ -34,10 +35,9 @@ function SignControls({ state }: { state: PaymentState }): React.JSX.Element {
   const { busy, review } = state;
   return (
     <>
-      <p id="gt-message" role="status" className="tre-muted">
+      <StatusLine id="gt-message" issue={state.issue}>
         {translate(busy ? "hint.wallet" : "firstApproval")}
-      </p>
-      <Issue issue={state.issue} />
+      </StatusLine>
       <div className="tre-actions">
         <BackButton
           disabled={busy}
@@ -66,14 +66,14 @@ function DraftControls({ state }: { state: PaymentState }): React.JSX.Element {
   const { busy, issue } = state;
   return (
     <>
-      <p
-        id="gt-message"
-        role={issue ? "alert" : "status"}
-        className="tre-muted"
+      <StatusLine id="gt-message" issue={issue}>
+        {translate(busy ? "checkingQuote" : "draftHint")}
+      </StatusLine>
+      <button
+        className="tre-primary"
+        type="submit"
+        disabled={busy || issue === "notEnough"}
       >
-        {translate(issue ?? "draftHint")}
-      </p>
-      <button className="tre-primary" type="submit" disabled={busy}>
         {translate("reviewProposal")}
         {busy ? <Spinner /> : <ArrowRight size={ICON_SIZE} />}
       </button>

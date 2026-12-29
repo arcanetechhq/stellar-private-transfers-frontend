@@ -45,10 +45,10 @@
 .groups-decision #gd-message {
   min-height: 3em;
 }
-.groups-decision #gd-message[role="alert"] {
+.groups-workspace #gd-message[role="alert"] {
   color: var(--danger);
 }
-.groups-decision #gd-message[data-outcome="confirmed"] {
+.groups-workspace #gd-message[data-outcome="confirmed"] {
   color: var(--positive);
 }
 .groups-decision.gd-status {

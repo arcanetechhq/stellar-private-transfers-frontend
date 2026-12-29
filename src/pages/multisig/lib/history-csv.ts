@@ -2,7 +2,8 @@ import type {
   SharedAccountDeposit,
   SharedAccountRequest,
 } from "@arcanetech/privacy-sdk-stellar";
-import { closedTime, type HistoryItem } from "./activity";
+import { type HistoryItem } from "./activity";
+import { closedTime } from "./closed-time";
 
 export type CsvLabels = {
   asset: (contract: string) => string;

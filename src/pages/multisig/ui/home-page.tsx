@@ -73,7 +73,7 @@ function WaitingRequests(): React.JSX.Element {
         <h3>{translate("yourRequests")}</h3>
         <small>{waiting.length}</small>
       </div>
-      <div className="tre-activity-body">
+      <div className="tre-activity-body" tabIndex={0}>
         {waiting.length + outcomes.length === 0 ? (
           <div className="tre-empty">
             <Inbox size={EMPTY_ICON_SIZE} strokeWidth={1.4} />
@@ -143,7 +143,7 @@ function Accounts({
       <div className="tre-tabs">
         <h3>{translate("title")}</h3>
       </div>
-      <div className="tre-activity-body">
+      <div className="tre-activity-body" tabIndex={0}>
         <ul>
           {accounts.map((account) => (
             <AccountRow

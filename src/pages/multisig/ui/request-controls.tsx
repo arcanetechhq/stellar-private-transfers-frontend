@@ -17,8 +17,10 @@ import { usePeople } from "../model/use-people";
 import { Confirmation, Issue, Notice, Spinner } from "./primitives";
 import { RequestProgress } from "./request-progress";
 import type { RequestProperties } from "./request-properties";
+import { StatusLine } from "./status-line";
 
 const ICON_SIZE = 17;
+const CROSS_ICON_SIZE = 16;
 
 const ICONS = {
   approve: Check,
@@ -56,7 +58,10 @@ function DecisionButton(properties: {
       {decision.active === kind ? (
         <Spinner />
       ) : (
-        <Icon size={ICON_SIZE} aria-hidden="true" />
+        <Icon
+          size={isNegative ? CROSS_ICON_SIZE : ICON_SIZE}
+          aria-hidden="true"
+        />
       )}
       {translate(`action.${kind}`)}
     </button>
@@ -164,6 +169,9 @@ function SendingNow(properties: {
 }
 
 function closedKey({ status, kind }: SharedAccountRequest): string {
+  if (status === "done") {
+    return `closed.done.${kind}`;
+  }
   return status === "outdated" && kind !== "team-change"
     ? "closed.waitsForAuthor"
     : `closed.${status}`;
@@ -176,11 +184,13 @@ function Closed(
   const { request, decision } = properties;
   return (
     <>
-      <p role="status" className="tre-muted">
+      <StatusLine
+        issue={decision.errorKey}
+        outcome={request.status === "done" ? "confirmed" : undefined}
+      >
         {translate(request.canCancel ? "closed.wasOut" : closedKey(request))}
-      </p>
+      </StatusLine>
       {request.canCancel ? <Buttons {...properties} /> : undefined}
-      <Issue issue={decision.errorKey} />
     </>
   );
 }
@@ -204,11 +214,7 @@ export function RequestControls({
     return <Closed account={account} request={request} decision={decision} />;
   }
   if (isFormer(account, me)) {
-    return (
-      <p role="status" className="tre-muted">
-        {translate("hint.former")}
-      </p>
-    );
+    return <StatusLine>{translate("hint.former")}</StatusLine>;
   }
   const { errorKey, needsAttention } = decision;
   const { sendingBy } = request;
@@ -224,10 +230,9 @@ export function RequestControls({
   }
   return (
     <div className="gd-controls" aria-busy={decision.busy}>
-      <p role="status" className="tre-muted">
+      <StatusLine issue={needsAttention ? undefined : errorKey}>
         {translate(hint)}
-      </p>
-      <Issue issue={needsAttention ? undefined : errorKey} />
+      </StatusLine>
       <Buttons account={account} request={request} decision={decision} />
     </div>
   );

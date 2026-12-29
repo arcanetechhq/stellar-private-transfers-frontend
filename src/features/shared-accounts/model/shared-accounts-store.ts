@@ -143,7 +143,7 @@ async function loadFrom(
       update({
         status: state.status === "ready" ? "ready" : "failed",
         isFirstLook: false,
-        errorKey: sharedAccountErrorKey(error),
+        errorKey: sharedAccountErrorKey(error, "errors.readFailed"),
       });
     }
   }

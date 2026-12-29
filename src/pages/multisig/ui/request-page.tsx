@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import type { SharedAccountView } from "@arcanetech/privacy-sdk-stellar";
 import {
   markOutcomesSeen,
@@ -21,6 +21,7 @@ import { Spinner } from "./primitives";
 import type { RequestProperties } from "./request-properties";
 import { RequestDates, RequestSide } from "./request-side";
 import { RequestStatus } from "./request-status";
+import { StatusLine } from "./status-line";
 import { RequestTerms } from "./request-terms";
 import { RequestWarnings } from "./request-warnings";
 import { usePeople } from "../model/use-people";
@@ -96,6 +97,28 @@ function ChangeRequest({
   );
 }
 
+function MissingRequest({
+  accountId,
+}: {
+  accountId: string;
+}): React.JSX.Element {
+  const { t: translate } = useTranslation("multisig");
+  return (
+    <section className="groups-decision tre-panel tre-stack ui-card">
+      <h2>{translate("transfer")}</h2>
+      <StatusLine>{translate("requestMissing")}</StatusLine>
+      <div className="tre-actions">
+        <Link
+          className="tre-primary"
+          to={sharedAccountPaths.account(accountId)}
+        >
+          {translate("openQueue")}
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 function RequestContent({
   account,
 }: {
@@ -112,13 +135,15 @@ function RequestContent({
     }
   }, [requestId, isFinished]);
   if (!request) {
-    return (
+    return isFirstLook ? (
       <section className="groups-decision tre-panel ui-card gd-status">
-        {isFirstLook ? <Spinner /> : undefined}
-        <p role="status">
-          {translate(isFirstLook ? "loading" : "requestMissing")}
+        <p className="tre-row" role="status">
+          <Spinner />
+          {translate("requestLoading")}
         </p>
       </section>
+    ) : (
+      <MissingRequest accountId={account.id} />
     );
   }
   return request.kind === "team-change" ? (

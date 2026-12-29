@@ -32,8 +32,10 @@ export function useCopy(value: string) {
     try {
       await navigator.clipboard.writeText(value);
       setResult("copied");
+      return true;
     } catch {
       setResult("selectToCopy");
+      return false;
     }
   };
   return { result, copy };

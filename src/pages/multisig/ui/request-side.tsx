@@ -2,7 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { shortenStellarAddress } from "@/shared/lib/shorten-stellar-address";
 import { PaymentTicket } from "@/shared/ui/payment-composer";
-import { closedTime } from "../lib/activity";
+import { closedTime } from "../lib/closed-time";
 import { formatAmount, formatMoment } from "../lib/format";
 import { useAccountAssets } from "../model/use-account-assets";
 import { usePeople } from "../model/use-people";

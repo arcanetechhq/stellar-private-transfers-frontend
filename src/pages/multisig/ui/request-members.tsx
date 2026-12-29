@@ -17,7 +17,10 @@ function voteOf(
   if (request.declinedBy.includes(address)) {
     return "no";
   }
-  return request.status === "open" ? "waiting" : "none";
+  const { status, approvedBy, approvalsNeeded } = request;
+  const isComplete =
+    approvalsNeeded > 0 && approvedBy.length >= approvalsNeeded;
+  return status === "open" && !isComplete ? "waiting" : "none";
 }
 
 const VISIBLE_MEMBERS = 3;

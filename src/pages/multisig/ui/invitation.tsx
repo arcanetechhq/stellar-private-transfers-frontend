@@ -90,18 +90,21 @@ function useAnswer(account: SharedAccountView) {
   const navigate = useNavigate();
   const { requestId } = useParams();
   const { busy, errorKey, run } = useAction();
+  const [pending, setPending] = useState<"added" | "hidden">();
   const answer = async (status: "added" | "hidden") => {
+    setPending(status);
     const isSaved = await run(async (service) => {
       await service.setStatus(account.id, status);
       return true;
     });
+    setPending(undefined);
     if (isSaved && status === "hidden") {
       void navigate(sharedAccountPaths.home);
     } else if (isSaved && !requestId) {
       void navigate(sharedAccountPaths.account(account.id));
     }
   };
-  return { busy, errorKey, answer };
+  return { busy, errorKey, pending, answer };
 }
 
 function Heading({
@@ -129,6 +132,22 @@ function Heading({
   );
 }
 
+function InviteHint({
+  pending,
+}: {
+  pending: "added" | "hidden" | undefined;
+}): React.JSX.Element {
+  const { t: translate } = useTranslation("multisig");
+  return pending ? (
+    <p role="status" className="tre-row tre-muted">
+      <Spinner />
+      {translate(pending === "added" ? "invitationAdding" : "invitationHiding")}
+    </p>
+  ) : (
+    <p>{translate("inviteHint")}</p>
+  );
+}
+
 export function Invitation({
   account,
   isShort = false,
@@ -137,7 +156,7 @@ export function Invitation({
   isShort?: boolean;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
-  const { busy, errorKey, answer } = useAnswer(account);
+  const { busy, errorKey, pending, answer } = useAnswer(account);
   const [isReviewed, setIsReviewed] = useState(!isShort);
   return (
     <section
@@ -157,7 +176,7 @@ export function Invitation({
       {isReviewed ? <Team account={account} /> : undefined}
       <Issue issue={errorKey} />
       <div className="tre-bar">
-        <p>{translate("inviteHint")}</p>
+        <InviteHint pending={pending} />
         <div className="tre-row">
           <button
             type="button"
@@ -181,7 +200,6 @@ export function Invitation({
               }
             }}
           >
-            {busy ? <Spinner /> : undefined}
             {translate(isReviewed ? "addToMine" : "reviewInvitation")}
           </button>
         </div>

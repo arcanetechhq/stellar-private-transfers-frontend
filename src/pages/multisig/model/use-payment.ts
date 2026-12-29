@@ -14,6 +14,7 @@ import { amountOf } from "../lib/payment-amount";
 import {
   checkMoney,
   draftIssue,
+  draftShortage,
   type PaymentCheck,
   type PaymentDraft,
   type PaymentKind,
@@ -144,17 +145,20 @@ export function usePayment(source: Source) {
       return;
     }
     setChecking(false);
-    if (found.status === "fulfilled") {
-      setReview(found.value);
-    } else {
+    if (found.status === "rejected") {
       setIssue("quoteUnavailable");
+    } else if (found.value.issue === "notEnough") {
+      setIssue("notEnough");
+    } else {
+      setReview(found.value);
     }
   };
+  const shortage = review ? undefined : draftShortage(draft, source.account);
   return {
     draft,
     edit,
     review,
-    issue: issue ?? action.errorKey,
+    issue: issue ?? shortage ?? action.errorKey,
     busy: checking || action.busy,
     startReview,
     propose: () => (review ? propose(draft, review) : undefined),

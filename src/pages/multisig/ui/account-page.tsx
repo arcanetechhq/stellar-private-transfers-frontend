@@ -10,14 +10,16 @@ import {
 } from "@/features/shared-accounts";
 import { hasMoney } from "../lib/closed-account";
 import { rememberAccount } from "../lib/last-account";
+import { useIsChecking } from "../model/use-is-checking";
 import { AccountScreen } from "./account-screen";
 import { ClosedNotice } from "./closed-account";
 import { AccountSelect } from "./account-select";
 import { ActivityPanel } from "./activity-panel";
 import { Invitations } from "./invitation";
-import { BalancePanel, BalanceTable } from "./balances";
+import { BalanceTable } from "./asset-table";
+import { BalancePanel } from "./balances";
 import { ExchangeNotice } from "./pass-on";
-import { ActionButton, Issue, Notice } from "./primitives";
+import { ActionButton, Issue, Notice, Spinner } from "./primitives";
 
 const TITLE_ICON_SIZE = 23;
 const ICON_SIZE = 16;
@@ -29,14 +31,18 @@ function Identity({
   account: SharedAccountView;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
-  const { syncedAt, errorKey } = useSharedAccounts();
+  const isChecking = useIsChecking();
   const members = account.team?.members ?? [];
   const opened = members.filter(({ hasOpened }) => hasOpened).length;
   return (
     <div className="tre-bar tre-identity">
       <div className="tre-row">
-        <span className="tre-avatar">
-          <Vault size={TITLE_ICON_SIZE} strokeWidth={1.7} />
+        <span className="tre-avatar" aria-busy={isChecking}>
+          {isChecking ? (
+            <Spinner />
+          ) : (
+            <Vault size={TITLE_ICON_SIZE} strokeWidth={1.7} />
+          )}
         </span>
         <div className="tre-title">
           <AccountSelect account={account} />
@@ -52,9 +58,6 @@ function Identity({
               <span>
                 {translate("openedCount", { opened, total: members.length })}
               </span>
-            ) : undefined}
-            {syncedAt === undefined && errorKey === undefined ? (
-              <span role="status">{translate("updating")}</span>
             ) : undefined}
           </div>
         </div>

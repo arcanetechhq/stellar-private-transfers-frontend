@@ -18,3 +18,5 @@ const DEADLINE = new Intl.DateTimeFormat("en-GB", {
 export function formatDeadline(time: Date): string {
   return DEADLINE.format(time);
 }
+
+export const HIDDEN_AMOUNT = "••••••";

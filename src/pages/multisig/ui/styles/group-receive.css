@@ -10,6 +10,43 @@
 .groups-receive .tre-destination-details {
   align-items: center;
 }
+.groups-receive-address,
+.groups-receive-address label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.groups-receive-address {
+  min-height: var(--receive-fields);
+  align-content: center;
+}
+.groups-receive-address label {
+  gap: 8px;
+  font-weight: 500;
+}
+.groups-receive-address bdi {
+  font-family: var(--tre-mono);
+  font-size: 13px;
+  color: #dbeaff;
+}
+.groups-receive-address input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding-inline: 10px;
+  border-radius: var(--radius-4);
+  color: white;
+  background: #08173366;
+  border: 1px solid #ffffff40;
+}
+.groups-receive-address input:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+.groups-receive-address .tre-primary {
+  padding-inline: 6px;
+  font-size: 14px;
+}
 .groups-receive-check {
   grid-template-rows: auto 1fr auto;
 }
@@ -47,5 +84,8 @@
 @container destination (max-width: 400px) {
   .groups-receive .tre-destination-details {
     gap: var(--receive-gap);
+  }
+  .groups-receive-address label {
+    text-align: center;
   }
 }

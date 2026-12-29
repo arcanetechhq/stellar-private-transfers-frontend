@@ -5,7 +5,10 @@ import {
 } from "@arcanetech/privacy-sdk-stellar";
 import { relayErrorKey } from "./relay-error-key";
 
-export function sharedAccountErrorKey(error: unknown): string {
+export function sharedAccountErrorKey(
+  error: unknown,
+  other = "errors.unavailable",
+): string {
   if (error instanceof SharedAccountError) {
     return `errors.${error.code}`;
   }
@@ -15,7 +18,7 @@ export function sharedAccountErrorKey(error: unknown): string {
   if (isRelayApiError(error)) {
     return relayErrorKey(error.reason);
   }
-  return "errors.unavailable";
+  return other;
 }
 
 export function sharedAccountWarnings(error: unknown): readonly string[] {

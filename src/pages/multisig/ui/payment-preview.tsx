@@ -48,6 +48,18 @@ export function PaymentTerms(properties: {
           <CopyValue value={draft.recipient} />
         </dd>
       </div>
+      <div>
+        <dt>{translate("fee")}</dt>
+        <dd>
+          <Money amount={review.fee} asset={asset} />
+        </dd>
+      </div>
+      <div>
+        <dt>{translate("totalDebit")}</dt>
+        <dd>
+          <Money amount={review.amount + review.fee} asset={asset} />
+        </dd>
+      </div>
       <div className="tre-wide">
         <dt>{translate("contract")}</dt>
         <dd>

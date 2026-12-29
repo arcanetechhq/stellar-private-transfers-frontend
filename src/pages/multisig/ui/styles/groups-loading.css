@@ -35,7 +35,8 @@
   width: 100%;
 }
 .groups-loading [data-slot="skeleton"],
-.tre-balance[data-checking] [data-slot="skeleton"] {
+.tre-balance[data-checking] [data-slot="skeleton"],
+.tre-assets[aria-busy="true"] .groups-loading-cell {
   background: color-mix(in srgb, var(--text-muted) 15%, transparent);
   border-radius: var(--radius-4);
   animation: groups-checking 1.8s ease-in-out infinite alternate;
@@ -43,6 +44,43 @@
 .groups-loading-total {
   width: min(55%, 230px);
   height: clamp(32px, 6cqw, 46px);
+}
+.groups-loading-amount {
+  width: min(70%, 92px);
+  height: 18px;
+  margin-block: 3px;
+}
+.groups-loading-summary {
+  width: 44%;
+  height: 14px;
+}
+.groups-loading-detail {
+  width: 75%;
+  height: 11px;
+}
+.groups-loading .tre-entry:nth-child(even) .groups-loading-detail {
+  width: 60%;
+}
+.tre-assets[aria-busy="true"] .groups-loading-cell {
+  display: inline-block;
+  width: min(70%, 74px);
+  height: 12px;
+  vertical-align: middle;
+}
+.groups-balance-check {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  min-height: 56px;
+}
+.groups-balance-check .animate-spin {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+.groups-balance-check .tre-secondary {
+  min-height: 38px;
+  padding-block: 8px;
 }
 @keyframes groups-checking {
   to {
@@ -52,7 +90,9 @@
 @media (prefers-reduced-motion: reduce) {
   .groups-loading-title .animate-spin,
   .groups-loading [data-slot="skeleton"],
-  .tre-balance[data-checking] [data-slot="skeleton"] {
+  .tre-balance[data-checking] [data-slot="skeleton"],
+  .groups-balance-check .animate-spin,
+  .tre-assets[aria-busy="true"] .groups-loading-cell {
     animation: none;
   }
 }

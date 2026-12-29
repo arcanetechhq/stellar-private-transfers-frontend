@@ -157,7 +157,7 @@ export function FormerRequests({
       <div className="tre-tabs">
         <h3>{translate("history")}</h3>
       </div>
-      <div className="tre-activity-body">
+      <div className="tre-activity-body" tabIndex={0}>
         <History account={account} hidden={false} />
       </div>
     </section>
@@ -201,6 +201,7 @@ export function ActivityPanel(properties: {
         className="tre-activity-body"
         role="region"
         aria-label={translate(tab)}
+        tabIndex={0}
       >
         {isQueue && queue.length === 0 ? <Empty tab="queue" /> : undefined}
         {isQueue ? (

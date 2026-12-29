@@ -17,6 +17,37 @@ describe("votersOf", () => {
     expect(votersOf(view, closed)).toEqual([{ address: before, index: 1 }]);
   });
 
+  it("keeps a member who did not vote after the request is closed", () => {
+    const closed = request({
+      status: "done",
+      approvedBy: [first],
+      closedAt: 20,
+    });
+    const known = account({ requests: [closed] });
+    expect(votersOf(known, closed)).toHaveLength(
+      known.team?.members.length ?? 0,
+    );
+  });
+
+  it("takes the team that was there when the request was closed", () => {
+    const closed = request({
+      status: "done",
+      approvedBy: [first],
+      closedAt: 20,
+    });
+    const change = request({
+      kind: "team-change",
+      status: "done",
+      formerTeam: { members: [first, NEWCOMER], threshold: 1 },
+      closedAt: 30,
+    });
+    const known = account({ requests: [closed, change] });
+    expect(votersOf(known, closed)).toEqual([
+      { address: first, index: 0 },
+      { address: NEWCOMER, index: 1 },
+    ]);
+  });
+
   it("gives no number to a person who left the team", () => {
     const closed = request({
       status: "done",

@@ -3,6 +3,7 @@ import type {
   SharedAccountRequest,
   SharedAccountView,
 } from "@arcanetech/privacy-sdk-stellar";
+import { closedTime } from "./closed-time";
 import { currentTeam } from "./team-change";
 import type { TeamDraft } from "./team-rules";
 
@@ -19,13 +20,6 @@ export function openRequests(
     .filter(({ status }) => status === "open")
     .toReversed()
     .toSorted((left, right) => madeAt(right) - madeAt(left));
-}
-
-export function closedTime({
-  receipt,
-  closedAt,
-}: SharedAccountRequest): number | undefined {
-  return receipt?.time ?? closedAt;
 }
 
 export function accountHistory(

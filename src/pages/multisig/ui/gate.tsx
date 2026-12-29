@@ -19,6 +19,7 @@ import {
 } from "@/features/shared-accounts";
 import { Orbit } from "@/shared/ui/orbit";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { LoadingTable } from "./asset-table";
 import { ActionButton, Spinner } from "./primitives";
 import "./styles/multisig.css";
 
@@ -79,7 +80,11 @@ export function Loading(): React.JSX.Element {
       <div className="tre-identity tre-bar groups-loading-title">
         <div className="tre-row">
           <span className="tre-avatar">
-            <Vault size={TITLE_ICON_SIZE} aria-hidden="true" />
+            <Vault
+              size={TITLE_ICON_SIZE}
+              strokeWidth={1.7}
+              aria-hidden="true"
+            />
           </span>
           <div className="tre-title">
             <h2>{translate("title")}</h2>
@@ -97,13 +102,32 @@ export function Loading(): React.JSX.Element {
             <div className="tre-balance-label">{translate("portfolio")}</div>
             <Skeleton className="groups-loading-total" />
           </div>
+          <dl className="tre-breakdown">
+            {["available", "inRequests"].map((key) => (
+              <div key={key}>
+                <dt>{translate(key)}</dt>
+                <dd>
+                  <Skeleton className="groups-loading-amount" />
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
         <div className="tre-list ui-card">
           <div className="tre-tabs">
             <span>{translate("queue")}</span>
             <span>{translate("history")}</span>
           </div>
+          <ul>
+            {["first", "second"].map((key) => (
+              <li key={key} className="tre-entry">
+                <Skeleton className="groups-loading-summary" />
+                <Skeleton className="groups-loading-detail" />
+              </li>
+            ))}
+          </ul>
         </div>
+        <LoadingTable />
       </div>
     </>
   );
@@ -130,7 +154,7 @@ function Unlock(): React.JSX.Element {
     return (
       <Welcome
         title={translate("title")}
-        hint={translate("errors.unavailable")}
+        hint={translate("errors.readFailed")}
         alert
       >
         <ActionButton
@@ -179,7 +203,7 @@ function GateContent(): React.JSX.Element {
       return (
         <Welcome
           title={translate("title")}
-          hint={translate(errorKey ?? "errors.unavailable")}
+          hint={translate(errorKey ?? "errors.readFailed")}
           alert
         >
           <ActionButton

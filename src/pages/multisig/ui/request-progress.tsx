@@ -6,6 +6,7 @@ import type {
   SharedAccountSendStage,
 } from "@arcanetech/privacy-sdk-stellar";
 import { showStoredAccounts, type Sending } from "@/features/shared-accounts";
+import { Spinner } from "./primitives";
 
 const SECOND_MS = 1000;
 const REFRESH_MS = 2000;
@@ -85,27 +86,35 @@ export function RequestProgress(properties: {
   const label = translate("sending.step", { step, total: STAGES.length });
   const title = translate(`sending.${sending.stage}`, options);
   return (
-    <div className="gd-execution-progress">
-      <div className="gd-progress-heading">
-        <div role="status" aria-atomic="true">
-          <span>{label}</span> <strong>{title}</strong>
+    <div className="gd-controls">
+      <div className="gd-execution-progress">
+        <div className="gd-progress-heading">
+          <div role="status" aria-atomic="true">
+            <span>{label}</span> <strong>{title}</strong>
+          </div>
+          <ElapsedTime since={sending.startedAt} />
         </div>
-        <ElapsedTime since={sending.startedAt} />
+        <div
+          className="gd-progress-segments"
+          role="progressbar"
+          aria-label={translate("sending.label", options)}
+          aria-valuemin={1}
+          aria-valuemax={STAGES.length}
+          aria-valuenow={step}
+          aria-valuetext={`${label} · ${title}`}
+        >
+          {STAGES.map((stage, index) => (
+            <span key={stage} data-segment={segmentOf(index, active)} />
+          ))}
+        </div>
+        <span className="tre-muted">{translate("sending.stay", options)}</span>
       </div>
-      <div
-        className="gd-progress-segments"
-        role="progressbar"
-        aria-label={translate("sending.label", options)}
-        aria-valuemin={1}
-        aria-valuemax={STAGES.length}
-        aria-valuenow={step}
-        aria-valuetext={`${label} · ${title}`}
-      >
-        {STAGES.map((stage, index) => (
-          <span key={stage} data-segment={segmentOf(index, active)} />
-        ))}
+      <div className="tre-actions">
+        <button type="button" className="tre-primary" disabled>
+          <Spinner />
+          {translate("action.send")}
+        </button>
       </div>
-      <span className="tre-muted">{translate("sending.stay", options)}</span>
     </div>
   );
 }

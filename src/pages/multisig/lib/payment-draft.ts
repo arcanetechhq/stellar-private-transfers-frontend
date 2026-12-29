@@ -36,6 +36,16 @@ export function draftIssue(
   return draft.recipient === account.address ? "sameAccount" : undefined;
 }
 
+export function draftShortage(
+  { asset, amount }: PaymentDraft,
+  account: SharedAccountView,
+): "notEnough" | undefined {
+  const value = amountOf(amount);
+  const isShort =
+    value !== undefined && value > assetMoney(account, { asset }).total;
+  return isShort ? "notEnough" : undefined;
+}
+
 export type PaymentCheck = {
   money: AssetMoney;
   issue: MoneyIssue | undefined;

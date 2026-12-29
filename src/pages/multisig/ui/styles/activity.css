@@ -156,7 +156,7 @@
 .tre-entry .tre-bar {
   gap: 6px;
 }
-button.tre-entry:hover {
+:is(a, button).tre-entry:hover {
   background: var(--hover-fill);
 }
 .tre-entry[aria-current="true"] {

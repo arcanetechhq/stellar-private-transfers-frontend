@@ -21,6 +21,7 @@ import { CopyValue, Notice } from "./primitives";
 
 const TITLE_ICON_SIZE = 22;
 const VOTE_ICON_SIZE = 15;
+const CLOCK_ICON_SIZE = 14;
 const MENU_OFFSET = 6;
 const MENU_PADDING = 12;
 
@@ -161,7 +162,7 @@ export function Vote(properties: {
   }
   return (
     <span className="tre-vote">
-      {state === "waiting" ? <Clock3 size={VOTE_ICON_SIZE} /> : undefined}
+      {state === "waiting" ? <Clock3 size={CLOCK_ICON_SIZE} /> : undefined}
       {children}
     </span>
   );
