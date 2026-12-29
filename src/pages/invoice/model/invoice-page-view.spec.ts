@@ -28,9 +28,11 @@ describe("invoicePageView", () => {
     expect(invoicePageView(invoiceWith("paid")).heading).toBe("Paid invoice");
   });
 
-  it("shows no terms of a cancelled invoice", () => {
-    expect(invoicePageView(invoiceWith("cancelled"))).toEqual({
+  it("shows a cancelled invoice as cancelled", () => {
+    const invoice = invoiceWith("cancelled");
+    expect(invoicePageView(invoice)).toEqual({
       heading: "Cancelled invoice",
+      invoice,
     });
   });
 

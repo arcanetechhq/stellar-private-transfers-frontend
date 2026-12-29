@@ -6,10 +6,14 @@ import { shortenStellarAddress } from "@/shared/lib/shorten-stellar-address";
 import { ShareLink } from "./share";
 
 function CollectLinkRetry(properties: {
-  retry: () => Promise<void>;
+  retry: (() => Promise<void>) | undefined;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
   const [isRetrying, setIsRetrying] = useState(false);
+  const { retry } = properties;
+  if (!retry) {
+    return <p role="alert">{translate("collectLinkFailed")}</p>;
+  }
   return (
     <>
       <p role="alert">{translate("collectLinkFailed")}</p>
@@ -20,7 +24,7 @@ function CollectLinkRetry(properties: {
         disabled={isRetrying}
         onClick={() => {
           setIsRetrying(true);
-          void properties.retry().finally(() => {
+          void retry().finally(() => {
             setIsRetrying(false);
           });
         }}
@@ -36,7 +40,7 @@ function CollectLinkRetry(properties: {
 
 export function SentPaymentCard(properties: {
   sent: SentPayment;
-  retryCollectLink: () => Promise<void>;
+  retryCollectLink: (() => Promise<void>) | undefined;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
   const { sent } = properties;

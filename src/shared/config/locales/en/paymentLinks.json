@@ -16,6 +16,7 @@
   "expiry": "Expires",
   "paidAt": "Paid",
   "noExpiry": "No expiry",
+  "yourPayment": "View your payment",
   "expiredTitle": "Invoice expired",
   "expiredNotice": "This invoice has expired. Ask the merchant for a new one.",
   "cancelled": {
@@ -91,6 +92,7 @@
     "title": "Payment not confirmed yet",
     "waiting": "Your payment was submitted and may still go through. Don't pay again. This page will show the result.",
     "unknown": "Your payment may have gone through, but this page can't find out. Check your balance and wallet history. If the money is still there, you can pay again.",
+    "unknownClosed": "Your payment may have gone through, but this page can't find out. Check your balance and wallet history. This invoice can't be paid any more.",
     "payAgain": "The money is still there, pay again"
   },
   "submitting": {

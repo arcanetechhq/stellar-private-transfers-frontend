@@ -33,9 +33,10 @@ export type KnownInvoice = InvoiceTerms &
     seal?: TermHashes & { amountSalt: string; descriptionSalt: string };
   };
 
+// NOTE: The server does not return the terms of an expired invoice. They are here only if the page had them before it expired.
 // NOTE: A locked invoice exists, but this browser has no key that opens its terms.
 export type InvoiceRead =
-  | { known: false; expired: boolean }
+  | { known: false; expired: boolean; invoice?: KnownInvoice }
   | { known: false; expired: false; isLocked: true; isPaid: boolean }
   | KnownInvoice;
 

@@ -9,9 +9,9 @@ import { paymentSenders } from "../lib/payment-senders";
 import { FrozenReveal } from "./frozen-reveal";
 import { InvoicePayReviewRows } from "./invoice-pay-review-rows";
 import { InvoicePaySourceRow } from "./invoice-pay-source-row";
+import { InvoiceStatusPage } from "./invoice-status-page";
+import { OwnPaymentCard } from "./own-payment-card";
 import { PayReviewNotices } from "./pay-review-notices";
-import { SentPaymentCard } from "./sent-payment-card";
-import { UnsettledPaymentCard } from "./unsettled-payment-card";
 
 function PayButton(properties: { model: PayInvoiceModel }): React.JSX.Element {
   const { model } = properties;
@@ -90,6 +90,7 @@ function PayReviewCardBody(properties: {
 export function PayReviewCard(properties: {
   invoiceId: string;
   invoice: KnownInvoice;
+  closedAs?: "Expired invoice" | "Cancelled invoice";
   refresh: () => Promise<void>;
 }): React.JSX.Element {
   const dispatch = useAppDispatch();
@@ -97,21 +98,19 @@ export function PayReviewCard(properties: {
     ...properties,
     senders: paymentSenders(dispatch),
   });
-  if (model.sent) {
-    return (
-      <SentPaymentCard
-        sent={model.sent}
-        retryCollectLink={model.retryCollectLink}
-      />
-    );
-  }
-  if (model.unsettled) {
-    return (
-      <UnsettledPaymentCard
-        canPayAgain={model.unsettled.canPayAgain}
-        payAgain={model.payAgain}
-      />
-    );
-  }
-  return <PayReviewCardBody invoice={properties.invoice} model={model} />;
+  return (
+    <OwnPaymentCard
+      payment={model.payment}
+      isInvoiceClosed={Boolean(properties.closedAs)}
+    >
+      {properties.closedAs && !model.isPaying ? (
+        <InvoiceStatusPage
+          heading={properties.closedAs}
+          testId="invoice-page"
+        />
+      ) : (
+        <PayReviewCardBody invoice={properties.invoice} model={model} />
+      )}
+    </OwnPaymentCard>
+  );
 }

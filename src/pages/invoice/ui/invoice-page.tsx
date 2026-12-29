@@ -4,6 +4,7 @@ import { useParams } from "react-router";
 import { invoicePageView } from "../model/invoice-page-view";
 import { useInvoiceRead } from "../lib/use-invoice-read";
 import { InvoiceOutcome } from "./invoice-outcome";
+import { ExpiredInvoice } from "./own-payment-card";
 import { InvoicePayReviewRows } from "./invoice-pay-review-rows";
 import { PayReviewCard } from "./invoice-pay-review-card";
 import "@/shared/styles/transfer-flow.css";
@@ -37,15 +38,31 @@ function ConfirmBody(properties: { invoiceId: string }): React.JSX.Element {
     return <ConfirmLoadingCard />;
   }
   const view = invoicePageView(read);
-  if (view.heading !== "Invoice") {
-    return <InvoiceOutcome invoiceId={properties.invoiceId} view={view} />;
+  const { invoiceId } = properties;
+  if (view.heading === "Invoice") {
+    return (
+      <PayReviewCard
+        invoiceId={invoiceId}
+        invoice={view.invoice}
+        refresh={refresh}
+      />
+    );
   }
-  return (
+  if (
+    view.heading !== "Expired invoice" &&
+    view.heading !== "Cancelled invoice"
+  ) {
+    return <InvoiceOutcome invoiceId={invoiceId} view={view} />;
+  }
+  return view.invoice ? (
     <PayReviewCard
-      invoiceId={properties.invoiceId}
+      invoiceId={invoiceId}
       invoice={view.invoice}
+      closedAs={view.heading}
       refresh={refresh}
     />
+  ) : (
+    <ExpiredInvoice invoiceId={invoiceId} />
   );
 }
 

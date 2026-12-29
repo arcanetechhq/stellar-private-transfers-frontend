@@ -4,10 +4,12 @@ import { useTranslation } from "react-i18next";
 
 export function UnsettledPaymentCard(properties: {
   canPayAgain: boolean;
+  isInvoiceClosed: boolean;
   payAgain: () => void;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
-  const { canPayAgain, payAgain } = properties;
+  const { canPayAgain, isInvoiceClosed, payAgain } = properties;
+  const unknownText = isInvoiceClosed ? "unknownClosed" : "unknown";
   return (
     <div className="send-money-card" data-testid="invoice-payment-unsettled">
       <div className="pl-confirmed" role="status">
@@ -18,12 +20,12 @@ export function UnsettledPaymentCard(properties: {
         <p>
           {translate(
             canPayAgain
-              ? "paymentUnsettled.unknown"
+              ? `paymentUnsettled.${unknownText}`
               : "paymentUnsettled.waiting",
           )}
         </p>
       </div>
-      {canPayAgain ? (
+      {canPayAgain && !isInvoiceClosed ? (
         <button
           type="button"
           className="pl-secondary"

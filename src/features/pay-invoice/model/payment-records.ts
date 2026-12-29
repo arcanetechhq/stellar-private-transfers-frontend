@@ -12,6 +12,7 @@ export type UnsettledPayment = {
 };
 
 export type PaymentRecord = {
+  payeeAccountAddress?: string | undefined;
   operationId?: string;
   sent?: SentPayment;
   unsettled?: UnsettledPayment | undefined;

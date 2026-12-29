@@ -20,7 +20,10 @@ function CreatedInvoiceDialog(properties: {
     return undefined;
   }
   const view = invoicePageView(read);
-  const invoice = "invoice" in view ? view.invoice : undefined;
+  if (view.heading !== "Invoice" && view.heading !== "Paid invoice") {
+    return undefined;
+  }
+  const { invoice } = view;
   if (!invoice) {
     return undefined;
   }

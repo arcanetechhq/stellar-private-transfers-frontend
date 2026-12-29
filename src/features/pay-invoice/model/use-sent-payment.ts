@@ -5,7 +5,7 @@ import { withCollectLink } from "./send-invoice-payment";
 
 export function useSentPayment(input: {
   invoiceId: string;
-  payeeAccountAddress: string;
+  payeeAccountAddress: string | undefined;
 }): {
   sent: SentPayment | undefined;
   rememberSent: (sent: SentPayment) => void;
@@ -19,16 +19,20 @@ export function useSentPayment(input: {
   const rememberSent = useCallback(
     (payment: SentPayment) => {
       thisClientPaymentRecords().remember(invoiceId, {
+        payeeAccountAddress,
         sent: payment,
         unsettled: undefined,
       });
       setSent(payment);
     },
-    [invoiceId],
+    [invoiceId, payeeAccountAddress],
   );
   const completeSent = useCallback(
     async (payment: SentPayment) => {
       rememberSent(payment);
+      if (!payeeAccountAddress) {
+        return;
+      }
       rememberSent(
         await withCollectLink(payment, (note) =>
           createCollectLink({ payeeAccountAddress, ...note }),

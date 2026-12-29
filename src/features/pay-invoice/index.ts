@@ -9,4 +9,5 @@ export {
   type SentPayment,
   thisClientPaymentRecords,
 } from "./model/payment-records";
+export { type OwnPayment, useOwnPayment } from "./model/use-own-payment";
 export { type PayInvoiceModel, usePayInvoice } from "./model/use-pay-invoice";

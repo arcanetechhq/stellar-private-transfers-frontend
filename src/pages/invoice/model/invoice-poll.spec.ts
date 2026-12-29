@@ -39,6 +39,19 @@ describe("invoice polling", () => {
     ).toBeUndefined();
   });
 
+  it("keeps the terms of an invoice that expires while the page is open", () => {
+    const invoice = invoiceWith("free");
+    const expired = { known: false, expired: true } as const;
+    const first = invoicePollAfter(
+      invoicePollAfter(undefined, invoice),
+      expired,
+    );
+    expect(first.read).toEqual({ ...expired, invoice });
+    expect(invoicePollAfter(first, expired).read).toEqual(first.read);
+    expect(nextInvoicePollMs(first)).toBeUndefined();
+    expect(invoicePollAfter(undefined, expired).read).toEqual(expired);
+  });
+
   it("keeps the last answer in an outage and asks again", () => {
     const invoice = invoiceWith("submitting");
     const poll = invoicePollAfter(

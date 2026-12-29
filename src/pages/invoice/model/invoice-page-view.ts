@@ -4,10 +4,10 @@ export type InvoicePageView =
   | {
       heading:
         | "Unknown invoice"
-        | "Expired invoice"
-        | "Cancelled invoice"
         | "Locked invoice";
     }
+  | { heading: "Expired invoice"; invoice?: KnownInvoice }
+  | { heading: "Cancelled invoice"; invoice: KnownInvoice }
   | { heading: "Paid invoice"; invoice: KnownInvoice | undefined }
   | { heading: "Invoice"; invoice: KnownInvoice };
 
@@ -18,10 +18,15 @@ export function invoicePageView(read: InvoiceRead): InvoicePageView {
       : { heading: "Locked invoice" };
   }
   if (!read.known) {
-    return { heading: read.expired ? "Expired invoice" : "Unknown invoice" };
+    return read.expired
+      ? {
+          heading: "Expired invoice",
+          ...(read.invoice ? { invoice: read.invoice } : {}),
+        }
+      : { heading: "Unknown invoice" };
   }
   if (read.status === "cancelled") {
-    return { heading: "Cancelled invoice" };
+    return { heading: "Cancelled invoice", invoice: read };
   }
   return read.status === "paid"
     ? { heading: "Paid invoice", invoice: read }

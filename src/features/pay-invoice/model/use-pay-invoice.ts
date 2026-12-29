@@ -8,7 +8,7 @@ import { type PaymentSenders, startInvoicePayment } from "../lib/start-invoice-p
 import type { InvoicePayGate, InvoicePaySource } from "./invoice-pay-gate";
 import { payButtonLabel, payFailureMessage } from "./invoice-pay-labels";
 import type { PayFailure } from "./pay-failure";
-import type { SentPayment, UnsettledPayment } from "./payment-records";
+import { type OwnPayment, useOwnPayment } from "./use-own-payment";
 import type { SelectedPayAsset } from "./selected-public-pay-asset";
 import {
   useSelectedPrivatePayAsset,
@@ -17,12 +17,6 @@ import {
 import { useInvoicePayGate } from "./use-invoice-pay-gate";
 import { usePayeeRegistration } from "./use-payee-registration";
 import { usePaySource } from "./use-pay-source";
-import { useSentPayment } from "./use-sent-payment";
-import {
-  type UnsettledPaymentState,
-  useUnsettledPayment,
-  useUnsettledResult,
-} from "./use-unsettled-payment";
 
 export type PayInvoiceModel = {
   gate: InvoicePayGate;
@@ -37,10 +31,7 @@ export type PayInvoiceModel = {
   selectSource: (source: InvoicePaySource) => void;
   isPayeeUnregistered: boolean;
   isConfirmedByServer: boolean;
-  sent: SentPayment | undefined;
-  unsettled: UnsettledPaymentState | undefined;
-  payAgain: () => void;
-  retryCollectLink: () => Promise<void>;
+  payment: OwnPayment;
   pay: () => Promise<void>;
   balanceDisplay: string;
   isBalanceReady: boolean;
@@ -75,24 +66,22 @@ function usePaymentStart(
     gate: InvoicePayGate;
     asset: SelectedPayAsset | undefined;
     fee: bigint | undefined;
-    onSent: (sent: SentPayment) => void;
-    onUnsettled: (payment: UnsettledPayment) => void;
-    onNotSent: () => void;
+    isPaying: boolean;
+    setIsPaying: (isPaying: boolean) => void;
+    payment: OwnPayment;
     onFeeChanged: () => void;
   },
 ): {
-  isPaying: boolean;
   failure: PayFailure | undefined;
   clearFailure: () => void;
   pay: () => Promise<void>;
 } {
   const payerAccountAddress = useAppSelector(selectWalletPublicKey)?.trim();
   const wallet = useWalletPrivateAddress();
-  const [isPaying, setIsPaying] = useState(false);
   const [failure, setFailure] = useState<PayFailure | undefined>();
 
   async function pay(): Promise<void> {
-    const { gate, asset, fee } = input;
+    const { gate, asset, fee, isPaying, setIsPaying, payment } = input;
     if (isPaying || !gate.canPay || !asset || fee === undefined) {
       return;
     }
@@ -111,9 +100,9 @@ function usePaymentStart(
         await wallet.ensureWalletScalar();
         return privateAddress;
       },
-      onSent: input.onSent,
-      onUnsettled: input.onUnsettled,
-      onNotSent: input.onNotSent,
+      onSent: payment.rememberSent,
+      onUnsettled: payment.rememberUnsettled,
+      onNotSent: payment.forgetUnsettled,
     });
     if (failed === "feeChanged") {
       input.onFeeChanged();
@@ -124,7 +113,6 @@ function usePaymentStart(
   }
 
   return {
-    isPaying,
     failure,
     clearFailure: () => {
       setFailure(undefined);
@@ -175,27 +163,23 @@ export function usePayInvoice(input: InvoiceInput): PayInvoiceModel {
     quoteAttempt,
   });
   const registration = usePayeeRegistration(invoice.accountAddress);
-  const { sent, rememberSent, completeSent, retryCollectLink } = useSentPayment(
-    { invoiceId, payeeAccountAddress: invoice.accountAddress },
-  );
-  const { unsettled, rememberUnsettled, forgetUnsettled } =
-    useUnsettledPayment(invoiceId);
-  const { isPaying, failure, clearFailure, pay } = usePaymentStart({
+  const [isPaying, setIsPaying] = useState(false);
+  const payment = useOwnPayment({
+    invoiceId,
+    payeeAccountAddress: invoice.accountAddress,
+    isPaying,
+  });
+  const { failure, clearFailure, pay } = usePaymentStart({
     ...input,
     gate,
     asset,
     fee: feeStroops,
-    onSent: rememberSent,
-    onUnsettled: rememberUnsettled,
-    onNotSent: forgetUnsettled,
+    isPaying,
+    setIsPaying,
+    payment,
     onFeeChanged: () => {
       setQuoteAttempt((attempt) => attempt + 1);
     },
-  });
-  const unsettledState = useUnsettledResult({
-    payment: isPaying || sent ? undefined : unsettled,
-    onSent: completeSent,
-    onNotSent: forgetUnsettled,
   });
   const source = gate.source === "none" ? selectedSource : gate.source;
   const isPayeeUnregistered = registration === "unregistered";
@@ -213,10 +197,7 @@ export function usePayInvoice(input: InvoiceInput): PayInvoiceModel {
     isPayeeUnregistered,
     isConfirmedByServer:
       invoice.acceptsPayments && source === "private" && !isPayeeUnregistered,
-    sent,
-    unsettled: unsettledState,
-    payAgain: forgetUnsettled,
-    retryCollectLink,
+    payment,
     pay,
     balanceDisplay: asset
       ? stroopsToAmountInputString(asset.balanceStroops)
