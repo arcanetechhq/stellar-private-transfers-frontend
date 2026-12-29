@@ -211,6 +211,7 @@
   "formerKeepsKey": "A removed member can’t spend the account’s balance, but still knows the key of its ordinary Stellar address and could take money sent there by an ordinary Stellar payment. If this matters, open a new account and move the balance to it.",
   "otherRequestsStay": "Other open requests stay open. They will need approvals under the new rules.",
   "proposalPreview": "Proposal preview",
+  "advanced": "Advanced",
   "approvalWindow": "Approval window",
   "days_one": "{{count}} day",
   "days_other": "{{count}} days",

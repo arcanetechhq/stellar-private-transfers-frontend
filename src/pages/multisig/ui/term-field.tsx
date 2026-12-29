@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
-import { TERM_DAYS } from "../lib/request-term";
+import { DEFAULT_TERM_DAYS, TERM_DAYS } from "../lib/request-term";
 
 const MENU_OFFSET = 6;
 const MENU_PADDING = 12;
@@ -20,31 +20,39 @@ export function TermField(properties: {
   const { t: translate } = useTranslation("multisig");
   const { days, change, disabled } = properties;
   return (
-    <div className="tre-field">
-      <label htmlFor="group-term">{translate("approvalWindow")}</label>
-      <Select
-        value={String(days)}
-        disabled={disabled}
-        onValueChange={(value) => {
-          change(Number(value));
-        }}
-      >
-        <SelectTrigger id="group-term" className="tre-field-trigger">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent
-          className="tre-menu"
-          position="popper"
-          sideOffset={MENU_OFFSET}
-          collisionPadding={MENU_PADDING}
+    <details>
+      <summary className="tre-muted">
+        {translate("advanced")}
+        {days === DEFAULT_TERM_DAYS
+          ? undefined
+          : ` · ${translate("approvalWindow")}: ${translate("days", { count: days })}`}
+      </summary>
+      <div className="tre-field groups-term">
+        <label htmlFor="group-term">{translate("approvalWindow")}</label>
+        <Select
+          value={String(days)}
+          disabled={disabled}
+          onValueChange={(value) => {
+            change(Number(value));
+          }}
         >
-          {TERM_DAYS.map((option) => (
-            <SelectItem key={option} value={String(option)}>
-              {translate("days", { count: option })}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
+          <SelectTrigger id="group-term" className="tre-field-trigger">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent
+            className="tre-menu"
+            position="popper"
+            sideOffset={MENU_OFFSET}
+            collisionPadding={MENU_PADDING}
+          >
+            {TERM_DAYS.map((option) => (
+              <SelectItem key={option} value={String(option)}>
+                {translate("days", { count: option })}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    </details>
   );
 }

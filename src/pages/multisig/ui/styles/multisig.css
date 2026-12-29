@@ -406,3 +406,9 @@ a.groups-choice:hover {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.groups-term {
+  margin-top: 12px;
+}
+summary.tre-muted {
+  cursor: pointer;
+}
