@@ -13,7 +13,7 @@ export function FrozenReveal(properties: {
         disabled
         readOnly
       />
-      <span>{translate("addressReveal")}</span>
+      <span>{translate("addressRevealFrozen")}</span>
     </label>
   );
 }

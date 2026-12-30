@@ -17,7 +17,6 @@ function ConfirmLoadingCard(): React.JSX.Element {
   return (
     <div className="send-money-card" data-testid="invoice-pay-panel">
       <InvoicePayReviewRows
-        amount=""
         ticker=""
         description=""
         recipient=""

@@ -6,6 +6,7 @@ import { useCatalogAssetIdentity } from "@/entities/asset";
 import type { KnownInvoice } from "@/entities/invoice";
 import { type PayInvoiceModel, usePayInvoice } from "@/features/pay-invoice";
 import { useAppDispatch } from "@/store";
+import { TransferAssetBadge } from "@/shared/ui/transfer-asset-badge";
 import { paymentSenders } from "../lib/payment-senders";
 import { FrozenReveal } from "./frozen-reveal";
 import { InvoicePayReviewRows } from "./invoice-pay-review-rows";
@@ -80,46 +81,53 @@ function PayReviewCardBody(properties: {
   const identity = useCatalogAssetIdentity(invoice.asset);
   const ticker = identity.ticker || invoice.asset;
   return (
-    <div className="send-money-card" data-testid="invoice-pay-panel">
-      <div className="send-review-modal__summary">
-        <div>
-          <p className="send-review-modal__eyebrow">
-            {translate("recipientGets")}
-          </p>
-          <p className="send-review-modal__amount">
-            {invoice.amount} {ticker}
-          </p>
+    <>
+      <div className="send-money-card" data-testid="invoice-pay-panel">
+        <div className="send-review-modal__summary">
+          <div>
+            <p className="send-review-modal__eyebrow">
+              {translate("recipientGets")}
+            </p>
+            <p className="send-review-modal__amount">
+              {invoice.amount} {ticker}
+            </p>
+          </div>
+          {ticker ? (
+            <TransferAssetBadge
+              asset={{ assetId: ticker, logoUrl: identity.logoUrl }}
+            />
+          ) : undefined}
         </div>
-      </div>
-      <InvoicePayReviewRows
-        amount={invoice.amount}
-        ticker={ticker}
-        description={invoice.description}
-        recipient={invoice.accountAddress}
-        expiresAt={invoice.expiresAt}
-        invoiceLoading={false}
-        feeDisplay={model.feeDisplay}
-        totalDisplay={model.totalDisplay}
-        balanceDisplay={model.balanceDisplay}
-        balanceReady={model.isBalanceReady}
-        balanceLabel={translate(
-          model.selectedSource === "public"
-            ? "publicBalance"
-            : "privateBalance",
-        )}
-      />
-      <div className="invoice-pay-controls">
-        <InvoicePaySourceRow
-          gate={model.gate}
-          selectedSource={model.selectedSource}
-          isBusy={model.isBusy}
-          onSelectSource={model.selectSource}
+        <InvoicePayReviewRows
+          ticker={ticker}
+          description={invoice.description}
+          recipient={invoice.accountAddress}
+          expiresAt={invoice.expiresAt}
+          invoiceLoading={false}
+          feeDisplay={model.feeDisplay}
+          totalDisplay={model.totalDisplay}
+          balanceDisplay={model.balanceDisplay}
+          balanceReady={model.isBalanceReady}
+          balanceLabel={translate(
+            model.selectedSource === "public"
+              ? "publicBalance"
+              : "privateBalance",
+          )}
         />
-        <FrozenReveal addressReveal={invoice.addressReveal} />
+        <div className="invoice-pay-controls">
+          <InvoicePaySourceRow
+            gate={model.gate}
+            selectedSource={model.selectedSource}
+            isBusy={model.isBusy}
+            onSelectSource={model.selectSource}
+          />
+          <FrozenReveal addressReveal={invoice.addressReveal} />
+        </div>
+        <small>{translate("paymentSharing")}</small>
+        <PayReviewNotices status={invoice.status} model={model} />
       </div>
-      <PayReviewNotices status={invoice.status} model={model} />
       <PayAction ticker={ticker} model={model} />
-    </div>
+    </>
   );
 }
 

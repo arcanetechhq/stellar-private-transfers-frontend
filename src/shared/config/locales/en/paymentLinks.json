@@ -130,7 +130,7 @@
   "connectToCreate": "Connect an account to create a link.",
   "connectToPay": "Connect an account to continue",
   "invoiceSharing": "The amount and the description are encrypted. Only the link and your wallet open them. Arcane learns the amount when someone starts to pay, and never the description.",
-  "addressReveal": "Address reveal",
+  "addressReveal": "Show me the payer’s address",
   "source": "Source",
   "fee": "Fee",
   "total": "You pay in total",
@@ -178,5 +178,7 @@
   "reference": "Reference",
   "receiptLocal": "Check that a receipt file is genuine.",
   "amountSubmitted": "Amount submitted",
-  "newPayment": "{{amount}} received for {{name}}"
+  "newPayment": "{{amount}} received for {{name}}",
+  "paymentSharing": "Arcane learns the amount when you pay, and never the description.",
+  "addressRevealFrozen": "Payer’s address is shown to the recipient"
 }

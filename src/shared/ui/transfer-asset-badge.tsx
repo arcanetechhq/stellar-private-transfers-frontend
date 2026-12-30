@@ -1,14 +1,15 @@
 import React from "react";
 import { TokenIcon } from "@/shared/ui/token-icon";
-import type { AssetWithTrustline } from "@/entities/asset";
 
 const STELLAR_TOKEN_ICON = "/assets/tokens/xlm.svg";
 
+type BadgeAsset = { assetId: string; logoUrl?: string | null | undefined };
+
 interface TransferAssetBadgeProperties {
-  asset: AssetWithTrustline;
+  asset: BadgeAsset;
 }
 
-function isStellarNativeAsset(asset: AssetWithTrustline): boolean {
+function isStellarNativeAsset(asset: BadgeAsset): boolean {
   return asset.assetId.toLowerCase() === "xlm";
 }
 
@@ -32,7 +33,7 @@ export function TransferAssetBadge({
     <span className="send-money-currency" data-has-icon="true" aria-hidden="true">
       <TokenIcon
         ticker={asset.assetId.toUpperCase()}
-        logoUrl={asset.logoUrl}
+        logoUrl={asset.logoUrl ?? null}
         size={40}
       />
     </span>

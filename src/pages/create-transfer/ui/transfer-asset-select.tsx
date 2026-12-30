@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useDismissOnOutsideClick } from "@/shared/hooks";
 import type { AssetWithTrustline } from "@/entities/asset";
 import { formatTransferBalanceWithTicker } from "../lib/format-transfer-balance";
-import { TransferAssetBadge } from "./transfer-asset-badge";
+import { TransferAssetBadge } from "@/shared/ui/transfer-asset-badge";
 
 interface TransferAssetSelectProperties {
   assets: AssetWithTrustline[];
