@@ -70,6 +70,11 @@ export function MemberField(
         />
         {properties.children}
       </div>
+      {issue ? (
+        <p className="tre-issue" role="alert" id={`${id}-error`}>
+          {translate(issue)}
+        </p>
+      ) : undefined}
       <input
         aria-label={translate("memberName", { member: properties.label })}
         maxLength={MAX_NAME_LENGTH}
@@ -80,11 +85,6 @@ export function MemberField(
           change({ ...member, name: event.target.value });
         }}
       />
-      {issue ? (
-        <p className="tre-issue" role="alert" id={`${id}-error`}>
-          {translate(issue)}
-        </p>
-      ) : undefined}
     </div>
   );
 }

@@ -9,7 +9,6 @@
 }
 .groups-loading .balance-card__summary {
   grid-column: 1 / -1;
-  gap: 18px;
 }
 .groups-loading .tre-tabs {
   min-height: 58px;

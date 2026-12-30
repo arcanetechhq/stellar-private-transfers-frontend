@@ -205,6 +205,9 @@
   width: 28px;
   height: 28px;
 }
+.tre-workspace .asset-row-icon:is([data-asset="usdc"], [data-asset="usdt"]) {
+  border: 0;
+}
 .tre-workspace .asset-row-icon img {
   height: 100%;
   width: 100%;
@@ -351,10 +354,9 @@
   gap: 6px;
   margin: 12px 0 0;
 }
-.groups-history-tools {
-  justify-content: flex-end;
-  padding: 9px var(--tre-pad);
-  border-bottom: 1px solid var(--border);
+.groups-history-tools .tre-text {
+  font-size: inherit;
+  min-height: 0;
 }
 .tre-details dd > svg {
   display: inline;

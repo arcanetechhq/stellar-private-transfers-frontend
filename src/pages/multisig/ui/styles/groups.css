@@ -1,4 +1,4 @@
-.groups-workspace button:enabled:active {
+.groups-workspace :is(a, button):not(:disabled):active {
   filter: brightness(0.9);
 }
 .groups-workspace button[aria-busy="true"] {

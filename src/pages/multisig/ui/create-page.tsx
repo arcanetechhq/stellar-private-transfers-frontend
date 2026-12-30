@@ -87,6 +87,9 @@ function Review(properties: {
       <h2>{translate("review")}</h2>
       <p>{translate("reviewHint")}</p>
       <div className="tre-roster">
+        <div className="tre-bar">
+          <h3>{translate("members")}</h3>
+        </div>
         <ol>
           {addresses.map((address, index) => (
             <RosterItem

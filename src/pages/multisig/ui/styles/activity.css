@@ -68,7 +68,8 @@
   padding: 0;
   list-style: none;
 }
-.tre-list li + li {
+.tre-list li + li,
+.tre-more {
   border-top: 1px solid var(--border);
 }
 .tre-status,
@@ -138,6 +139,12 @@
 .tre-empty svg {
   margin: 0 auto 12px;
 }
+.tre-more {
+  width: 100%;
+  padding: 12px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
 .tre-list .tre-tabs {
   gap: 25px;
 }
@@ -156,7 +163,8 @@
 .tre-entry .tre-bar {
   gap: 6px;
 }
-:is(a, button).tre-entry:hover {
+:is(a, button).tre-entry:hover,
+.tre-more:hover {
   background: var(--hover-fill);
 }
 .tre-entry[aria-current="true"] {
@@ -197,7 +205,7 @@
 .tre-next {
   margin-top: 3px;
 }
-.tre-list :is(.tre-entry, .tre-tabs button):focus-visible {
+.tre-list :is(.tre-entry, .tre-more, .tre-tabs button):focus-visible {
   outline-offset: -3px;
 }
 .tre-entry .tre-review {

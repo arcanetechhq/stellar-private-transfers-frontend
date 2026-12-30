@@ -72,7 +72,7 @@
 }
 .tre-pair
   :is(.tre-destination, .tre-policy-summary)
-  .tre-primary:enabled:hover {
+  .tre-primary:hover:not(:disabled) {
   background: #e5edff;
 }
 .tre-receive header p {
