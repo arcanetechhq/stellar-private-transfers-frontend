@@ -12,11 +12,19 @@ type SummaryProperties = {
   recipient: string;
   preview?: boolean;
   paid?: boolean;
+  pending?: boolean;
   expiry?: string;
   identity?: React.ReactNode;
   noteTestId?: string;
   amountTestId?: string;
 };
+
+function amountLabelKey(properties: SummaryProperties): string {
+  if (properties.paid) {
+    return "amountPaid";
+  }
+  return properties.pending ? "amountSubmitted" : "amountDue";
+}
 
 export function PaymentSummary(
   properties: SummaryProperties,
@@ -41,7 +49,7 @@ export function PaymentSummary(
           </span>
         ) : undefined
       }
-      amountLabel={translate(properties.paid ? "amountPaid" : "amountDue")}
+      amountLabel={translate(amountLabelKey(properties))}
       formattedAmount={formatInvoiceAmount(properties.amount)}
       assetId={properties.assetId}
       amountTestId={properties.amountTestId}

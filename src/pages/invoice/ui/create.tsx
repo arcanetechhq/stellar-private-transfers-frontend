@@ -1,5 +1,5 @@
-import React from "react";
-import { CalendarDays, Link2, Loader2 } from "lucide-react";
+import React, { useState } from "react";
+import { CalendarDays, Link2, Loader2, RotateCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ValueFields } from "@/shared/ui/payment-composer";
 import {
@@ -11,6 +11,8 @@ import {
 } from "@/shared/ui/select";
 import { useCreateInvoiceForm } from "@/features/create-invoice";
 import { useCatalogAssetIdentity } from "@/entities/asset";
+import { ReceiptFilePicker } from "@/features/invoice-receipt";
+import { ConnectWalletButton } from "./connect-wallet-button";
 import { PaymentSummary } from "./summary";
 
 const MAX_NOTE_LENGTH = 500;
@@ -82,6 +84,9 @@ function ComposerFields(properties: {
 }): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
   const { state } = properties;
+  const [touched, setTouched] = useState(false);
+  const { amount } = state.form;
+  const isInvalid = touched && amount !== "" && !(Number(amount) > 0);
   const options = state.assets.map((asset) => ({
     assetId: asset.assetId,
     name: asset.name,
@@ -95,6 +100,10 @@ function ComposerFields(properties: {
         placeholder={translate("amountHint")}
         amount={state.form.amount}
         onAmount={state.setAmount}
+        onBlur={() => {
+          setTouched(true);
+        }}
+        {...(isInvalid ? { error: translate("invalidAmount") } : {})}
         assetFieldId="pl-currency"
         assetLabel={translate("asset")}
         asset={properties.ticker}
@@ -140,12 +149,80 @@ function ComposerFields(properties: {
   );
 }
 
+function SubmitAction(properties: {
+  state: ReturnType<typeof useCreateInvoiceForm>;
+}): React.JSX.Element {
+  const { t: translate } = useTranslation("paymentLinks");
+  const { state } = properties;
+  if (!state.connected) {
+    return <ConnectWalletButton label={translate("connectToCreate")} />;
+  }
+  return (
+    <button
+      type="submit"
+      className="pl-primary"
+      data-testid="create-invoice-submit"
+      disabled={!state.canSubmit}
+    >
+      {state.submitting ? (
+        <Loader2 className="animate-spin" size={18} />
+      ) : (
+        <Link2 size={19} />
+      )}
+      {translate(state.submitting ? "creating" : "create")}
+    </button>
+  );
+}
+
+function ComposerPlaceholder(): React.JSX.Element {
+  const { t: translate } = useTranslation("paymentLinks");
+  return (
+    <section className="pl-create" role="status" aria-busy="true">
+      <div className="pl-form ui-card pl-placeholder">
+        <h2>{translate("title")}</h2>
+        <div className="pl-value-row" aria-hidden="true">
+          <span />
+          <span />
+        </div>
+        <span aria-hidden="true" />
+        <span aria-hidden="true" />
+        <span aria-hidden="true" />
+        <span className="sr-only">{translate("loading")}</span>
+      </div>
+      <div className="pl-customer">
+        <div className="ui-card pl-placeholder-preview" />
+        <ReceiptFilePicker isMerchant />
+      </div>
+    </section>
+  );
+}
+
+function CatalogError(properties: { retry: () => void }): React.JSX.Element {
+  const { t: translate } = useTranslation("paymentLinks");
+  return (
+    <div className="pl-message pl-catalog-error ui-card" role="alert">
+      {translate("assetError")}
+      <button type="button" className="pl-secondary" onClick={properties.retry}>
+        <RotateCw size={16} />
+        {translate("retry")}
+      </button>
+      <ReceiptFilePicker />
+    </div>
+  );
+}
+
 function InvoiceComposerForm(): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
   const state = useCreateInvoiceForm();
   const ticker = selectedTicker(state.assets, state.form.asset);
   const identity = useCatalogAssetIdentity(state.form.asset);
   const previewTicker = identity.ticker || ticker;
+  if (state.isLoadingAssets && state.assets.length === 0) {
+    return <ComposerPlaceholder />;
+  }
+  if (state.assets.length === 0) {
+    return <CatalogError retry={state.refetchAssets} />;
+  }
   return (
     <section className="pl-create" data-testid="create-invoice-screen">
       <form
@@ -160,22 +237,7 @@ function InvoiceComposerForm(): React.JSX.Element {
         <ComposerFields state={state} ticker={ticker} />
         <small>{translate("invoiceSharing")}</small>
         {state.error ? <p role="alert">{state.error}</p> : undefined}
-        {state.connected ? undefined : (
-          <p className="pl-muted">{translate("connectToCreate")}</p>
-        )}
-        <button
-          type="submit"
-          className="pl-primary"
-          data-testid="create-invoice-submit"
-          disabled={!state.canSubmit}
-        >
-          {state.submitting ? (
-            <Loader2 className="animate-spin" size={18} />
-          ) : (
-            <Link2 size={19} />
-          )}
-          {translate(state.submitting ? "creating" : "create")}
-        </button>
+        <SubmitAction state={state} />
       </form>
       <div className="pl-customer">
         <PaymentSummary
@@ -186,6 +248,7 @@ function InvoiceComposerForm(): React.JSX.Element {
           recipient={state.accountAddress ?? ""}
           expiry={translate("period." + String(state.form.expiresInDays))}
         />
+        <ReceiptFilePicker isMerchant />
       </div>
     </section>
   );

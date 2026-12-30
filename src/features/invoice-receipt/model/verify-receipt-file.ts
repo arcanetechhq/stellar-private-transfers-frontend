@@ -28,7 +28,7 @@ async function readReceiptFile(
 // NOTE: The page shows exactly the fields that were checked: the server checks the parsed receipt, and the terms are compared here with the hashes in it. The server never gets the terms.
 export async function verifyReceiptFile(input: {
   file: Blob;
-  invoiceId: string;
+  invoiceId: string | undefined;
   verify: (receipt: InvoiceReceipt) => Promise<boolean>;
 }): Promise<{ receipt: InvoiceReceiptFile } | { problem: ReceiptFileProblem }> {
   if (input.file.size > MAX_INVOICE_RECEIPT_BYTES) {
@@ -38,7 +38,7 @@ export async function verifyReceiptFile(input: {
   if (!receipt) {
     return { problem: "receiptInvalid" };
   }
-  if (receipt.invoice.invoiceId !== input.invoiceId) {
+  if (input.invoiceId && receipt.invoice.invoiceId !== input.invoiceId) {
     return { problem: "receiptOtherInvoice" };
   }
   const { terms, ...signed } = receipt;

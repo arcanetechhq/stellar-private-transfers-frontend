@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import { invoicePageView } from "../model/invoice-page-view";
 import { useInvoiceRead } from "../lib/use-invoice-read";
+import { ReceiptFilePicker } from "@/features/invoice-receipt";
 import { InvoiceOutcome } from "./invoice-outcome";
 import { ExpiredInvoice } from "./own-payment-card";
 import { InvoicePayReviewRows } from "./invoice-pay-review-rows";
@@ -53,9 +54,14 @@ function ConfirmBody(properties: { invoiceId: string }): React.JSX.Element {
     view.heading !== "Cancelled invoice"
   ) {
     return (
-      <div className="pl-payment ui-card">
-        <InvoiceOutcome invoiceId={invoiceId} view={view} />
-      </div>
+      <>
+        <div className="pl-payment ui-card">
+          <InvoiceOutcome invoiceId={invoiceId} view={view} />
+        </div>
+        {view.heading === "Paid invoice" ? (
+          <ReceiptFilePicker invoiceId={invoiceId} />
+        ) : undefined}
+      </>
     );
   }
   return view.invoice ? (

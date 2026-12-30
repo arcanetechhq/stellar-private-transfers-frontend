@@ -6,6 +6,7 @@ import { useAppSelector } from "@/store";
 import { useInvoiceHistory } from "../lib/use-invoice-history";
 import { History } from "./history";
 import { HistoryDetails } from "./history-details";
+import { NewPaymentNotice } from "./new-payment-notice";
 import { HistoryLoading, UnlockHistory } from "./unlock-history";
 
 function NoWallet(): React.JSX.Element {
@@ -59,6 +60,7 @@ function OwnHistory(properties: {
   const invoice = invoices?.find((item) => item.invoiceId === selected);
   return (
     <>
+      <NewPaymentNotice invoices={invoices} open={setSelected} />
       {hasFailed ? <HistoryWarning refresh={refresh} /> : undefined}
       {invoices ? (
         <History invoices={invoices} open={setSelected} />

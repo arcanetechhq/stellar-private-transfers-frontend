@@ -4,6 +4,7 @@ import { useAppSelector } from "@/store";
 import { selectWalletPublicKey } from "@/entities/wallet";
 import {
   useAssetsWithTrustlines,
+  useGetAssetsQuery,
   type AssetWithTrustline,
 } from "@/entities/asset";
 import { i18n } from "@/shared/config/i18n-instance";
@@ -87,7 +88,9 @@ async function createFromForm(
 export function useCreateInvoiceForm() {
   const navigate = useNavigate();
   const accountAddress = useAppSelector(selectWalletPublicKey);
-  const { assets } = useAssetsWithTrustlines(accountAddress);
+  const { assets, isLoading: isLoadingAssets } =
+    useAssetsWithTrustlines(accountAddress);
+  const { refetch: refetchAssets } = useGetAssetsQuery();
   const selectableAssets = useMemo(() => invoiceAssets(assets), [assets]);
   const [form, setForm] = useState<FormState>(EMPTY);
   const [submitting, setSubmitting] = useState(false);
@@ -150,6 +153,8 @@ export function useCreateInvoiceForm() {
     connected,
     form,
     assets: selectableAssets,
+    isLoadingAssets,
+    refetchAssets,
     selectedAsset,
     setAsset,
     setAmount,

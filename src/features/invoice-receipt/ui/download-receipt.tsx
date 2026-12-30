@@ -41,7 +41,7 @@ export function DownloadReceipt(properties: {
     <>
       <button
         type="button"
-        className="pl-primary"
+        className="pl-secondary"
         data-testid="invoice-receipt-download"
         disabled={state === "loading"}
         onClick={() => {

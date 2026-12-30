@@ -218,3 +218,5 @@
 .pl-receipt-signer h3 { font-size: 14px; font-weight: 550; }
 .pl-receipt-signer p { color: var(--text-muted); font-size: 13px; line-height: 19px; }
 .pl-receipt-signer code { margin-top: 3px; padding: 10px 12px; color: var(--text-soft); background: var(--surface-high); border-radius: var(--radius-4); font: 13px/20px ui-monospace, monospace; overflow-wrap: anywhere; user-select: all; }
+.pl-workspace .pl-notice { order: -1; grid-column: 1 / -1; }
+.pl-qr .payment-qr svg { display: block; width: min(184px, 25dvh, 50vw); height: auto; aspect-ratio: 1; padding: 10px; background: #f1f5f9; border-radius: 10px; }

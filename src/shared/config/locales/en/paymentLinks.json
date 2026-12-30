@@ -174,5 +174,9 @@
       "expired": "Expired",
       "cancelled": "Cancelled"
     }
-  }
+  },
+  "reference": "Reference",
+  "receiptLocal": "Check that a receipt file is genuine.",
+  "amountSubmitted": "Amount submitted",
+  "newPayment": "{{amount}} received for {{name}}"
 }

@@ -56,6 +56,16 @@ describe("verifyReceiptFile", () => {
     expect(verify).not.toHaveBeenCalled();
   });
 
+  it("checks any genuine receipt where the page names no invoice", async () => {
+    await expect(
+      verifyReceiptFile({
+        file: new Blob([content]),
+        invoiceId: undefined,
+        verify: async () => true,
+      }),
+    ).resolves.toEqual({ receipt: RECEIPT });
+  });
+
   it("does not call a receipt false when the server is down", async () => {
     await expect(
       check({

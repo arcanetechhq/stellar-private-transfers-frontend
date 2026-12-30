@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Check, Copy, ExternalLink, Share2 } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, Share2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PaymentQrCode } from "@/shared/ui/payment-qr-code";
+import { saveQr } from "../lib/save-qr";
 
 const FEEDBACK_MS = 2000;
 
@@ -47,6 +48,52 @@ export function CopyLink(properties: {
   );
 }
 
+function ShareQr(properties: {
+  url: string;
+  testId: string;
+}): React.JSX.Element {
+  const { t: translate } = useTranslation("paymentLinks");
+  const frame = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+
+  async function download(): Promise<void> {
+    const svg = frame.current?.querySelector("svg");
+    if (!svg) {
+      return;
+    }
+    setFailed(false);
+    try {
+      await saveQr(svg, "Arcane-Pay-QR.png");
+    } catch {
+      setFailed(true);
+    }
+  }
+
+  return (
+    <>
+      <div className="pl-qr" ref={frame}>
+        <PaymentQrCode
+          value={properties.url}
+          label={translate("qr")}
+          testId={properties.testId}
+        />
+        <button
+          type="button"
+          className="pl-icon"
+          title={translate("download")}
+          aria-label={translate("download")}
+          onClick={() => {
+            void download();
+          }}
+        >
+          <Download size={17} />
+        </button>
+      </div>
+      {failed ? <p role="alert">{translate("qrFailed")}</p> : undefined}
+    </>
+  );
+}
+
 export function ShareLink(properties: {
   url: string;
   urlTestId: string;
@@ -79,13 +126,7 @@ export function ShareLink(properties: {
 
   return (
     <div className="pl-share" data-testid={properties.cardTestId}>
-      <div className="pl-qr">
-        <PaymentQrCode
-          value={properties.url}
-          label={translate("qr")}
-          testId={properties.qrTestId}
-        />
-      </div>
+      <ShareQr url={properties.url} testId={properties.qrTestId} />
       <div className="pl-url">
         <input
           readOnly

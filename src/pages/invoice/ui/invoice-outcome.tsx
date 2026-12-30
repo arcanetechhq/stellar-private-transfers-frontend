@@ -4,7 +4,14 @@ import { Link, useLocation } from "react-router";
 import { thisClientPaymentRecords } from "@/features/pay-invoice";
 import { PaidInvoice } from "@/features/invoice-receipt";
 import type { InvoicePageView } from "../model/invoice-page-view";
-import type { KnownInvoice, OpenedTerms } from "@/entities/invoice";
+import {
+  formatInvoiceExpiry,
+  invoiceReference,
+  type KnownInvoice,
+  type OpenedTerms,
+} from "@/entities/invoice";
+import { useCatalogAssetIdentity } from "@/entities/asset";
+import { PaymentSummary } from "./summary";
 import { InvoiceStatusPage } from "./invoice-status-page";
 
 function openedTerms(
@@ -16,6 +23,51 @@ function openedTerms(
   const { amount, description, seal } = invoice;
   const { amountSalt, descriptionSalt } = seal;
   return { amount, description, amountSalt, descriptionSalt };
+}
+
+function InvoiceInfo(properties: {
+  invoiceId: string;
+  invoice: KnownInvoice;
+}): React.JSX.Element {
+  const { t: translate } = useTranslation("paymentLinks");
+  const { expiresAt } = properties.invoice;
+  return (
+    <dl className="pl-info">
+      <div>
+        <dt>{translate("reference")}</dt>
+        <dd data-testid="receipt-reference">
+          {invoiceReference(properties.invoiceId)}
+        </dd>
+      </div>
+      <div>
+        <dt>{translate("expiry")}</dt>
+        <dd data-testid="receipt-expires">
+          {expiresAt ? formatInvoiceExpiry(expiresAt) : translate("noExpiry")}
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
+function PaidOrder(properties: {
+  invoiceId: string;
+  invoice: KnownInvoice;
+}): React.JSX.Element {
+  const { invoice } = properties;
+  const identity = useCatalogAssetIdentity(invoice.asset);
+  return (
+    <>
+      <PaymentSummary
+        paid
+        amount={invoice.amount}
+        assetId={identity.ticker || invoice.asset}
+        note={invoice.description}
+        recipient={invoice.accountAddress}
+        amountTestId="receipt-amount"
+      />
+      <InvoiceInfo invoiceId={properties.invoiceId} invoice={invoice} />
+    </>
+  );
 }
 
 // NOTE: The server does not know payments it cannot confirm. The payer still needs that payment and the link with which the payee collects it.
@@ -51,7 +103,11 @@ export function InvoiceOutcome(properties: {
         invoiceId={invoiceId}
         operationId={thisClientPaymentRecords().read(invoiceId).operationId}
         terms={openedTerms(view.invoice)}
-      />
+      >
+        {view.invoice ? (
+          <PaidOrder invoiceId={invoiceId} invoice={view.invoice} />
+        ) : undefined}
+      </PaidInvoice>
     );
   }
   return (

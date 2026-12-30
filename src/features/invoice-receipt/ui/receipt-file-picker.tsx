@@ -1,4 +1,10 @@
-import { FileJson, Loader2, ShieldCheck, ShieldX } from "lucide-react";
+import {
+  ChevronRight,
+  FileJson,
+  Loader2,
+  ShieldCheck,
+  ShieldX,
+} from "lucide-react";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type InvoiceReceiptFile, verifyInvoiceReceipt } from "@/entities/invoice";
@@ -18,10 +24,9 @@ import { ReceiptSummary } from "./receipt-summary";
 
 type VerifyStatus = "idle" | "checking" | "verified" | ReceiptFileProblem;
 
-export function ReceiptFilePicker(properties: {
-  invoiceId: string;
+export function ReceiptCheck(properties: {
+  invoiceId?: string | undefined;
 }): React.JSX.Element {
-  const { t: translate } = useTranslation("paymentLinks");
   const [status, setStatus] = useState<VerifyStatus>("idle");
   const [receipt, setReceipt] = useState<InvoiceReceiptFile | undefined>();
   const checking = status === "checking";
@@ -41,8 +46,11 @@ export function ReceiptFilePicker(properties: {
     const checked = await verifyReceiptFile({
       file,
       invoiceId: properties.invoiceId,
-      verify: (receipt) =>
-        verifyInvoiceReceipt({ apiBaseUrl: getRequiredApiBaseUrl(), receipt }),
+      verify: (signed) =>
+        verifyInvoiceReceipt({
+          apiBaseUrl: getRequiredApiBaseUrl(),
+          receipt: signed,
+        }),
     });
     if ("receipt" in checked) {
       setReceipt(checked.receipt);
@@ -53,16 +61,43 @@ export function ReceiptFilePicker(properties: {
   }
 
   return (
+    <>
+      <ReceiptPickerFields
+        checking={checking}
+        pickerText={pickerText}
+        onSelect={(event) => {
+          void select(event);
+        }}
+      />
+      {receipt ? <ReceiptSummary receipt={receipt} /> : undefined}
+      <ReceiptVerifyError status={status} />
+    </>
+  );
+}
+
+export function ReceiptFilePicker(properties: {
+  invoiceId?: string | undefined;
+  isMerchant?: boolean;
+}): React.JSX.Element {
+  const { t: translate } = useTranslation("paymentLinks");
+  const { isMerchant } = properties;
+  return (
     <Dialog>
       <DialogTrigger asChild>
         <button
           type="button"
-          className="pl-secondary"
+          className={isMerchant ? "pl-verify ui-card" : "pl-secondary"}
           data-testid="verify-invoice-receipt"
           aria-label={translate("verifyReceipt")}
         >
           <ShieldCheck size={17} aria-hidden="true" />
-          {translate("verifyReceipt")}
+          <span>
+            {translate("verifyReceipt")}
+            {isMerchant ? <small>{translate("receiptLocal")}</small> : undefined}
+          </span>
+          {isMerchant ? (
+            <ChevronRight size={18} aria-hidden="true" />
+          ) : undefined}
         </button>
       </DialogTrigger>
       <DialogContent className="pl-dialog">
@@ -72,15 +107,7 @@ export function ReceiptFilePicker(properties: {
         <DialogDescription className="pl-dialog-subtitle">
           {translate("receiptIntro")}
         </DialogDescription>
-        <ReceiptPickerFields
-          checking={checking}
-          pickerText={pickerText}
-          onSelect={(event) => {
-            void select(event);
-          }}
-        />
-        {receipt ? <ReceiptSummary receipt={receipt} /> : undefined}
-        <ReceiptVerifyError status={status} />
+        <ReceiptCheck invoiceId={properties.invoiceId} />
       </DialogContent>
     </Dialog>
   );

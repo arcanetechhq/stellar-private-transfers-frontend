@@ -3,6 +3,7 @@ import React from "react";
 import { useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useReadPaymentLink } from "../model/use-read-payment-link";
+import { ReceiptFilePicker } from "@/features/invoice-receipt";
 import Arcn from "@/shared/assets/logo-arcn";
 import "@/shared/styles/payment-links.css";
 
@@ -147,6 +148,9 @@ export function PaymentLinkPage(): React.JSX.Element {
             receiveNote={paymentLink.receiveNote}
           />
         </div>
+        {paymentLink.view.heading === "Unknown link" ? (
+          <ReceiptFilePicker />
+        ) : undefined}
       </div>
     </main>
   );
