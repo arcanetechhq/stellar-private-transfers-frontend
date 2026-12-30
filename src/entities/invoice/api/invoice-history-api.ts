@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { HistoryProof } from "../lib/history-access";
 import { openOwnerKey } from "../lib/history-key";
 import { readInvoiceKey, rememberInvoiceKey } from "../lib/invoice-keys";
-import { openTerms } from "../lib/sealed-terms";
+import { type OpenedTerms, openTerms } from "../lib/sealed-terms";
 import { type InvoiceStatus, readInvoiceStatus } from "../model/invoice";
 import { postInvoiceRequest, type InvoiceFetch } from "./invoice-request";
 
@@ -12,6 +12,7 @@ const rowSchema = z.object({
   status: z.string(),
   createdAt: z.string().optional(),
   expiresAt: z.string().optional(),
+  paidAt: z.string().optional(),
   ownerKey: z.string().optional(),
   amount: z.string().optional(),
   description: z.string().optional(),
@@ -31,9 +32,11 @@ export type HistoryInvoice = {
   status: HistoryStatus;
   createdAt: string | undefined;
   expiresAt: string | undefined;
+  paidAt: string | undefined;
   amount: string | undefined;
   description: string | undefined;
   key: string | undefined;
+  terms: OpenedTerms | undefined;
 };
 
 export async function postInvoiceHistory(input: {
@@ -55,12 +58,13 @@ async function openRow(
   row: HistoryRow,
   owner: Owner,
 ): Promise<HistoryInvoice> {
-  const { invoiceId, asset, createdAt, expiresAt } = row;
+  const { invoiceId, asset, createdAt, expiresAt, paidAt } = row;
   const listed = {
     invoiceId,
     asset,
     createdAt,
     expiresAt,
+    paidAt,
     status:
       row.status === "expired"
         ? ("expired" as const)
@@ -69,7 +73,13 @@ async function openRow(
   const { sealedTerms, amountHash, descriptionHash, ownerKey } = row;
   if (!sealedTerms || !amountHash || !descriptionHash) {
     const { amount, description } = row;
-    return { ...listed, amount, description, key: undefined };
+    return {
+      ...listed,
+      amount,
+      description,
+      key: undefined,
+      terms: undefined,
+    };
   }
   const restored = ownerKey
     ? await openOwnerKey({
@@ -95,11 +105,12 @@ async function openRow(
       amount: undefined,
       description: undefined,
       key: undefined,
+      terms: undefined,
     };
   }
   rememberInvoiceKey(invoiceId, key);
   const { amount, description } = terms;
-  return { ...listed, amount, description, key };
+  return { ...listed, amount, description, key, terms };
 }
 
 export function openHistory(

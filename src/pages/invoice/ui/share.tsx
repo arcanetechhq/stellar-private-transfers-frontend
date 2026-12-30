@@ -7,6 +7,7 @@ const FEEDBACK_MS = 2000;
 
 export function CopyLink(properties: {
   url: string;
+  compact?: boolean;
   fallback: () => void;
 }): React.JSX.Element {
   const [copied, setCopied] = useState(false);
@@ -30,7 +31,7 @@ export function CopyLink(properties: {
   return (
     <button
       type="button"
-      className="pl-primary"
+      className={properties.compact ? "pl-icon" : "pl-primary"}
       onClick={() => {
         void copy();
       }}
@@ -39,7 +40,9 @@ export function CopyLink(properties: {
       data-copied={copied}
     >
       {copied ? <Check size={17} /> : <Copy size={17} />}
-      <span aria-live="polite">{label}</span>
+      {properties.compact ? undefined : (
+        <span aria-live="polite">{label}</span>
+      )}
     </button>
   );
 }

@@ -1,7 +1,13 @@
 import React, { useState } from "react";
-import { Link2, Search, X } from "lucide-react";
+import { ChevronRight, Link2, Search, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { HistoryInvoice } from "@/entities/invoice";
+import { useCatalogAssetIdentity } from "@/entities/asset";
+import {
+  type HistoryInvoice,
+  invoiceReference,
+  invoiceShareUrl,
+} from "@/entities/invoice";
+import { CurrencyIcon } from "@/shared/ui/payment-composer";
 import {
   Select,
   SelectContent,
@@ -10,9 +16,10 @@ import {
   SelectValue,
 } from "@/shared/ui/select";
 import { filterHistory } from "../lib/filter-history";
-import { HistoryRow } from "./history-row";
+import { formatInvoiceAmount } from "../lib/format-invoice-amount";
+import { LinkStatus } from "./history-details";
+import { CopyLink } from "./share";
 
-const PAGE_SIZE = 8;
 const STATUSES = [
   "all",
   "free",
@@ -22,9 +29,100 @@ const STATUSES = [
   "expired",
   "cancelled",
 ] as const;
+const PAGE_SIZE = 8;
+const NO_FILTER = { search: "", status: "all" };
+type Filter = typeof NO_FILTER;
+type OpenDetails = (invoiceId: string) => void;
 
-type Filter = { search: string; status: string };
-const NO_FILTER: Filter = { search: "", status: "all" };
+const listDate = new Intl.DateTimeFormat("en-US", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+
+function formatListDate(value: string | undefined): string {
+  return value ? listDate.format(new Date(value)) : "";
+}
+
+function HistoryRow(properties: {
+  invoice: HistoryInvoice;
+  open: OpenDetails;
+}): React.JSX.Element {
+  const { t: translate } = useTranslation("paymentLinks");
+  const { invoiceId, asset, amount, description, status, key } =
+    properties.invoice;
+  const identity = useCatalogAssetIdentity(asset);
+  const name =
+    amount === undefined
+      ? translate("history.lockedName")
+      : description || translate("defaultName");
+  const show = () => {
+    properties.open(invoiceId);
+  };
+  return (
+    <tr onClick={show} data-testid="history-invoice">
+      <td>
+        <button
+          type="button"
+          className="pl-entity"
+          title={name}
+          aria-label={translate("history.showDetails", { name })}
+        >
+          <span className="pl-row-icon">
+            <Link2 size={19} />
+          </span>
+          <span>
+            <bdi>{name}</bdi>
+            <small>{invoiceReference(invoiceId)}</small>
+          </span>
+        </button>
+      </td>
+      <td>
+        <span className="pl-money">
+          <CurrencyIcon code={identity.ticker} />
+          {amount === undefined ? "—" : formatInvoiceAmount(amount)}{" "}
+          {identity.ticker}
+        </span>
+      </td>
+      <td>
+        <LinkStatus status={status} />
+      </td>
+      <td className="pl-created">
+        {formatListDate(properties.invoice.createdAt)}
+      </td>
+      <td className="pl-expiry">
+        {formatListDate(properties.invoice.expiresAt) || translate("noExpiry")}
+      </td>
+      <td>
+        <div
+          className="pl-row-actions"
+          onClick={(event) => event.stopPropagation()}
+        >
+          {status === "free" && amount !== undefined ? (
+            <CopyLink
+              compact
+              fallback={show}
+              url={invoiceShareUrl({
+                origin: globalThis.location.origin,
+                invoiceId,
+                key,
+              })}
+            />
+          ) : undefined}
+          <button
+            className="pl-icon"
+            type="button"
+            title={translate("history.view")}
+            aria-label={translate("history.view")}
+            onClick={show}
+          >
+            <ChevronRight size={18} />
+          </button>
+        </div>
+      </td>
+    </tr>
+  );
+}
 
 function Filters(properties: {
   filter: Filter;
@@ -86,13 +184,11 @@ function Filters(properties: {
   );
 }
 
-function Rows(properties: {
+function Table(properties: {
   rows: HistoryInvoice[];
-  accountAddress: string;
-  refresh: () => Promise<void>;
+  open: OpenDetails;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
-  const { rows, accountAddress, refresh } = properties;
   return (
     <table className="pl-table">
       <thead>
@@ -106,12 +202,11 @@ function Rows(properties: {
         </tr>
       </thead>
       <tbody>
-        {rows.map((invoice) => (
+        {properties.rows.map((invoice) => (
           <HistoryRow
             key={invoice.invoiceId}
             invoice={invoice}
-            accountAddress={accountAddress}
-            refresh={refresh}
+            open={properties.open}
           />
         ))}
       </tbody>
@@ -119,13 +214,12 @@ function Rows(properties: {
   );
 }
 
-export function HistoryTable(properties: {
+export function History(properties: {
   invoices: HistoryInvoice[];
-  accountAddress: string;
-  refresh: () => Promise<void>;
+  open: OpenDetails;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
-  const { invoices, accountAddress, refresh } = properties;
+  const { invoices, open } = properties;
   const [filter, setFilter] = useState(NO_FILTER);
   const [limit, setLimit] = useState(PAGE_SIZE);
   const rows = filterHistory(invoices, {
@@ -136,7 +230,7 @@ export function HistoryTable(properties: {
     <section className="pl-history ui-card" data-testid="invoice-history">
       <div className="pl-toolbar">
         <h2>
-          {translate("linksTitle")}
+          {translate("history.title")}
           <span>{invoices.length}</span>
         </h2>
         {invoices.length > 0 ? (
@@ -150,11 +244,7 @@ export function HistoryTable(properties: {
         ) : undefined}
       </div>
       {rows.length > 0 ? (
-        <Rows
-          rows={rows.slice(0, limit)}
-          accountAddress={accountAddress}
-          refresh={refresh}
-        />
+        <Table rows={rows.slice(0, limit)} open={open} />
       ) : (
         <div className="pl-message pl-no-links">
           <Link2 size={22} aria-hidden="true" />

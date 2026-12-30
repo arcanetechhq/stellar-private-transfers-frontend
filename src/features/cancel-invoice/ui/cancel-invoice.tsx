@@ -1,4 +1,4 @@
-import { Loader2, X } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { signInvoiceMessage } from "@/entities/invoice";
@@ -94,7 +94,7 @@ function ConfirmDialog(
 }
 
 export function CancelInvoice(
-  properties: CancelProperties & { compact?: boolean },
+  properties: CancelProperties,
 ): React.JSX.Element | undefined {
   const { t: translate } = useTranslation("paymentLinks");
   const walletPublicKey = useAppSelector(selectWalletPublicKey)?.trim();
@@ -106,15 +106,13 @@ export function CancelInvoice(
     <>
       <button
         type="button"
-        className={properties.compact ? "pl-icon" : "pl-secondary"}
+        className="pl-secondary"
         data-testid="invoice-cancel"
-        title={properties.compact ? translate("cancel.action") : undefined}
-        aria-label={translate("cancel.action")}
         onClick={() => {
           setIsAsking(true);
         }}
       >
-        {properties.compact ? <X size={17} /> : translate("cancel.action")}
+        {translate("cancel.action")}
       </button>
       {isAsking ? (
         <ConfirmDialog

@@ -1,68 +1,116 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  freshHistoryProof,
+  clearHistorySession,
   type HistoryInvoice,
-  historyKeyFor,
-  historyProofFor,
+  InvoiceRequestError,
   openHistory,
+  openHistorySession,
   postInvoiceHistory,
+  resumeHistorySession,
 } from "@/entities/invoice";
 import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environment";
 
-async function readHistory(accountAddress: string): Promise<HistoryInvoice[]> {
-  const historyKey = await historyKeyFor(accountAddress);
-  const rows = await postInvoiceHistory({
-    apiBaseUrl: getRequiredApiBaseUrl(),
-    proof: await historyProofFor(accountAddress),
-  });
-  return openHistory(rows, { accountAddress, historyKey });
-}
+const REFRESH_MS = 3500;
+const HTTP_REFUSED = 422;
 
 type History = {
   owner: string;
-  invoices: HistoryInvoice[];
+  isUnlocked: boolean;
+  invoices: HistoryInvoice[] | undefined;
+  hasFailed: boolean;
+  isRefused: boolean;
 };
+
+async function readHistory(accountAddress: string): Promise<History> {
+  const locked = {
+    owner: accountAddress,
+    isUnlocked: false,
+    invoices: undefined,
+    hasFailed: false,
+    isRefused: false,
+  };
+  const session = await resumeHistorySession(accountAddress);
+  if (!session) {
+    return locked;
+  }
+  try {
+    const rows = await postInvoiceHistory({
+      apiBaseUrl: getRequiredApiBaseUrl(),
+      proof: session.proof,
+    });
+    const invoices = await openHistory(rows, {
+      accountAddress,
+      historyKey: session.historyKey,
+    });
+    return { ...locked, isUnlocked: true, invoices };
+  } catch (error) {
+    if (
+      error instanceof InvoiceRequestError &&
+      error.status === HTTP_REFUSED
+    ) {
+      await clearHistorySession();
+      return { ...locked, isRefused: true };
+    }
+    throw error;
+  }
+}
 
 export function useInvoiceHistory(accountAddress: string | undefined) {
   const [history, setHistory] = useState<History>();
-  const [isLoading, setIsLoading] = useState(false);
-  const [hasFailed, setHasFailed] = useState(false);
+  const loading = useRef<string | undefined>(undefined);
 
-  const load = useCallback(async () => {
-    if (!accountAddress) {
-      return;
+  const refresh = useCallback(async () => {
+    if (!accountAddress || loading.current === accountAddress) {
+      return undefined;
     }
-    setIsLoading(true);
-    setHasFailed(false);
+    loading.current = accountAddress;
     try {
-      const invoices = await readHistory(accountAddress);
-      setHistory({ owner: accountAddress, invoices });
+      const next = await readHistory(accountAddress);
+      setHistory(next);
+      return next;
     } catch {
-      setHasFailed(true);
+      setHistory((shown) => ({
+        owner: accountAddress,
+        isUnlocked: true,
+        invoices:
+          shown?.owner === accountAddress ? shown.invoices : undefined,
+        hasFailed: true,
+        isRefused: false,
+      }));
+      return undefined;
     } finally {
-      setIsLoading(false);
+      loading.current = undefined;
     }
   }, [accountAddress]);
 
-  // NOTE: The wallet is asked to sign only after a click. The list reloads by itself while the last signature still works.
   useEffect(() => {
-    const reload = () => {
-      if (accountAddress && freshHistoryProof(accountAddress)) {
-        void load();
+    void refresh();
+    const sync = () => {
+      if (!document.hidden) {
+        void refresh();
       }
     };
-    reload();
-    globalThis.addEventListener("focus", reload);
+    const timer = setInterval(sync, REFRESH_MS);
+    document.addEventListener("visibilitychange", sync);
+    globalThis.addEventListener("focus", sync);
     return () => {
-      globalThis.removeEventListener("focus", reload);
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", sync);
+      globalThis.removeEventListener("focus", sync);
     };
-  }, [accountAddress, load]);
+  }, [refresh]);
 
-  return {
-    invoices:
-      history?.owner === accountAddress ? history?.invoices : undefined,
-    isLoading,
-    hasFailed,
-    load,
-  };
+  // NOTE: The server refuses a signature only when its time is wrong, which is the clock of this device.
+  const unlock = useCallback(async () => {
+    if (!accountAddress) {
+      return false;
+    }
+    await openHistorySession(accountAddress);
+    loading.current = undefined;
+    const next = await refresh();
+    return next?.isRefused ?? false;
+  }, [accountAddress, refresh]);
+
+  const shown = history?.owner === accountAddress ? history : undefined;
+  return { history: shown, refresh, unlock };
 }

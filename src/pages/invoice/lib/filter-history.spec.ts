@@ -11,6 +11,8 @@ const invoice: HistoryInvoice = {
   status: "paid",
   createdAt: undefined,
   expiresAt: undefined,
+  paidAt: undefined,
+  terms: undefined,
   amount: "12.5",
   description: "Coffee",
   key: "key",

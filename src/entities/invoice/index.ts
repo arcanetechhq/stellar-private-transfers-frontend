@@ -27,9 +27,10 @@ export {
 } from "./api/invoice-history-api";
 export { formatInvoiceExpiry } from "./lib/format-invoice-expiry";
 export {
-  freshHistoryProof,
+  clearHistorySession,
   historyKeyFor,
-  historyProofFor,
+  openHistorySession,
+  resumeHistorySession,
 } from "./lib/history-access";
 export { sealOwnerKey } from "./lib/history-key";
 export {

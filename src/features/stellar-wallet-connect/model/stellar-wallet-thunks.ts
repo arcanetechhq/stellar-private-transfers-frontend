@@ -10,6 +10,7 @@ import {
 import { rememberKitActiveAddress } from "@/shared/lib/wallet/remember-kit-active-address";
 import { FREIGHTER_WALLET_ID } from "../lib/wallet-options";
 import { readWalletProviderNameFromKit } from "../lib/read-wallet-provider-name";
+import { clearHistorySession } from "@/entities/invoice";
 
 export const syncWalletAddressFromKit = createAsyncThunk(
   "wallet/syncWalletAddressFromKit",
@@ -81,6 +82,7 @@ export const disconnectStellarWallet = createAsyncThunk(
   "wallet/disconnectStellarWallet",
   async (_argument: undefined, { dispatch }) => {
     await StellarWalletsKit.disconnect();
+    await clearHistorySession();
     dispatch(clearWallet());
   },
 );

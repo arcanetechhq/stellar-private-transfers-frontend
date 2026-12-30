@@ -54,7 +54,7 @@ export function CreateInvoicePage(): React.JSX.Element {
   return (
     <div className="workspace__inner pl-workspace">
       <Composer />
-      <MyInvoices key={createdId ?? "list"} />
+      <MyInvoices />
       {createdId ? (
         <CreatedInvoiceDialog key={createdId} invoiceId={createdId} />
       ) : undefined}

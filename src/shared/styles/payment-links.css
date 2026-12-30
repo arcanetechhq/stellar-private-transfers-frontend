@@ -209,5 +209,3 @@
   .pl-home .pl-history-access.ui-card div { grid-column: 1; }
 }
 .pl-history, .pl-history-access.ui-card { grid-column: 1 / -1; }
-.pl-history .pl-table tr > :last-child { width: 150px; }
-a.pl-icon { text-decoration: none; }
