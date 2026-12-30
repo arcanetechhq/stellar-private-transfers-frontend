@@ -13,7 +13,6 @@ import { changeOf } from "../lib/team-change";
 import { useDecision, type Decision } from "../model/use-decision";
 import { usePeople } from "../model/use-people";
 import { useWalletHint } from "../model/use-wallet-hint";
-import { Issue } from "./primitives";
 import { allowedDecisions, DecisionButtons } from "./request-buttons";
 import { RequestProgress } from "./request-progress";
 import type { RequestProperties } from "./request-properties";
@@ -49,17 +48,13 @@ function sendingHint(request: SharedAccountRequest, me: string): string {
   return request.sendingBy === me ? "hint.sendingMe" : "hint.sending";
 }
 
-function SendingNow(properties: {
-  text: string;
-  errorKey: string | undefined;
-}): React.JSX.Element {
+function SendingNow(properties: { text: string }): React.JSX.Element {
   return (
     <div className="gd-execution-progress">
       <p role="status">{properties.text}</p>
       <div className="gd-progress-segments" aria-hidden="true">
         <span data-segment="current" />
       </div>
-      <Issue issue={properties.errorKey} />
     </div>
   );
 }
@@ -137,13 +132,12 @@ export function RequestControls({
     return <StatusLine>{translate("hint.former")}</StatusLine>;
   }
   const { sendingBy } = request;
-  if (sendingBy !== undefined) {
+  if (sendingBy !== undefined && !decision.isLocked) {
     return (
       <SendingNow
         text={translate(sendingHint(request, me), {
           name: labelOf(sendingBy),
         })}
-        errorKey={decision.errorKey}
       />
     );
   }

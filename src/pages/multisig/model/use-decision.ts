@@ -40,6 +40,19 @@ async function isReadyToSend(
 
 type Failure = { kind: DecisionKind; at: number };
 
+function isRechecked(
+  failure: Failure | undefined,
+  now: { request: SharedAccountRequest; checkedFrom: number | undefined },
+): boolean {
+  const { request, checkedFrom } = now;
+  if (failure === undefined || checkedFrom === undefined) {
+    return false;
+  }
+  const isStillSending =
+    failure.kind === "send" && request.sendingBy !== undefined;
+  return !isStillSending && checkedFrom > failure.at;
+}
+
 export function useDecision(
   account: SharedAccountView,
   request: SharedAccountRequest,
@@ -79,10 +92,7 @@ export function useDecision(
     }
   };
   const needsAttention = action.warnings.length > 0;
-  const isChecked =
-    failure !== undefined &&
-    checkedFrom !== undefined &&
-    checkedFrom > failure.at;
+  const isChecked = isRechecked(failure, { request, checkedFrom });
   return {
     active,
     busy: action.busy,
