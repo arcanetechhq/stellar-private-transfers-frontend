@@ -59,6 +59,8 @@ export function payFailure(error: unknown): PayFailure {
   if (isOutcomeUnknown(error)) {
     return "noAnswer";
   }
+  // NOTE: The page shows a general text, so the console keeps the real reason.
+  console.error("Invoice payment failed:", error);
   const message = (
     error instanceof Error ? error.message : String(error)
   ).toLowerCase();
