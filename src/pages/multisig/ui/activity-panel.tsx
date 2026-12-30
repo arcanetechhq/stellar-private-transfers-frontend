@@ -4,6 +4,8 @@ import type { SharedAccountView } from "@arcanetech/privacy-sdk-stellar";
 import { openRequests } from "../lib/activity";
 import { EmptyActivity, type ActivityTab } from "./empty-activity";
 import { History } from "./history";
+import { useIsChecking } from "../model/use-is-checking";
+import { Spinner } from "./primitives";
 import { RequestEntry } from "./request-entry";
 
 export function FormerRequests({
@@ -24,6 +26,58 @@ export function FormerRequests({
   );
 }
 
+function CheckingActivity({ tab }: { tab: ActivityTab }): React.JSX.Element {
+  const { t: translate } = useTranslation("multisig");
+  return (
+    <p className="tre-empty" role="status">
+      <Spinner />
+      {translate(tab === "queue" ? "checkingQueue" : "checkingHistory")}
+    </p>
+  );
+}
+
+function Queue({
+  account,
+  hidden,
+}: {
+  account: SharedAccountView;
+  hidden: boolean;
+}): React.JSX.Element {
+  const queue = openRequests(account);
+  if (queue.length === 0) {
+    return <EmptyActivity tab="queue" />;
+  }
+  return (
+    <ul>
+      {queue.map((request) => (
+        <RequestEntry
+          key={request.id}
+          account={account}
+          request={request}
+          hidden={hidden}
+        />
+      ))}
+    </ul>
+  );
+}
+
+function Activity(properties: {
+  account: SharedAccountView;
+  hidden: boolean;
+  tab: ActivityTab;
+}): React.JSX.Element {
+  const { account, hidden, tab } = properties;
+  const isChecking = useIsChecking();
+  if (isChecking) {
+    return <CheckingActivity tab={tab} />;
+  }
+  return tab === "queue" ? (
+    <Queue account={account} hidden={hidden} />
+  ) : (
+    <History key={account.id} account={account} hidden={hidden} />
+  );
+}
+
 export function ActivityPanel(properties: {
   account: SharedAccountView;
   hidden: boolean;
@@ -32,7 +86,7 @@ export function ActivityPanel(properties: {
 }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
   const { account, hidden, tab, change } = properties;
-  const queue = openRequests(account);
+  const isChecking = useIsChecking();
   const isQueue = tab === "queue";
   return (
     <section className="tre-list ui-card">
@@ -45,7 +99,9 @@ export function ActivityPanel(properties: {
           }}
         >
           {translate("queue")}
-          <small>{queue.length}</small>
+          {isChecking ? undefined : (
+            <small>{openRequests(account).length}</small>
+          )}
         </button>
         <button
           type="button"
@@ -63,23 +119,7 @@ export function ActivityPanel(properties: {
         aria-label={translate(tab)}
         tabIndex={0}
       >
-        {isQueue && queue.length === 0 ? (
-          <EmptyActivity tab="queue" />
-        ) : undefined}
-        {isQueue ? (
-          <ul>
-            {queue.map((request) => (
-              <RequestEntry
-                key={request.id}
-                account={account}
-                request={request}
-                hidden={hidden}
-              />
-            ))}
-          </ul>
-        ) : (
-          <History key={account.id} account={account} hidden={hidden} />
-        )}
+        <Activity account={account} hidden={hidden} tab={tab} />
       </div>
     </section>
   );

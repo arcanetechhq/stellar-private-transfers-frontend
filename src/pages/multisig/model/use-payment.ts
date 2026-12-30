@@ -15,6 +15,7 @@ import {
   checkMoney,
   draftIssue,
   draftShortage,
+  shortageKey,
   type PaymentCheck,
   type PaymentDraft,
   type PaymentKind,
@@ -23,7 +24,12 @@ import { deadlineAfter, DEFAULT_TERM_DAYS } from "../lib/request-term";
 import { useAccountAssets, type AssetLabel } from "./use-account-assets";
 import { useAction } from "./use-action";
 import { usePeople } from "./use-people";
-import { NO_STROOPS } from "@/shared/lib/stellar/stroops";
+import { useSpendLimit } from "./use-spend-limit";
+import { unconfirmedKey } from "../lib/unconfirmed";
+import {
+  NO_STROOPS,
+  stroopsToAmountInputString,
+} from "@/shared/lib/stellar/stroops";
 
 export type PaymentReview = PaymentCheck & {
   amount: bigint;
@@ -153,12 +159,20 @@ export function usePayment(source: Source) {
       setReview(found.value);
     }
   };
-  const shortage = review ? undefined : draftShortage(draft, source.account);
+  const limit = useSpendLimit(source.account, {
+    asset: draft.asset,
+    kind: source.kind,
+  });
+  const shortage = review
+    ? undefined
+    : draftShortage(draft, { account: source.account, limit });
+  const failure = unconfirmedKey(action.errorKey, { step: "proposal" });
   return {
     draft,
     edit,
     review,
-    issue: issue ?? shortage ?? action.errorKey,
+    issue: shortageKey(issue ?? shortage, limit) ?? failure,
+    maximum: stroopsToAmountInputString(limit?.atOnce ?? NO_STROOPS),
     busy: checking || action.busy,
     startReview,
     propose: () => (review ? propose(draft, review) : undefined),

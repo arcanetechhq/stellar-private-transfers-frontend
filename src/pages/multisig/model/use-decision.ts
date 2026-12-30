@@ -4,7 +4,12 @@ import type {
   SharedAccountsService,
   SharedAccountView,
 } from "@arcanetech/privacy-sdk-stellar";
-import { isFundedNow, sendSharedRequest } from "@/features/shared-accounts";
+import {
+  isFundedNow,
+  sendSharedRequest,
+  useSharedAccounts,
+} from "@/features/shared-accounts";
+import { unconfirmedKey } from "../lib/unconfirmed";
 import { useAction } from "./use-action";
 
 export type DecisionKind =
@@ -33,11 +38,15 @@ async function isReadyToSend(
   );
 }
 
+type Failure = { kind: DecisionKind; at: number };
+
 export function useDecision(
   account: SharedAccountView,
   request: SharedAccountRequest,
 ) {
   const [active, setActive] = useState<DecisionKind>();
+  const [failure, setFailure] = useState<Failure>();
+  const { checkedFrom } = useSharedAccounts();
   const action = useAction();
   const target = { accountId: account.id, requestId: request.id };
 
@@ -46,11 +55,15 @@ export function useDecision(
     work: (service: SharedAccountsService) => Promise<unknown>,
   ) => {
     setActive(kind);
+    setFailure(undefined);
     const isDone = await action.run(async (service) => {
       await work(service);
       return true;
     });
     setActive(undefined);
+    if (!isDone) {
+      setFailure({ kind, at: Date.now() });
+    }
     return isDone === true;
   };
   const send = () =>
@@ -65,11 +78,21 @@ export function useDecision(
       await send();
     }
   };
+  const needsAttention = action.warnings.length > 0;
+  const isChecked =
+    failure !== undefined &&
+    checkedFrom !== undefined &&
+    checkedFrom > failure.at;
   return {
     active,
     busy: action.busy,
-    errorKey: action.errorKey,
-    needsAttention: action.warnings.length > 0,
+    failed: failure?.kind,
+    isLocked: failure !== undefined && !isChecked && !needsAttention,
+    errorKey: unconfirmedKey(action.errorKey, {
+      step: failure?.kind === "send" ? "submission" : "decision",
+      isChecked,
+    }),
+    needsAttention,
     approve,
     send,
     confirm: () =>
