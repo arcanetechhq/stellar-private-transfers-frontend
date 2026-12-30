@@ -29,10 +29,10 @@ export function useRegisterWalletPrivateAddress() {
     setErrorMessage("");
   }, []);
 
-  const register = useCallback(async (): Promise<boolean> => {
+  const registerOrThrow = useCallback(async (): Promise<void> => {
     const trimmedPublicKey = publicKey?.trim();
     if (!trimmedPublicKey) {
-      return false;
+      throw new Error("Wallet not connected");
     }
     setHasError(false);
     setErrorMessage("");
@@ -50,18 +50,27 @@ export function useRegisterWalletPrivateAddress() {
       });
       await refreshRegistryStatus();
       setStatus("success");
-      return true;
     } catch (error: unknown) {
       logRegisterPrivateAddressError(error);
       setStatus("error");
       setHasError(true);
       setErrorMessage(formatRegisterPrivateAddressError(error));
-      return false;
+      throw error;
     }
   }, [publicKey, ensureWalletPrivateAddress, ensureWalletScalar, refreshRegistryStatus]);
 
+  const register = useCallback(async (): Promise<boolean> => {
+    try {
+      await registerOrThrow();
+      return true;
+    } catch {
+      return false;
+    }
+  }, [registerOrThrow]);
+
   return {
     register,
+    registerOrThrow,
     reset,
     status,
     hasError,

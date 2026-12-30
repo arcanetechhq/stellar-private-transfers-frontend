@@ -47,7 +47,7 @@
   "changeWallet": "Change Wallet",
   "changeWalletUnchanged": "Same Freighter account is already connected.",
   "changeWalletFailed": "Could not sync Freighter account. Try again.",
-  "walletAccountMismatch": "Switch to the registered wallet address to continue.",
+  "walletAccountMismatch": "Freighter signed with a different account. Select the connected account in Freighter and try again.",
   "disconnect": "Disconnect",
   "connected": "Connected",
   "notifications": "Notifications",

@@ -17,7 +17,7 @@ type RunWalletOnboardingFlowParameters = {
   dispatch: AppDispatch;
   getState: Store<RootState>["getState"];
   publicKey: string;
-  registerPrivateAddress: () => Promise<boolean>;
+  registerPrivateAddress: () => Promise<void>;
   onStep: (step: WalletOnboardingFlowStep) => void;
 };
 
