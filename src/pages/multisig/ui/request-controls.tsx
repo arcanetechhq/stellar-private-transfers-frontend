@@ -22,7 +22,7 @@ import type { RequestProperties } from "./request-properties";
 import { StatusLine } from "./status-line";
 
 const ICON_SIZE = 17;
-const CROSS_ICON_SIZE = 16;
+const SMALL_ICON_SIZE = 16;
 
 const ICONS = {
   approve: Check,
@@ -45,9 +45,10 @@ function DecisionButton(properties: {
   decision: Decision;
   run: () => unknown;
   disabled?: boolean;
+  isSmall: boolean;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
-  const { kind, decision, run, disabled } = properties;
+  const { kind, decision, run, disabled, isSmall } = properties;
   const isNegative = kind === "decline" || kind === "cancel";
   const Icon = ICONS[kind];
   return (
@@ -61,7 +62,7 @@ function DecisionButton(properties: {
         <Spinner />
       ) : (
         <Icon
-          size={isNegative ? CROSS_ICON_SIZE : ICON_SIZE}
+          size={isNegative || isSmall ? SMALL_ICON_SIZE : ICON_SIZE}
           aria-hidden="true"
         />
       )}
@@ -146,6 +147,7 @@ function Buttons({
               kind === "approve" ? decision.approve(checked) : decision[kind]()
             }
             disabled={isStopped(kind)}
+            isSmall={request.kind === "team-change"}
           />
         ))}
       </div>

@@ -54,6 +54,10 @@ function VoteList({ account, request }: RequestProperties): React.JSX.Element {
     }
     return isPayment && vote === "none" ? "didNotVote" : VOTE_TEXT[vote];
   };
+  const markOf = (address: string) => {
+    const vote = voteOf({ request }, address);
+    return vote === "none" && !isPayment ? "waiting" : vote;
+  };
   const voters = votersOf(account, request);
   return (
     <ol
@@ -67,9 +71,7 @@ function VoteList({ account, request }: RequestProperties): React.JSX.Element {
           index={index}
           people={people}
         >
-          <Vote state={voteOf({ request }, address)}>
-            {translate(textOf(address))}
-          </Vote>
+          <Vote state={markOf(address)}>{translate(textOf(address))}</Vote>
         </RosterItem>
       ))}
     </ol>
