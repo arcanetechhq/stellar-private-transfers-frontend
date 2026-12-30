@@ -23,6 +23,7 @@
     "noAnswer": "There was no answer about this payment. If the invoice is still open, you can pay it again.",
     "notBuilt": "The payment was not built. Try again.",
     "tooManyAttempts": "Too many attempts. Try again later.",
+    "reservationExpired": "Preparing the payment took too long. Try again.",
     "unavailable": "This invoice cannot be paid right now. Someone else may be paying it.",
     "walletRejected": "Your wallet rejected the payment. Try again."
   },

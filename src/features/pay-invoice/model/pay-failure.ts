@@ -7,6 +7,7 @@ export type PayFailure =
   | "networkRejected"
   | "noAnswer"
   | "notBuilt"
+  | "reservationExpired"
   | "tooManyAttempts"
   | "unavailable"
   | "walletRejected";
@@ -35,6 +36,9 @@ const NETWORK_MESSAGES = ["network", "horizon", "timeout", "failed to fetch"];
 function serverRefusal(error: InvoiceRequestError): PayFailure {
   if (error.reason === "fee_changed") {
     return "feeChanged";
+  }
+  if (error.reason === "reservation_expired") {
+    return "reservationExpired";
   }
   if (error.status === HTTP_TOO_MANY_REQUESTS) {
     return "tooManyAttempts";

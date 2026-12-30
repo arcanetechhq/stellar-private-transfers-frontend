@@ -13,6 +13,10 @@ describe("payFailure", () => {
     [new InvoiceRequestError(HTTP_CONFLICT, "unavailable"), "unavailable"],
     [new InvoiceRequestError(HTTP_GONE, NO_REASON), "unavailable"],
     [
+      new InvoiceRequestError(HTTP_CONFLICT, "reservation_expired"),
+      "reservationExpired",
+    ],
+    [
       new InvoiceRequestError(HTTP_TOO_MANY_REQUESTS, "too_many_attempts"),
       "tooManyAttempts",
     ],
