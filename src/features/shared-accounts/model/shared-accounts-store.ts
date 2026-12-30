@@ -19,6 +19,7 @@ export type SharedAccountsState = {
   status: "locked" | "loading" | "ready" | "failed";
   accounts: readonly SharedAccountView[];
   syncedAt: number | undefined;
+  checkedFrom: number | undefined;
   isFirstLook: boolean;
   behind: readonly string[];
   isExchangeReachable: boolean;
@@ -33,6 +34,7 @@ const LOCKED: SharedAccountsState = {
   status: "locked",
   accounts: [],
   syncedAt: undefined,
+  checkedFrom: undefined,
   isFirstLook: true,
   behind: [],
   isExchangeReachable: true,
@@ -122,12 +124,14 @@ async function loadFrom(
   try {
     const service = await current;
     const before = state.accounts;
+    const checkedFrom = Date.now();
     const accounts = await service.sync();
     if (connection === current) {
       update({
         accounts,
         status: "ready",
         syncedAt: Date.now(),
+        checkedFrom,
         isFirstLook: false,
         behind: accounts
           .filter(({ isUpToDate }) => !isUpToDate)

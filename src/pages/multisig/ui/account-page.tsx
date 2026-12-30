@@ -16,7 +16,7 @@ import { ClosedNotice } from "./closed-account";
 import { AccountSelect } from "./account-select";
 import { ActivityPanel } from "./activity-panel";
 import { Invitations } from "./invitation";
-import { BalanceTable } from "./asset-table";
+import { BalanceTable, LoadingTable } from "./asset-table";
 import { BalancePanel } from "./balances";
 import { ExchangeNotice } from "./pass-on";
 import { ActionButton, Issue, Notice, Spinner } from "./primitives";
@@ -194,6 +194,7 @@ function Dashboard({
   const { hidden, toggle } = useHiddenAmounts();
   const tab = parameters.get("tab") === "history" ? "history" : "queue";
   const { accounts } = useSharedAccounts();
+  const isChecking = useIsChecking();
   useEffect(() => {
     rememberAccount(account.id);
   }, [account.id]);
@@ -216,7 +217,11 @@ function Dashboard({
             });
           }}
         />
-        <BalanceTable account={account} hidden={hidden} />
+        {isChecking ? (
+          <LoadingTable />
+        ) : (
+          <BalanceTable account={account} hidden={hidden} />
+        )}
       </div>
     </>
   );

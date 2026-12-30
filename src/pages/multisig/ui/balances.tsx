@@ -13,6 +13,7 @@ import {
   BalanceVisibilityButton,
 } from "@/shared/ui/balance-card";
 import { Orbit } from "@/shared/ui/orbit";
+import { Skeleton } from "@/shared/ui/skeleton";
 import { HIDDEN_AMOUNT } from "../lib/format";
 import { dollarPortfolio } from "../lib/portfolio";
 import { useAssetRows } from "../model/use-asset-rows";
@@ -55,6 +56,75 @@ function QuickActions({
   );
 }
 
+function Actions({
+  account,
+  isChecking,
+}: {
+  account: SharedAccountView;
+  isChecking: boolean;
+}): React.JSX.Element | undefined {
+  if (account.isClosed) {
+    return (
+      <div className="tre-quick">
+        <ExitLink account={account} />
+      </div>
+    );
+  }
+  return isChecking ? undefined : <QuickActions account={account} />;
+}
+
+function Total({
+  value,
+  hidden,
+}: {
+  value: string;
+  hidden: boolean;
+}): React.JSX.Element {
+  return (
+    <h2
+      className="balance-card__amount"
+      style={amountWidth(hidden ? "" : value)}
+    >
+      {hidden ? (
+        HIDDEN_AMOUNT
+      ) : (
+        <>
+          $<BalanceAmount value={value} />
+        </>
+      )}
+    </h2>
+  );
+}
+
+function BalanceLabel(properties: {
+  hidden: boolean;
+  toggle: () => void;
+  isChecking: boolean;
+}): React.JSX.Element {
+  const { t: translate } = useTranslation("multisig");
+  const { hidden, toggle, isChecking } = properties;
+  return (
+    <div className="tre-row tre-balance-label">
+      <span>{translate("portfolio")}</span>
+      {isChecking ? undefined : (
+        <span className="tre-fiat">{translate("est")}</span>
+      )}
+      <BalanceVisibilityButton
+        hidden={hidden}
+        toggle={toggle}
+        label={translate(hidden ? "showAmounts" : "hideAmounts")}
+      />
+      <ActionButton
+        className="tre-icon"
+        aria-label={translate("refresh")}
+        title={translate("refresh")}
+        run={refreshSharedAccounts}
+        icon={<RefreshCw size={REFRESH_ICON_SIZE} />}
+      />
+    </div>
+  );
+}
+
 export function BalancePanel(properties: {
   account: SharedAccountView;
   hidden: boolean;
@@ -70,47 +140,23 @@ export function BalancePanel(properties: {
   });
   const show = (value: string) => (hidden ? HIDDEN_AMOUNT : `$${value}`);
   return (
-    <section className="tre-balance ui-card" data-verified="true">
+    <section
+      className="tre-balance ui-card"
+      data-checking={isChecking || undefined}
+      data-verified={!isChecking || undefined}
+    >
       <Orbit />
       <div className="balance-card__summary">
-        <div className="tre-row tre-balance-label">
-          <span>{translate("portfolio")}</span>
-          <span className="tre-fiat">{translate("est")}</span>
-          <BalanceVisibilityButton
-            hidden={hidden}
-            toggle={toggle}
-            label={translate(hidden ? "showAmounts" : "hideAmounts")}
-          />
-          <ActionButton
-            className="tre-icon"
-            aria-label={translate("refresh")}
-            title={translate("refresh")}
-            run={refreshSharedAccounts}
-            icon={<RefreshCw size={REFRESH_ICON_SIZE} />}
-          />
-        </div>
+        <BalanceLabel hidden={hidden} toggle={toggle} isChecking={isChecking} />
         <div className="balance-card__amount-row">
-          <h2
-            className="balance-card__amount"
-            style={amountWidth(hidden ? "" : values.total)}
-          >
-            {hidden ? (
-              HIDDEN_AMOUNT
-            ) : (
-              <>
-                $<BalanceAmount value={values.total} />
-              </>
-            )}
-          </h2>
+          {isChecking ? (
+            <Skeleton className="groups-loading-total" aria-hidden="true" />
+          ) : (
+            <Total value={values.total} hidden={hidden} />
+          )}
         </div>
       </div>
-      {account.isClosed ? (
-        <div className="tre-quick">
-          <ExitLink account={account} />
-        </div>
-      ) : (
-        <QuickActions account={account} />
-      )}
+      <Actions account={account} isChecking={isChecking} />
       {isChecking ? (
         <BalanceCheck />
       ) : (

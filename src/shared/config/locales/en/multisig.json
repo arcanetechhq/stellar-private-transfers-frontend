@@ -249,6 +249,7 @@
   "recipientMissing": "This address doesn’t exist on Stellar yet. Create and fund it first.",
   "recipientNoTrustline": "This address can’t receive this asset. Its owner must add a trustline first.",
   "recipientIsIssuer": "This is the issuer of the asset. Money sent there is destroyed.",
+  "aboveLimit": "Enter up to {{maximum}} {{asset}} to cover the fee.",
   "notEnough": "The balance doesn’t cover the amount and the fee.",
   "requestNotEnough": "The balance doesn’t cover this request. It can’t be executed until the account is funded.",
   "notEnoughWithOthers": "The balance doesn’t cover this and all other open requests. Those executed first will go through.",
@@ -258,6 +259,19 @@
   "requestMissing": "We couldn’t verify the latest transfer details. Open the transfer from the queue to review it again.",
   "requestLoading": "Checking transfer details…",
   "openQueue": "Open queue",
+  "backToQueue": "Back to queue",
+  "viewHistory": "View history",
+  "checkingQueue": "Checking the queue…",
+  "checkingHistory": "Checking transfer history…",
+  "unconfirmed": {
+    "decision": "Decision unconfirmed. Check the queue before trying again.",
+    "submission": "Submission unconfirmed. Check the queue before taking further action.",
+    "proposal": "No confirmation received. Check the queue before starting another proposal."
+  },
+  "notRecorded": {
+    "decision": "Your decision wasn’t recorded. You can try again.",
+    "submission": "This request hasn’t been executed yet. You can try again."
+  },
   "approvals": "Approvals",
   "approved": "Approved",
   "rejected": "Rejected",
@@ -305,7 +319,7 @@
     "waitConfirm": "Waiting for all members of the new team to confirm. Approvals start after that.",
     "send": "Approvals are complete. Any member can execute this request. Only its author can still cancel it.",
     "sending": "{{name}} is sending this request now. It can’t be rejected or cancelled any more.",
-    "sendingMe": "You are sending this request. It can’t be rejected or cancelled any more.",
+    "sendingMe": "You started sending this request, so it can’t be rejected or cancelled now. If it doesn’t go through, you can execute it again here in a few minutes.",
     "notFunded": "Approvals are complete. Any member can execute this request once the balance allows it. Only its author can still cancel it.",
     "willApprove": "You approved it when you signed the proposal. Your approval is added by itself after every member of the new team confirms: keep Arcane open or come back later.",
     "former": "You are not in this account any more, so later answers to this request aren’t shown here.",

@@ -5,7 +5,9 @@ import {
   type AssetMoney,
   type MoneyIssue,
 } from "@/features/shared-accounts";
+import { NO_STROOPS } from "@/shared/lib/stellar/stroops";
 import { amountOf } from "./payment-amount";
+import type { SpendLimit } from "./spend-limit";
 import { isAccountAddress } from "./team-rules";
 
 export type PaymentKind = "payment" | "withdrawal";
@@ -38,12 +40,21 @@ export function draftIssue(
 
 export function draftShortage(
   { asset, amount }: PaymentDraft,
-  account: SharedAccountView,
+  source: { account: SharedAccountView; limit: SpendLimit | undefined },
 ): "notEnough" | undefined {
   const value = amountOf(amount);
+  const { total } = assetMoney(source.account, { asset });
   const isShort =
-    value !== undefined && value > assetMoney(account, { asset }).total;
+    value !== undefined && value > (source.limit?.overall ?? total);
   return isShort ? "notEnough" : undefined;
+}
+
+export function shortageKey(
+  issue: string | undefined,
+  limit: SpendLimit | undefined,
+): string | undefined {
+  const isKnown = limit !== undefined && limit.atOnce > NO_STROOPS;
+  return issue === "notEnough" && isKnown ? "aboveLimit" : issue;
 }
 
 export type PaymentCheck = {

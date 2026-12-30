@@ -14,6 +14,7 @@ import {
 } from "../model/use-payment";
 import { useWalletHint } from "../model/use-wallet-hint";
 import { AccountScreen } from "./account-screen";
+import { useAccountAssets } from "../model/use-account-assets";
 import { PaymentFields } from "./payment-fields";
 import { PaymentPreview, PaymentTerms } from "./payment-preview";
 import { PaymentWarnings, SplitMoney } from "./payment-warnings";
@@ -53,7 +54,7 @@ function SignControls({ state }: { state: PaymentState }): React.JSX.Element {
         <button
           type="button"
           className="tre-primary"
-          disabled={busy || isBlocked(review)}
+          disabled={busy || isBlocked(review) || state.issue !== undefined}
           onClick={state.propose}
         >
           {busy ? <Spinner /> : <Wallet size={ICON_SIZE} />}
@@ -66,17 +67,19 @@ function SignControls({ state }: { state: PaymentState }): React.JSX.Element {
 
 function DraftControls({ state }: { state: PaymentState }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
-  const { busy, issue } = state;
+  const { busy, issue, maximum, draft } = state;
+  const { ticker } = useAccountAssets().describe(draft.asset);
+  const isShort = issue === "notEnough" || issue === "aboveLimit";
   return (
     <>
-      <StatusLine id="gt-message" issue={issue}>
+      <StatusLine
+        id="gt-message"
+        issue={issue}
+        values={{ maximum, asset: ticker }}
+      >
         {translate(busy ? "checkingQuote" : "draftHint")}
       </StatusLine>
-      <button
-        className="tre-primary"
-        type="submit"
-        disabled={busy || issue === "notEnough"}
-      >
+      <button className="tre-primary" type="submit" disabled={busy || isShort}>
         {translate("reviewProposal")}
         {busy ? <Spinner /> : <ArrowRight size={ICON_SIZE} />}
       </button>
@@ -153,7 +156,11 @@ function PaymentForm(properties: {
       <ApprovalPolicy account={account} review={review} />
       <PaymentWarnings review={review} />
       {review?.issue === "mergeFirst" ? (
-        <SplitMoney busy={state.busy} merge={state.merge} />
+        <SplitMoney
+          busy={state.busy}
+          disabled={state.issue !== undefined}
+          merge={state.merge}
+        />
       ) : undefined}
       {review ? (
         <SignControls state={state} />

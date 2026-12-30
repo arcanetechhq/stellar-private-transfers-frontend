@@ -31,17 +31,18 @@ export function PaymentWarnings({
 
 export function SplitMoney(properties: {
   busy: boolean;
+  disabled?: boolean;
   merge: () => Promise<void>;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("multisig");
-  const { busy, merge } = properties;
+  const { busy, disabled, merge } = properties;
   return (
     <Notice>
       <p>{translate("mergeFirst")}</p>
       <button
         type="button"
         className="tre-secondary"
-        disabled={busy}
+        disabled={busy || disabled}
         onClick={merge}
       >
         {busy ? <Spinner /> : <Combine size={ICON_SIZE} aria-hidden="true" />}
