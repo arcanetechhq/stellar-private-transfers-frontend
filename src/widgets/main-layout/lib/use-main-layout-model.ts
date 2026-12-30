@@ -5,6 +5,7 @@ import {
   ArrowLeftRight,
   Bolt,
   Home,
+  Link2,
   LogIn,
   UserCircleIcon,
 } from "lucide-react";
@@ -40,6 +41,11 @@ export function useMainLayoutModel() {
         name: translate("navigation:transactions"),
         icon: ArrowLeftRight,
         href: "/transactions",
+      },
+      {
+        name: translate("navigation:paymentLinks"),
+        icon: Link2,
+        href: "/payment-links",
       },
       {
         name: translate("navigation:contacts"),

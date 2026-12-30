@@ -139,14 +139,25 @@
 }
 
 .balance-card__actions[data-count='4'] {
-  grid-template-columns: repeat(3, minmax(110px, 1fr)) 40px;
-  width: min(455px, 100%);
+  grid-template-columns: repeat(4, minmax(114px, 1fr));
+  width: min(514px, 100%);
 }
 
-.balance-card__more-button {
-  width: 40px;
-  min-width: 40px;
-  padding: 0;
+.balance-card__actions[data-count='4'] .balance-card__action-button {
+  padding-inline: var(--space-2);
+  min-height: 32px;
+}
+
+@media (max-width: 960px) {
+  .balance-card__actions[data-count='4'] {
+    width: 100%;
+  }
+}
+
+@media (max-width: 660px) {
+  .balance-card__actions[data-count='4'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .balance-card__actions[data-count='1'] {
