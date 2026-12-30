@@ -1,30 +1,32 @@
-import { PRIVATE_NOTE_KIND } from "@/shared/lib/payment-link/payment-link-api";
+import {
+  createEscrowTransferLink,
+  createPrivateTransferLink,
+  type EscrowTransferNote,
+} from "@/shared/lib/payment-link/create-transfer-link";
 import type { OutgoingRecordStore } from "@/shared/lib/payment-link/outgoing-record";
 import type { SealedPrivateNote } from "@/shared/lib/payment-link/sealed-private-note";
 import {
-  paymentAppOrigin,
-  paymentLinkToPassOn,
-  paymentLinkTransferFields,
-} from "@/shared/lib/payment-link/payment-app-origin";
-import type { RecipientRegistryStatus } from "@/shared/lib/transfer/recipient-registry-status";
+  isRecipientRegistryReadyToSend,
+  type RecipientRegistryStatus,
+} from "@/shared/lib/transfer/recipient-registry-status";
 
 export {
   paymentAppOrigin,
   paymentLinkToPassOn,
-  paymentLinkTransferFields,
-};
-
-
+} from "@/shared/lib/payment-link/payment-app-origin";
 
 export type PaymentLinkTransferResult = {
   txId: string;
   paymentLink?: string;
+  retryPaymentLink?: () => Promise<string>;
 };
 
-export type EscrowPaymentLinkNote = {
-  accountAddress: string;
-  nonce: string;
-  transactionId: string;
+export type EscrowPaymentLinkNote = EscrowTransferNote;
+
+type SubmittedTransfer = {
+  txId: string;
+  escrowNonce?: string;
+  nullifier?: string;
 };
 
 type SubmitBesidePaymentLinkInput = {
@@ -35,11 +37,7 @@ type SubmitBesidePaymentLinkInput = {
   amount?: string;
   asset?: string;
   outgoingRecords?: OutgoingRecordStore;
-  submitTransfer: () => Promise<{
-    txId: string;
-    escrowNonce?: string;
-    nullifier?: string;
-  }>;
+  submitTransfer: () => Promise<SubmittedTransfer>;
   readSealedPrivateNote: () => Promise<SealedPrivateNote>;
   createPaymentLink: (
     note: SealedPrivateNote & { accountAddress: string },
@@ -49,82 +47,34 @@ type SubmitBesidePaymentLinkInput = {
   ) => Promise<{ linkId: string }>;
 };
 
-async function createEscrowLinkAfterSubmit(
-  input: SubmitBesidePaymentLinkInput,
-  submitted: { txId: string; escrowNonce?: string },
-): Promise<PaymentLinkTransferResult> {
-  const nonce = submitted.escrowNonce?.trim() ?? "";
-  if (!nonce || !input.createEscrowPaymentLink) {
-    throw new Error("The payment link was not created.");
-  }
-  const created = await input.createEscrowPaymentLink({
-    accountAddress: input.accountAddress,
-    nonce,
-    transactionId: submitted.txId,
-  });
-  return {
-    txId: submitted.txId,
-    paymentLink: paymentLinkToPassOn({
-      origin: input.appOrigin,
-      linkId: created.linkId,
-    }),
-  };
-}
-
-function rememberCreatedOutgoingRecord(input: {
-  store: OutgoingRecordStore | undefined;
-  linkId: string;
-  accountAddress: string;
-  amount: string | undefined;
-  asset: string | undefined;
-  nullifier: string | undefined;
-}): void {
-  if (!input.store || !input.amount || !input.asset || !input.nullifier) {
-    return;
-  }
-  input.store.remember({
-    linkId: input.linkId,
-    accountAddress: input.accountAddress,
-    amount: input.amount,
-    asset: input.asset,
-    noteKind: PRIVATE_NOTE_KIND,
-    nullifier: input.nullifier,
-  });
-}
-
+// NOTE: Once the transfer is submitted the money is gone. A failed link must not look like a failed transfer, or the sender pays twice. The server returns the same link for the same note, so creating it again is safe.
 export async function submitTransferBesidePaymentLink(
   input: SubmitBesidePaymentLinkInput,
 ): Promise<PaymentLinkTransferResult> {
   const submitted = await input.submitTransfer();
-  if (!input.linkGeneration) {
-    return { txId: submitted.txId };
+  const { txId } = submitted;
+  if (
+    !input.linkGeneration ||
+    !isRecipientRegistryReadyToSend(input.registryStatus)
+  ) {
+    return { txId };
   }
-  if (input.registryStatus === "unregistered") {
-    return createEscrowLinkAfterSubmit(input, submitted);
+  const createLink = () =>
+    input.registryStatus === "unregistered"
+      ? createEscrowTransferLink({
+          accountAddress: input.accountAddress,
+          appOrigin: input.appOrigin,
+          txId,
+          escrowNonce: submitted.escrowNonce,
+          createEscrowPaymentLink: input.createEscrowPaymentLink,
+        })
+      : createPrivateTransferLink({ ...input, ...submitted });
+  try {
+    return { txId, paymentLink: await createLink() };
+  } catch (error: unknown) {
+    console.error("Payment link was not created:", error);
+    return { txId, retryPaymentLink: createLink };
   }
-  if (input.registryStatus !== "registered") {
-    return { txId: submitted.txId };
-  }
-  const sealed = await input.readSealedPrivateNote();
-  const created = await input.createPaymentLink({
-    accountAddress: input.accountAddress,
-    ...sealed,
-  });
-  rememberCreatedOutgoingRecord({
-    store: input.outgoingRecords,
-    linkId: created.linkId,
-    accountAddress: input.accountAddress,
-    amount: input.amount,
-    asset: input.asset,
-    nullifier: submitted.nullifier,
-  });
-  return {
-    txId: submitted.txId,
-    paymentLink: paymentLinkToPassOn({
-      origin: input.appOrigin,
-      linkId: created.linkId,
-    }),
-  };
 }
 
-export {type SealedPrivateNote} from "@/shared/lib/payment-link/sealed-private-note";
+export { type SealedPrivateNote } from "@/shared/lib/payment-link/sealed-private-note";

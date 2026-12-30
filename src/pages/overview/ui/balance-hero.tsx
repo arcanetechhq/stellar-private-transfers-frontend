@@ -9,9 +9,9 @@ import {
   EyeOff,
   ArrowDownIcon,
   ArrowUpRight,
+  Link2,
 } from "lucide-react";
 import { useWalletPrivateAddress } from "@/features/register-private-address";
-import { OverviewMoreActions } from "./overview-more-actions";
 
 type ActionButtonVariant = "primary" | "outline";
 
@@ -121,6 +121,7 @@ function BalanceHeroActions(properties: {
   openRegistryRegistrationModal: () => void;
   depositLabel: string;
   sendLabel: string;
+  requestLabel: string;
   withdrawLabel: string;
 }): React.JSX.Element {
   if (!properties.actionsEnabled) {
@@ -152,13 +153,19 @@ function BalanceHeroActions(properties: {
         testId="open-transfer"
       />
       <ActionButton
+        to="/payment-links"
+        label={properties.requestLabel}
+        icon={Link2}
+        variant="outline"
+        testId="open-payment-links"
+      />
+      <ActionButton
         to="/withdraw"
         label={properties.withdrawLabel}
         icon={ArrowUpFromLine}
         variant="outline"
         testId="open-withdraw"
       />
-      <OverviewMoreActions />
     </div>
   );
 }
@@ -215,6 +222,7 @@ export function BalanceHero(properties: BalanceHeroProperties) {
         openRegistryRegistrationModal={openRegistryRegistrationModal}
         depositLabel={translateOverview("deposit")}
         sendLabel={translateOverview("privateSend")}
+        requestLabel={translateOverview("request")}
         withdrawLabel={translateOverview("withdraw")}
       />
     </section>

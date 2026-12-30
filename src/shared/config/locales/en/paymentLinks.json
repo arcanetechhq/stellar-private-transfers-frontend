@@ -1,4 +1,8 @@
 {
+  "depositToPay": "Deposit {{asset}} to continue",
+  "backToInvoice": "Return to payment",
+  "privateNeeded": "Paying from the private balance needs {{amount}} {{asset}}: the amount and a 1% reserve. What is not spent stays yours.",
+  "ownInvoice": "This is your invoice. Send the link to the payer.",
   "title": "New payment link",
   "amount": "Amount",
   "amountHint": "0.00",
@@ -14,9 +18,28 @@
     "30": "30 days"
   },
   "expiry": "Expires",
+  "paidAt": "Paid",
   "noExpiry": "No expiry",
+  "yourPayment": "View your payment",
   "expiredTitle": "Invoice expired",
   "expiredNotice": "This invoice has expired. Ask the merchant for a new one.",
+  "cancelled": {
+    "title": "Invoice cancelled",
+    "notice": "This invoice can't be paid any more. If you still need to pay, ask the merchant for a new one."
+  },
+  "cancel": {
+    "action": "Cancel invoice",
+    "keep": "Keep invoice",
+    "title": "Cancel this invoice?",
+    "notice": "Nobody will be able to pay it, and you can't undo this. A payment from a public balance may already be on its way without showing here, so check your balance first.",
+    "beingPaid": "Someone is paying this invoice, so it can't be cancelled now.",
+    "notSigned": "Your wallet didn't sign the request. The invoice is still open.",
+    "failed": "Couldn't cancel the invoice. Try again."
+  },
+  "locked": {
+    "title": "This link is not complete",
+    "notice": "The details of this invoice are encrypted, and the end of the link opens them. Ask the merchant for the full link and copy all of it."
+  },
   "network": "Network",
   "testnet": "Stellar Testnet",
   "mainnet": "Stellar Mainnet",
@@ -36,18 +59,19 @@
   "copy": "Copy link",
   "copied": "Link copied",
   "share": "Share link",
-  "shareAction": "Share",
-  "shareReceipt": "Share your receipt",
   "download": "Save QR code",
   "downloadReceipt": "Download receipt",
   "verifyReceipt": "Verify receipt",
-  "receiptIntro": "Choose a receipt JSON file. This page checks the file on this device.",
+  "receiptIntro": "Choose a receipt JSON file. The server checks its signature and payment. The description stays in this browser.",
   "chooseReceipt": "Choose receipt file",
   "anotherReceipt": "Choose another receipt",
   "receiptChecking": "Checking receipt…",
   "receiptLimit": "JSON file, up to 32 KiB.",
   "receiptInvalid": "This receipt could not be verified.",
   "receiptTooLarge": "This receipt file is too large.",
+  "receiptOtherInvoice": "This receipt is for another invoice.",
+  "receiptUnchecked": "Couldn't check the receipt. Try again.",
+  "receiptNotYours": "Only the payer and the merchant can download this receipt.",
   "receiptSaveError": "Couldn't save the receipt. Try again.",
   "qrFailed": "Couldn't save the QR code. Try again or copy the link.",
   "copyHelp": "Select and copy the link below.",
@@ -60,9 +84,40 @@
   "loading": "Loading…",
   "checkoutTitle": "Checkout",
   "receipt": "Payment successful",
-  "invoicePaid": "Invoice paid",
-  "paidNotice": "This invoice has been paid.",
-  "reference": "Reference",
+  "paymentConfirmed": {
+    "title": "Invoice paid",
+    "notice": "Stellar confirmed the payment of this invoice."
+  },
+  "paymentSent": {
+    "title": "Sent, awaiting confirmation",
+    "notice": "Your payment was sent. This page can't confirm it yet, so don't pay again. Ask the merchant to check their balance."
+  },
+  "paymentUnsettled": {
+    "title": "Payment not confirmed yet",
+    "waiting": "Your payment was submitted and may still go through. Don't pay again. This page will show the result.",
+    "unknown": "Your payment may have gone through, but this page can't find out. Check your balance and wallet history. If the money is still there, you can pay again.",
+    "unknownClosed": "Your payment may have gone through, but this page can't find out. Check your balance and wallet history. This invoice can't be paid any more.",
+    "payAgain": "The money is still there, pay again"
+  },
+  "submitting": {
+    "title": "Payment sent",
+    "notice": "Waiting for Stellar to confirm it. You can close this page."
+  },
+  "reserved": {
+    "title": "This invoice is being paid",
+    "notice": "Someone started a payment. If they stop, the invoice opens again in a few minutes."
+  },
+  "unconfirmed": {
+    "title": "No automatic confirmation",
+    "notice": "This payment will show as sent, not as paid. The merchant has to check it."
+  },
+  "transaction": "Transaction",
+  "collectLinkHint": "Send this link to the merchant. They need it to collect the money.",
+  "collectLinkFailed": "The payment was sent, but the link for the merchant was not created.",
+  "paymentFile": {
+    "title": "Receipt is genuine",
+    "compare": "Check that this is the address you expected to be paid."
+  },
   "missing": "Payment link unavailable",
   "missingHint": "Check the link with the merchant. If you already paid, don't send another payment.",
   "paymentLink": "Payment link",
@@ -74,10 +129,11 @@
   "yourWallet": "Your wallet",
   "connectToCreate": "Connect an account to create a link.",
   "connectToPay": "Connect an account to continue",
-  "invoiceSharing": "When someone pays, Arcane receives the invoice, including the amount and description. Leave out sensitive information.",
-  "addressReveal": "Address reveal",
+  "invoiceSharing": "The amount and the description are encrypted. Only the link and your wallet open them. Arcane learns the amount when someone starts to pay, and never the description.",
+  "addressReveal": "Show me the payer’s address",
   "source": "Source",
   "fee": "Fee",
+  "total": "You pay in total",
   "privateBalance": "Private balance",
   "publicBalance": "Public balance",
   "pay": "Pay",
@@ -85,5 +141,44 @@
   "reviewTitle": "Review payment",
   "recipientGets": "Recipient gets",
   "recipient": "Pay to",
-  "unknownInvoice": "Payment link unavailable"
+  "unknownInvoice": "Payment link unavailable",
+  "history": {
+    "title": "Payment history",
+    "unlockHint": "Sign twice to open your history in this tab for up to an hour. Each new link takes one more signature.",
+    "unlock": "View history",
+    "unlockError": "Wallet verification failed. Please check the selected account.",
+    "clockSkew": "Your device clock is off by more than 5 minutes. Set the date and time automatically, then try again.",
+    "walletHint": "Connect your wallet to see your links, manage requests and save receipts.",
+    "loadFailed": "Couldn’t refresh payment history. Any links shown may be out of date.",
+    "search": "Search links",
+    "searchLabel": "Search by description, amount or reference",
+    "clear": "Clear filters",
+    "statusLabel": "Status",
+    "created": "Created",
+    "view": "View details",
+    "showDetails": "Details for {{name}}",
+    "lockedName": "Details are locked",
+    "empty": "Your payment links will appear here.",
+    "noResults": "No links match your search.",
+    "showMore": "Show more",
+    "confirmed": "Payment received",
+    "reference": "Reference",
+    "paidOn": "Paid on",
+    "waiting": "Arcane checks the transfer on Stellar automatically. You can return to this tab later.",
+    "status": {
+      "all": "All statuses",
+      "free": "Active",
+      "reserved": "Processing",
+      "submitting": "Verifying",
+      "paid": "Paid",
+      "expired": "Expired",
+      "cancelled": "Cancelled"
+    }
+  },
+  "reference": "Reference",
+  "receiptLocal": "Check that a receipt file is genuine.",
+  "amountSubmitted": "Amount submitted",
+  "newPayment": "{{amount}} received for {{name}}",
+  "paymentSharing": "Arcane learns the amount when you pay, and never the description.",
+  "addressRevealFrozen": "Payer’s address is shown to the recipient"
 }

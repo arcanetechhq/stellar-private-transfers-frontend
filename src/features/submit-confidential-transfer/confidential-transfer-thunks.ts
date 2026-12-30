@@ -3,7 +3,15 @@ import type { AppDispatch, RootState } from "@/store";
 import { selectCoinItems } from "@/entities/coin";
 import { selectWalletPublicKey } from "@/entities/wallet";
 import { mapPrivacySdkError } from "@/shared/lib/privacy-sdk/map-privacy-sdk-errors.js";
+import {
+  isOutcomeUnknown,
+  OUTCOME_UNKNOWN,
+} from "@/shared/lib/protocol-relay";
 import { getDefaultStellarNetworkConfig } from "@/shared/stellar/stellar-network-environment";
+import type {
+  CheckedSubmission,
+  StartedSubmission,
+} from "./lib/confidential-transfer-mutation-types";
 import { runConfidentialTransferMutation } from "./lib/run-confidential-transfer-mutation";
 
 export interface SubmitConfidentialTransferPayload {
@@ -12,12 +20,8 @@ export interface SubmitConfidentialTransferPayload {
   assetId: string;
   tokenContractRaw: string;
   amountDisplay: number;
-  paymentLinkTransfer?: true;
-  invoicePayment?: {
-    invoiceId: string;
-    spendScalarHex: string;
-    payerPrivateAddress: string;
-  };
+  submission?: CheckedSubmission;
+  onSubmitting?: (started: StartedSubmission) => void;
 }
 
 export const submitConfidentialTransferThunk = createAsyncThunk<
@@ -60,14 +64,13 @@ export const submitConfidentialTransferThunk = createAsyncThunk<
         tokenContractRaw: payload.tokenContractRaw,
         amountDisplay: payload.amountDisplay,
         finalizedCoinsForSenderAndAsset,
-        ...(payload.paymentLinkTransfer === true
-          ? { paymentLinkTransfer: true as const }
-          : {}),
-        ...(payload.invoicePayment
-          ? { invoicePayment: payload.invoicePayment }
-          : {}),
+        ...(payload.submission ? { submission: payload.submission } : {}),
+        ...(payload.onSubmitting ? { onSubmitting: payload.onSubmitting } : {}),
       });
     } catch (error: unknown) {
+      if (isOutcomeUnknown(error)) {
+        return rejectWithValue(OUTCOME_UNKNOWN);
+      }
       const message = mapPrivacySdkError(error);
       return rejectWithValue(
         message === "Operation failed" ? "Transfer failed" : message,

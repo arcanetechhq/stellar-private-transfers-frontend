@@ -49,6 +49,7 @@ export function useWithdrawalConfirmSlice(input: {
       setSuccessResult(result);
       setStep("success");
     },
+    onUnsettled: () => setStep("unsettled"),
   });
   const { handleOpenReview, handleCloseReview, handleSuccessDone } =
     useWithdrawalFlowStepHandlers({

@@ -16,6 +16,7 @@ export function useCreateTransferModel() {
   const [linkGeneration, setLinkGeneration] = useState(
     linkGenerationChoice("transfer").on,
   );
+  const [isLinkLater, setIsLinkLater] = useState(false);
   const {
     submitError,
     setSubmitError,
@@ -54,6 +55,10 @@ export function useCreateTransferModel() {
       form.setSuccessResult(result);
       form.setStep("success");
     },
+    onUnsettled: (isLater) => {
+      setIsLinkLater(isLater);
+      form.setStep("unsettled");
+    },
   });
   return {
     navigate: form.navigate,
@@ -79,5 +84,6 @@ export function useCreateTransferModel() {
     isActionPending: form.isSubmitting || form.isPreparingWallet,
     linkGeneration,
     setLinkGeneration,
+    isLinkLater,
   };
 }

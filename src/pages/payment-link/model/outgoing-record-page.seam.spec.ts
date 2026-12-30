@@ -38,10 +38,6 @@ describe("Seam: payment-link page and the outgoing record", () => {
     "keeps the sealed private note when the read is known",
     expectKnownReadKeepsSealedNote,
   );
-  it(
-    "marks the receipt spent when the opened nullifier is on the network",
-    expectReceiptSpent,
-  );
 });
 
 async function expectNullifierOnNetwork(): Promise<void> {
@@ -105,37 +101,4 @@ async function expectKnownReadKeepsSealedNote(): Promise<void> {
     heading: "private note",
     encryptedData: "aabb",
   });
-}
-
-async function expectReceiptSpent(): Promise<void> {
-  const view = await paymentLinkPageAfterRead({
-    read: {
-      known: true,
-      kind: "private note",
-      encryptedData: "aabb",
-      ephemeralX: "ex",
-      ephemeralY: "ey",
-      commitment: "cc",
-      invoiceId: "invoice-1",
-      asset: "USDC",
-      amount: "40",
-      revealedAccountAddress:
-        "GPAYERACCOUNTADDRESS000000000000000000000000000000000000",
-    },
-    openedInvoicePayment: {
-      asset: "USDC",
-      amount: "40",
-      invoiceId: "invoice-1",
-      paymentLinkId: "abc123link",
-      revealedAccountAddress:
-        "GPAYERACCOUNTADDRESS000000000000000000000000000000000000",
-      commitment: "cc",
-      secret: "secret",
-      nullifier: "9001",
-    },
-    recomputeCommitment: () => "cc",
-    viewer: "payee",
-    lookupNullifier: async (nullifier) => nullifier === "9001",
-  });
-  expect(view).toMatchObject({ heading: "Receipt", spent: true });
 }

@@ -10,6 +10,7 @@ import { assertWalletSigningAddress } from "@/shared/lib/wallet/assert-wallet-si
 import { normalizeSorobanContractId } from "@/shared/stellar/normalize-soroban-contract-id.js";
 import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environment.js";
 import { readClientEnvironment } from "./read-client-environment.js";
+import { withWalletSignature } from "./wallet-signature";
 
 const DEFAULT_SOROBAN_RPC = "https://soroban-testnet.stellar.org";
 const ZERO_ZK_CONFIG_NONCE = 0n;
@@ -105,12 +106,11 @@ export function buildStellarTransactEnvironment(): StellarTransactEnvironment {
     },
     signTransaction: async (input) => {
       await assertWalletSigningAddress(input.address);
-      const { signedTxXdr } = await StellarWalletsKit.signTransaction(
-        input.xdr,
-        {
+      const { signedTxXdr } = await withWalletSignature(() =>
+        StellarWalletsKit.signTransaction(input.xdr, {
           networkPassphrase: input.networkPassphrase,
           address: input.address,
-        },
+        }),
       );
       return { signedTxXdr };
     },

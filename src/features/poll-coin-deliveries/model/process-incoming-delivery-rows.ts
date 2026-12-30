@@ -8,7 +8,6 @@ import {
 } from "@/entities/coin";
 import { addSeenTag } from "@/entities/coin-deliveries";
 import { addTransaction, type Transaction } from "@/entities/transaction";
-import { resolveIncomingInvoicePayment } from "./resolve-incoming-invoice-payment.js";
 
 export type IncomingNoteDeadReason =
   | "commitment_mismatch"
@@ -42,7 +41,6 @@ interface DecryptedDeliveryCoin {
   precommitementHex?: string;
   amountDisplay: number;
   txId: string;
-  noteUserData?: string;
 }
 
 export type AssessIncomingDeliveryPort = (input: {
@@ -189,21 +187,16 @@ async function persistDeadOnArrivalCoin(
   );
 }
 
-async function recordIncomingTransferTransaction(parameters: {
+function recordIncomingTransferTransaction(parameters: {
   decrypted: DecryptedDeliveryCoin;
   row: IncomingDeliveryRow;
   assetId: string;
   localTransactionIds: string[];
-  localTransactions?: readonly Pick<
-    Transaction,
-    "id" | "invoicePayment" | "type"
-  >[];
-  publicKey: string;
-  privateAddress: string;
+  localTransactions?: readonly Pick<Transaction, "id" | "type">[];
   dispatch: AppDispatch;
   status: "completed" | "failed" | "pending";
   invalidIncomingReason?: IncomingNoteDeadReason;
-}): Promise<boolean> {
+}): void {
   const { decrypted, row } = parameters;
   const recordedId = resolveIncomingTransferId(decrypted.txId, row.id);
   const existing = parameters.localTransactions?.find(
@@ -216,9 +209,10 @@ async function recordIncomingTransferTransaction(parameters: {
       existingType: existing?.type,
     })
   ) {
-    return true;
+    return;
   }
-  const recorded = {
+  parameters.dispatch(
+    addTransaction({
     id: recordedId,
     date: row.created_at,
     type: "received" as const,
@@ -231,33 +225,9 @@ async function recordIncomingTransferTransaction(parameters: {
     ...(parameters.invalidIncomingReason
       ? { invalidIncomingReason: parameters.invalidIncomingReason }
       : {}),
-  };
-  const existingPayment = existing?.invoicePayment;
-  parameters.dispatch(
-    addTransaction(
-      existingPayment
-        ? { ...recorded, invoicePayment: existingPayment }
-        : recorded,
-    ),
+    noteCommitment: decrypted.commitmentHex,
+    }),
   );
-  if (existingPayment) {
-    return true;
-  }
-  const lookup = await resolveIncomingInvoicePayment({
-    commitmentHex: decrypted.commitmentHex,
-    noteUserData: decrypted.noteUserData,
-    publicKey: parameters.publicKey,
-    privateAddress: parameters.privateAddress,
-  });
-  if (lookup.kind === "retry") {
-    return false;
-  }
-  if (lookup.kind === "links") {
-    parameters.dispatch(
-      addTransaction({ ...recorded, invoicePayment: lookup.links }),
-    );
-  }
-  return true;
 }
 
 async function markDeliverySeen(parameters: {
@@ -286,10 +256,7 @@ export async function processIncomingDeliveryRows(parameters: {
   poolContract: string;
   publicKey: string;
   localTransactionIds: string[];
-  localTransactions?: readonly Pick<
-    Transaction,
-    "id" | "invoicePayment" | "type"
-  >[];
+  localTransactions?: readonly Pick<Transaction, "id" | "type">[];
   dispatch: AppDispatch;
   decryptDeliveryRow: (
     row: IncomingDeliveryRow,
@@ -328,33 +295,13 @@ export async function processIncomingDeliveryRows(parameters: {
         decrypted.coin.commitment,
       ) !== undefined
     ) {
-      const recordedId = resolveIncomingTransferId(decrypted.txId, row.id);
-      const existing = parameters.localTransactions?.find(
-        (transaction) => transaction.id === recordedId,
-      );
-      let settled = true;
-      if (existing && !existing.invoicePayment) {
-        settled = await recordIncomingTransferTransaction({
-          decrypted,
-          row,
-          assetId: parameters.assetId,
-          localTransactionIds: parameters.localTransactionIds,
-          localTransactions: parameters.localTransactions,
-          publicKey: parameters.publicKey,
-          privateAddress: parameters.privateAddress,
-          dispatch: parameters.dispatch,
-          status: "completed",
-        });
-      }
-      if (settled) {
-        await markDeliverySeen({
-          assetId: parameters.assetId,
-          tagB64,
-          deliveryId: row.id,
-          dispatch: parameters.dispatch,
-          markDeliveryProcessed: parameters.markDeliveryProcessed,
-        });
-      }
+      await markDeliverySeen({
+        assetId: parameters.assetId,
+        tagB64,
+        deliveryId: row.id,
+        dispatch: parameters.dispatch,
+        markDeliveryProcessed: parameters.markDeliveryProcessed,
+      });
       continue;
     }
 
@@ -367,14 +314,12 @@ export async function processIncomingDeliveryRows(parameters: {
     });
 
     if (assessment.kind === "pending") {
-      await recordIncomingTransferTransaction({
+      recordIncomingTransferTransaction({
         decrypted,
         row,
         assetId: parameters.assetId,
         localTransactionIds: parameters.localTransactionIds,
         localTransactions: parameters.localTransactions,
-        publicKey: parameters.publicKey,
-        privateAddress: parameters.privateAddress,
         dispatch: parameters.dispatch,
         status: "pending",
       });
@@ -388,27 +333,23 @@ export async function processIncomingDeliveryRows(parameters: {
         poolContract: parameters.poolContract,
         dispatch: parameters.dispatch,
       });
-      const settled = await recordIncomingTransferTransaction({
+      recordIncomingTransferTransaction({
         decrypted,
         row,
         assetId: parameters.assetId,
         localTransactionIds: parameters.localTransactionIds,
         localTransactions: parameters.localTransactions,
-        publicKey: parameters.publicKey,
-        privateAddress: parameters.privateAddress,
         dispatch: parameters.dispatch,
         status: "failed",
         invalidIncomingReason: assessment.reason,
       });
-      if (settled) {
-        await markDeliverySeen({
-          assetId: parameters.assetId,
-          tagB64,
-          deliveryId: row.id,
-          dispatch: parameters.dispatch,
-          markDeliveryProcessed: parameters.markDeliveryProcessed,
-        });
-      }
+      await markDeliverySeen({
+        assetId: parameters.assetId,
+        tagB64,
+        deliveryId: row.id,
+        dispatch: parameters.dispatch,
+        markDeliveryProcessed: parameters.markDeliveryProcessed,
+      });
       continue;
     }
 
@@ -420,25 +361,21 @@ export async function processIncomingDeliveryRows(parameters: {
       dispatch: parameters.dispatch,
       persistSpendableCoinToSdk,
     });
-    const settled = await recordIncomingTransferTransaction({
+    recordIncomingTransferTransaction({
       decrypted,
       row,
       assetId: parameters.assetId,
       localTransactionIds: parameters.localTransactionIds,
       localTransactions: parameters.localTransactions,
-      publicKey: parameters.publicKey,
-      privateAddress: parameters.privateAddress,
       dispatch: parameters.dispatch,
       status: "completed",
     });
-    if (settled) {
-      await markDeliverySeen({
-        assetId: parameters.assetId,
-        tagB64,
-        deliveryId: row.id,
-        dispatch: parameters.dispatch,
-        markDeliveryProcessed: parameters.markDeliveryProcessed,
-      });
-    }
+    await markDeliverySeen({
+      assetId: parameters.assetId,
+      tagB64,
+      deliveryId: row.id,
+      dispatch: parameters.dispatch,
+      markDeliveryProcessed: parameters.markDeliveryProcessed,
+    });
   }
 }

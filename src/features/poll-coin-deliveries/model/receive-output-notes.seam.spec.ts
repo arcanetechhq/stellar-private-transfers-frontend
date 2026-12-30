@@ -23,14 +23,6 @@ jest.mock("@/shared/stellar/stellar-network-environment.js", () => ({
   getRequiredApiBaseUrl: () => "http://transfers.example",
 }));
 
-jest.mock("@/shared/lib/payment-link/read-owned-payment-link.js", () => ({
-  readOwnedPrivatePaymentLink: jest.fn(async () => ({ known: false })),
-}));
-
-jest.mock("@/shared/lib/payment-link/sign-payment-link-proof.js", () => ({
-  signPaymentLinkProof: async () => "c2ln",
-}));
-
 const PRIVATE_ADDRESS = "stpl1recipient";
 const ASSET_ID = "USDC";
 const LOOKUP_ASSET = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC";
@@ -50,7 +42,7 @@ const SYNTHETIC_TX_ID = `output-note-${COMMITMENT.slice(0, COMMITMENT_TAG_LENGTH
 type SeamTransaction = {
   id: string;
   type?: "received";
-  invoicePayment?: { paymentLinkId: string; invoiceId: string };
+  noteCommitment?: string;
 };
 
 function createTestStore(initialIds: string[] = []) {
@@ -135,7 +127,7 @@ async function receiveFixture(
       input.localTransactionIds ??
       store.getState().transaction.items.map((item) => item.id),
     localTransactions: store.getState().transaction.items.map((item) => ({
-      id: item.id, type: item.type ?? "received", invoicePayment: item.invoicePayment,
+      id: item.id, type: item.type ?? "received",
     })),
     dispatch: store.dispatch,
     loadRecords: async () => [
@@ -225,37 +217,17 @@ describe("output note receive", () => {
     expect(selectTransactionIds(store)).toEqual([STELLAR_TX_ID]);
   });
 
-  it("records the incoming transfer when the owned payment-link read fails", async () => {
-    const { readOwnedPrivatePaymentLink } = jest.requireMock(
-      "@/shared/lib/payment-link/read-owned-payment-link.js",
-    ) as {
-      readOwnedPrivatePaymentLink: jest.Mock;
-    };
-    readOwnedPrivatePaymentLink.mockRejectedValueOnce(
-      new Error("owned link read failed"),
-    );
+  it("keeps the note commitment, so the payee can find the paid invoice", async () => {
     const store = createTestStore();
     await receiveFixture(store, {
       commitment: COMMITMENT,
       txId: STELLAR_TX_ID,
     });
-    expect(selectTransactionIds(store)).toEqual([STELLAR_TX_ID]);
-    expect(store.getState().coinDelivery.tagsByAssetId[ASSET_ID] ?? []).toEqual(
-      [],
+    expect(store.getState().transaction.items[0]?.noteCommitment).toBe(
+      COMMITMENT,
     );
-
-    readOwnedPrivatePaymentLink.mockResolvedValueOnce({
-      known: true,
-      invoiceId: "invoice-rent",
-    });
-    await receiveFixture(store, {
-      seenTags: store.getState().coinDelivery.tagsByAssetId[ASSET_ID] ?? [],
-      commitment: COMMITMENT,
-      txId: STELLAR_TX_ID,
-    });
-    expect(store.getState().transaction.items[0]?.invoicePayment).toEqual({
-      paymentLinkId: COMMITMENT,
-      invoiceId: "invoice-rent",
-    });
+    expect(store.getState().coinDelivery.tagsByAssetId[ASSET_ID]).toEqual([
+      ENCRYPTED,
+    ]);
   });
 });

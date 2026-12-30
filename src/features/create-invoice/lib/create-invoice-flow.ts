@@ -1,7 +1,11 @@
 import {
-  invoiceCreateProofMessage,
+  invoiceSealedProofMessage,
+  invoiceShareUrl,
   postInvoice as defaultPostInvoice,
-} from "@/shared/lib/invoice/invoice-api";
+  type SealedTerms,
+  sealTerms,
+} from "@/entities/invoice";
+import { isExactAmount } from "@/shared/lib/stellar/stroops";
 
 export type InvoiceDraft = {
   asset: string;
@@ -20,16 +24,23 @@ export type PostInvoice = (input: {
   apiBaseUrl: string;
   accountAddress: string;
   asset: string;
-  amount: string;
-  description: string;
+  sealed: SealedTerms;
   addressReveal: boolean;
   expiresInDays: number;
   time: string;
   signature: string;
+  ownerKey?: string | undefined;
 }) => Promise<{ invoiceId: string }>;
+
+export type SealOwnerKey = (input: {
+  accountAddress: string;
+  key: string;
+  amountHash: string;
+}) => Promise<string>;
 
 export type CreateInvoiceResult = {
   invoiceId: string;
+  key: string;
   shareUrl: string;
 };
 
@@ -49,13 +60,11 @@ export class CreateInvoiceError extends Error {
   }
 }
 
-const POSITIVE_DECIMAL = /^\d+(\.\d+)?$/;
+const PAYABLE_DECIMAL = /^\d+(\.\d{1,7})?$/;
 
-function amountIsPositive(amount: string): boolean {
-  if (!POSITIVE_DECIMAL.test(amount)) {
-    return false;
-  }
-  return Number(amount) > 0;
+// NOTE: The server cannot read a sealed amount, so an amount that nobody can pay has to be refused here.
+function amountIsPayable(amount: string): boolean {
+  return PAYABLE_DECIMAL.test(amount) && isExactAmount(amount);
 }
 
 function normalizedDraft(draft: InvoiceDraft): InvoiceDraft {
@@ -75,6 +84,7 @@ export async function createInvoiceFlow(input: {
   apiBaseUrl: string;
   appOrigin: string;
   sign: SignInvoiceCreate;
+  sealKey?: SealOwnerKey;
   postInvoice?: PostInvoice;
 }): Promise<CreateInvoiceResult> {
   const accountAddress = input.accountAddress?.trim();
@@ -86,16 +96,21 @@ export async function createInvoiceFlow(input: {
   if (draft.asset.length === 0) {
     throw new CreateInvoiceError("missing-asset");
   }
-  if (!amountIsPositive(draft.amount)) {
+  if (!amountIsPayable(draft.amount)) {
     throw new CreateInvoiceError("non-positive-amount");
   }
 
   const time = input.now().toISOString();
-  const message = invoiceCreateProofMessage({
+  const { key, sealed } = await sealTerms({ ...draft, accountAddress });
+  const ownerKey = await input.sealKey?.({
+    accountAddress,
+    key,
+    amountHash: sealed.amountHash,
+  });
+  const message = invoiceSealedProofMessage({
     accountAddress,
     asset: draft.asset,
-    amount: draft.amount,
-    description: draft.description,
+    ...sealed,
     addressReveal: draft.addressReveal,
     expiresInDays: draft.expiresInDays,
     time,
@@ -108,16 +123,17 @@ export async function createInvoiceFlow(input: {
       apiBaseUrl: input.apiBaseUrl,
       accountAddress,
       asset: draft.asset,
-      amount: draft.amount,
-      description: draft.description,
+      sealed,
       addressReveal: draft.addressReveal,
       expiresInDays: draft.expiresInDays,
       time,
       signature,
+      ownerKey,
     });
     return {
       invoiceId,
-      shareUrl: `${input.appOrigin}/pay/${invoiceId}`,
+      key,
+      shareUrl: invoiceShareUrl({ origin: input.appOrigin, invoiceId, key }),
     };
   } catch (error) {
     throw new CreateInvoiceError(

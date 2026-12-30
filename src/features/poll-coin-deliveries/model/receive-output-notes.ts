@@ -131,10 +131,7 @@ export async function receiveOutputNotes(input: {
   seenTags: string[];
   coinItems: Parameters<typeof processIncomingDeliveryRows>[0]["coinItems"];
   localTransactionIds: string[];
-  localTransactions?: readonly Pick<
-    Transaction,
-    "id" | "invoicePayment" | "type"
-  >[];
+  localTransactions?: readonly Pick<Transaction, "id" | "type">[];
   dispatch: AppDispatch;
   loadRecords?: () => Promise<readonly StellarOutputNoteRecord[]>;
   decryptNote?: DecryptOutputNote;

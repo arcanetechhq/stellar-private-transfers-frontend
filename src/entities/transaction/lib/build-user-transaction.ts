@@ -14,7 +14,6 @@ export interface BuildUserTransactionInput {
   amount: number;
   counterparty: string;
   senderPrivateAddress: string;
-  invoicePayment?: Transaction["invoicePayment"];
 }
 
 export function buildUserTransaction(
@@ -31,6 +30,5 @@ export function buildUserTransaction(
     status: "completed",
     confirmationStatus: "none",
     disclosureStatus: "none",
-    ...(input.invoicePayment ? { invoicePayment: input.invoicePayment } : {}),
   };
 }

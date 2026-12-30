@@ -1,5 +1,4 @@
 import {
-  paymentLinkTransferFields,
   submitTransferBesidePaymentLink,
   type SealedPrivateNote,
 } from "./payment-link-transfer";
@@ -68,10 +67,6 @@ describe("Seam: Generate link on the transfer form", () => {
   it(
     "does not create a payment link when the transfer is not submitted",
     expectFailedTransferSkipsLink,
-  );
-  it(
-    "marks a payment-link transfer and leaves an ordinary transfer unmarked",
-    expectPaymentLinkTransferMark,
   );
 });
 
@@ -196,13 +191,6 @@ async function expectRegisteredTransferCreatesLink(): Promise<void> {
   expect(calls).toEqual(["submit", "sealed", "create"]);
   expect(result.paymentLink).toBe(`${ORIGIN}/payment-links/${LINK_ID}`);
   expect(result.paymentLink).not.toContain(ACCOUNT);
-}
-
-function expectPaymentLinkTransferMark(): void {
-  expect(paymentLinkTransferFields(true)).toEqual({
-    paymentLinkTransfer: true,
-  });
-  expect(paymentLinkTransferFields(false)).toEqual({});
 }
 
 async function expectFailedTransferSkipsLink(): Promise<void> {

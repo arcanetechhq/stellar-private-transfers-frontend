@@ -1,47 +1,10 @@
 import type { SealedPrivateNote } from "./sealed-private-note";
 import { ESCROW_NOTE_KIND, PRIVATE_NOTE_KIND } from "./payment-link-kinds";
-import type {
-  InvoiceReceiptFields,
-  PrivatePaymentLinkRead,
-} from "./payment-link-api";
-
-function optionalNonEmptyString(value: unknown): string | undefined {
-  return typeof value === "string" && value.length > 0 ? value : undefined;
-}
-
-const RECEIPT_FIELD_KEYS = [
-  "invoiceId",
-  "revealedAccountAddress",
-  "asset",
-  "amount",
-  "transactionId",
-  "receiptCommitment",
-  "passageId",
-  "payerPrivateAddress",
-  "payerBindingMessage",
-  "payerBindingSignature",
-] as const;
-
-function invoiceReceiptFields(
-  body: Record<string, unknown>,
-): InvoiceReceiptFields {
-  const fields: InvoiceReceiptFields = {};
-  for (const key of RECEIPT_FIELD_KEYS) {
-    const value = optionalNonEmptyString(body[key]);
-    if (value) {
-      fields[key] = value;
-    }
-  }
-  return fields;
-}
+import type { PrivatePaymentLinkRead } from "./payment-link-api";
 
 function parseEscrowNote(body: {
   nonce?: unknown;
   transactionId?: unknown;
-  invoiceId?: unknown;
-  revealedAccountAddress?: unknown;
-  asset?: unknown;
-  amount?: unknown;
 }): PrivatePaymentLinkRead {
   if (typeof body.nonce !== "string" || typeof body.transactionId !== "string") {
     return { known: false };
@@ -54,18 +17,11 @@ function parseEscrowNote(body: {
     kind: ESCROW_NOTE_KIND,
     nonce: body.nonce,
     transactionId: body.transactionId,
-    ...invoiceReceiptFields(body as Record<string, unknown>),
   };
 }
 
 function parsePrivateNote(
-  body: Partial<SealedPrivateNote> & {
-    kind?: unknown;
-    invoiceId?: unknown;
-    revealedAccountAddress?: unknown;
-    asset?: unknown;
-    amount?: unknown;
-  },
+  body: Partial<SealedPrivateNote> & { kind?: unknown },
 ): PrivatePaymentLinkRead {
   if (
     body.kind !== PRIVATE_NOTE_KIND ||
@@ -83,7 +39,6 @@ function parsePrivateNote(
     ephemeralX: body.ephemeralX,
     ephemeralY: body.ephemeralY,
     commitment: body.commitment,
-    ...invoiceReceiptFields(body as Record<string, unknown>),
   };
 }
 

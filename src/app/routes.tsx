@@ -10,6 +10,7 @@ import {
   InvoiceCheckoutPage,
   InvoiceConfirmPage,
   PaymentLinksPage,
+  VerifyReceiptPage,
 } from "@/pages/invoice";
 import { TransactionsPage } from "@/pages/transactions";
 import { Contacts, AddContactPage, EditContactPage } from "@/pages/contacts";
@@ -45,7 +46,10 @@ import { PublicPaymentLayout } from "./public-payment-layout";
 export const router = createBrowserRouter([
   {
     Component: PublicPaymentLayout,
-    children: [{ path: "/pay/:invoiceId", Component: InvoiceCheckoutPage }],
+    children: [
+      { path: "/pay/:invoiceId", Component: InvoiceCheckoutPage },
+      { path: "/verify-receipt", Component: VerifyReceiptPage },
+    ],
   },
   {
     path: "/",

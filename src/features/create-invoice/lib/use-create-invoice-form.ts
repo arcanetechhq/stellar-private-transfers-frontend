@@ -4,11 +4,17 @@ import { useAppSelector } from "@/store";
 import { selectWalletPublicKey } from "@/entities/wallet";
 import {
   useAssetsWithTrustlines,
+  useGetAssetsQuery,
   type AssetWithTrustline,
 } from "@/entities/asset";
 import { i18n } from "@/shared/config/i18n-instance";
 import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environment";
-import { invoiceCreatedPath } from "@/shared/lib/invoice/invoice-created-mode";
+import {
+  historyKeyFor,
+  invoiceCreatedPath,
+  rememberInvoiceKey,
+  sealOwnerKey,
+} from "@/entities/invoice";
 import { createInvoiceFlow, CreateInvoiceError } from "./create-invoice-flow";
 import { signInvoiceCreateWithWallet } from "./sign-invoice-create";
 
@@ -57,10 +63,34 @@ function errorMessage(error: unknown): string {
   return i18n.t("createFailed", { ns: "invoice" });
 }
 
+async function createFromForm(
+  accountAddress: string | undefined,
+  draft: FormState,
+): Promise<string> {
+  const { invoiceId, key } = await createInvoiceFlow({
+    accountAddress,
+    draft,
+    now: () => new Date(),
+    apiBaseUrl: getRequiredApiBaseUrl(),
+    appOrigin: globalThis.location.origin,
+    sign: signInvoiceCreateWithWallet,
+    sealKey: async ({ accountAddress: owner, key, amountHash }) =>
+      sealOwnerKey({
+        historyKey: await historyKeyFor(owner),
+        key,
+        amountHash,
+      }),
+  });
+  rememberInvoiceKey(invoiceId, key);
+  return invoiceId;
+}
+
 export function useCreateInvoiceForm() {
   const navigate = useNavigate();
   const accountAddress = useAppSelector(selectWalletPublicKey);
-  const { assets } = useAssetsWithTrustlines(accountAddress);
+  const { assets, isLoading: isLoadingAssets } =
+    useAssetsWithTrustlines(accountAddress);
+  const { refetch: refetchAssets } = useGetAssetsQuery();
   const selectableAssets = useMemo(() => invoiceAssets(assets), [assets]);
   const [form, setForm] = useState<FormState>(EMPTY);
   const [submitting, setSubmitting] = useState(false);
@@ -109,15 +139,8 @@ export function useCreateInvoiceForm() {
     setError(undefined);
     setSubmitting(true);
     try {
-      const created = await createInvoiceFlow({
-        accountAddress,
-        draft: form,
-        now: () => new Date(),
-        apiBaseUrl: getRequiredApiBaseUrl(),
-        appOrigin: globalThis.location.origin,
-        sign: signInvoiceCreateWithWallet,
-      });
-      void navigate(invoiceCreatedPath(created.invoiceId));
+      const invoiceId = await createFromForm(accountAddress, form);
+      void navigate(invoiceCreatedPath(invoiceId));
     } catch (error_) {
       setError(errorMessage(error_));
     } finally {
@@ -130,6 +153,8 @@ export function useCreateInvoiceForm() {
     connected,
     form,
     assets: selectableAssets,
+    isLoadingAssets,
+    refetchAssets,
     selectedAsset,
     setAsset,
     setAmount,

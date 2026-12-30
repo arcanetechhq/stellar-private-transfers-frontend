@@ -34,21 +34,9 @@ function hasOptionalInvalidIncomingReasonField(
   return value === undefined || isDeadOnArrivalReason(value);
 }
 
-function hasOptionalInvoicePaymentField(record: Record<string, unknown>): boolean {
-  const value = record.invoicePayment;
-  if (value === undefined) {
-    return true;
-  }
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-  const payment = value as Record<string, unknown>;
-  return (
-    typeof payment.invoiceId === "string" &&
-    typeof payment.paymentLinkId === "string" &&
-    (payment.revealedAccountAddress === undefined ||
-      typeof payment.revealedAccountAddress === "string")
-  );
+function hasOptionalNoteCommitmentField(record: Record<string, unknown>): boolean {
+  const value = record.noteCommitment;
+  return value === undefined || typeof value === "string";
 }
 
 function isTransactionItem(value: unknown): value is Transaction {
@@ -61,7 +49,7 @@ function isTransactionItem(value: unknown): value is Transaction {
     typeof record.amount === "number" &&
     hasOptionalSenderPrivateAddressField(record) &&
     hasOptionalInvalidIncomingReasonField(record) &&
-    hasOptionalInvoicePaymentField(record)
+    hasOptionalNoteCommitmentField(record)
   );
 }
 

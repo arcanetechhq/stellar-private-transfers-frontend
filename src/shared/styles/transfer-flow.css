@@ -1099,6 +1099,11 @@
   line-height: 20px;
 }
 
+.send-success-missing-link {
+  display: grid;
+  gap: var(--space-3);
+}
+
 .send-success-footer {
   display: grid;
   gap: var(--space-3);

@@ -1,16 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Check, Copy, ExternalLink, FileDown, Share2 } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, Share2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PaymentQrCode } from "@/shared/ui/payment-qr-code";
-import {
-  downloadPaidInvoiceReceipt,
-  paymentLinkIdFromUrl,
-} from "../lib/download-paid-invoice-receipt";
+import { saveQr } from "../lib/save-qr";
 
 const FEEDBACK_MS = 2000;
 
 export function CopyLink(properties: {
   url: string;
+  compact?: boolean;
   fallback: () => void;
 }): React.JSX.Element {
   const [copied, setCopied] = useState(false);
@@ -34,7 +32,7 @@ export function CopyLink(properties: {
   return (
     <button
       type="button"
-      className="pl-primary"
+      className={properties.compact ? "pl-icon" : "pl-primary"}
       onClick={() => {
         void copy();
       }}
@@ -43,38 +41,55 @@ export function CopyLink(properties: {
       data-copied={copied}
     >
       {copied ? <Check size={17} /> : <Copy size={17} />}
-      <span aria-live="polite">{label}</span>
+      {properties.compact ? undefined : (
+        <span aria-live="polite">{label}</span>
+      )}
     </button>
   );
 }
 
-function DownloadReceipt(properties: { url: string }): React.JSX.Element {
+function ShareQr(properties: {
+  url: string;
+  testId: string;
+}): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
+  const frame = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
-  const label = translate("downloadReceipt");
+
+  async function download(): Promise<void> {
+    const svg = frame.current?.querySelector("svg");
+    if (!svg) {
+      return;
+    }
+    setFailed(false);
+    try {
+      await saveQr(svg, "Arcane-Pay-QR.png");
+    } catch {
+      setFailed(true);
+    }
+  }
+
   return (
     <>
-      <button
-        type="button"
-        className="pl-secondary"
-        data-testid="invoice-receipt-download"
-        title={label}
-        aria-label={label}
-        onClick={() => {
-          try {
-            downloadPaidInvoiceReceipt(paymentLinkIdFromUrl(properties.url));
-            setFailed(false);
-          } catch {
-            setFailed(true);
-          }
-        }}
-      >
-        <FileDown size={16} />
-        {label}
-      </button>
-      {failed ? (
-        <p role="alert">{translate("receiptSaveError")}</p>
-      ) : undefined}
+      <div className="pl-qr" ref={frame}>
+        <PaymentQrCode
+          value={properties.url}
+          label={translate("qr")}
+          testId={properties.testId}
+        />
+        <button
+          type="button"
+          className="pl-icon"
+          title={translate("download")}
+          aria-label={translate("download")}
+          onClick={() => {
+            void download();
+          }}
+        >
+          <Download size={17} />
+        </button>
+      </div>
+      {failed ? <p role="alert">{translate("qrFailed")}</p> : undefined}
     </>
   );
 }
@@ -84,7 +99,6 @@ export function ShareLink(properties: {
   urlTestId: string;
   qrTestId: string;
   cardTestId: string;
-  downloadReceipt?: boolean;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
   const field = useRef<HTMLInputElement>(null);
@@ -112,13 +126,7 @@ export function ShareLink(properties: {
 
   return (
     <div className="pl-share" data-testid={properties.cardTestId}>
-      <div className="pl-qr">
-        <PaymentQrCode
-          value={properties.url}
-          label={translate("qr")}
-          testId={properties.qrTestId}
-        />
-      </div>
+      <ShareQr url={properties.url} testId={properties.qrTestId} />
       <div className="pl-url">
         <input
           readOnly
@@ -154,9 +162,6 @@ export function ShareLink(properties: {
           <ExternalLink size={16} />
           {translate("open")}
         </a>
-        {properties.downloadReceipt ? (
-          <DownloadReceipt url={properties.url} />
-        ) : undefined}
       </div>
     </div>
   );

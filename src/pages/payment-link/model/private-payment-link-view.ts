@@ -2,7 +2,6 @@ export {
   paymentLinkPageAfterRead,
   privatePaymentLinkView,
   readPaymentLinkForViewer,
-  type InvoiceReceiptPage,
   type OutgoingRecordPage,
   type PaymentLinkPageModel,
   type PrivatePaymentLinkView,

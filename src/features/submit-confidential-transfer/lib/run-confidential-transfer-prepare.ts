@@ -7,15 +7,15 @@ import { createAppRelayPorts } from "@/features/submit-private-operation";
 import type {
   RunConfidentialTransferInput,
   RunConfidentialTransferResult,
+  StartedSubmission,
 } from "./confidential-transfer-mutation-types";
 import type { RecipientTransferTarget } from "./run-confidential-transfer-mutation";
 import { prepareSdkTransfer } from "./run-confidential-transfer-sdk-execute";
-import { bindInvoicePaymentFromPrepared } from "@/shared/lib/invoice/bind-invoice-payment";
-import type { StellarPreparedOperation } from "@arcanetech/privacy-sdk-stellar";
 
 export async function prepareTransferExecution(parameters: {
   input: RunConfidentialTransferInput;
   recipientTarget: RecipientTransferTarget;
+  readEscrowNonce: () => string | undefined;
 }): Promise<RunConfidentialTransferResult> {
   const { input, recipientTarget } = parameters;
   const poolContractId = getRequiredPrivacyPoolContractId();
@@ -35,11 +35,20 @@ export async function prepareTransferExecution(parameters: {
     assetId: input.assetId,
     amountStroops: displayAmountToStroops(input.amountDisplay),
   });
-  await bindPreparedInvoicePayment({
-    input,
-    prepared: prepared.prepared,
-  });
+  await input.submission?.beforeSubmit(
+    recipientCommitmentFromOutput(prepared.prepared.outputRecords[0]),
+  );
+  const operationId = crypto.randomUUID();
+  input.onSubmitting?.(
+    startedSubmission({
+      walletPublicKey: input.walletPublicKey,
+      operationId,
+      outputRecords: prepared.prepared.outputRecords,
+      escrowNonce: parameters.readEscrowNonce(),
+    }),
+  );
   const submitted = await routePreparedTransact({
+    operationId,
     ports: createAppRelayPorts({
       dispatch: input.dispatch,
       submitDirect: async () => {
@@ -53,8 +62,8 @@ export async function prepareTransferExecution(parameters: {
     walletPublicKey: input.walletPublicKey,
     prepared: prepared.prepared,
     ...(isEscrowSend ? { escrowSend: true } : {}),
-    ...(input.paymentLinkTransfer === true
-      ? { paymentLinkTransfer: true as const }
+    ...(input.submission
+      ? { submissionContext: input.submission.context }
       : {}),
     display: {
       kind: "transfer",
@@ -67,28 +76,29 @@ export async function prepareTransferExecution(parameters: {
   return withRecipientCommitment(submitted, prepared.prepared);
 }
 
-async function bindPreparedInvoicePayment(input: {
-  input: RunConfidentialTransferInput;
-  prepared: StellarPreparedOperation;
-}): Promise<void> {
-  const invoicePayment = input.input.invoicePayment;
-  if (!invoicePayment) {
-    return;
-  }
-  await bindInvoicePaymentFromPrepared({
-    invoiceId: invoicePayment.invoiceId,
-    owner: input.input.walletPublicKey,
-    prepared: input.prepared,
-    spendScalarHex: invoicePayment.spendScalarHex,
-    payerPrivateAddress: invoicePayment.payerPrivateAddress,
-  });
-}
-
 type PreparedRecipientOutput = {
   id?: string;
   commitmentHex?: string;
   coinNote?: { nullifier?: string };
 };
+
+function startedSubmission(input: {
+  walletPublicKey: string;
+  operationId: string;
+  outputRecords: PreparedRecipientOutput[];
+  escrowNonce: string | undefined;
+}): StartedSubmission {
+  const recipientNullifier = recipientNullifierFromOutputRecords(
+    input.outputRecords,
+  );
+  return {
+    walletPublicKey: input.walletPublicKey,
+    operationId: input.operationId,
+    recipientCommitment: recipientCommitmentFromOutput(input.outputRecords[0]),
+    ...(recipientNullifier ? { recipientNullifier } : {}),
+    ...(input.escrowNonce ? { escrowNonce: input.escrowNonce } : {}),
+  };
+}
 
 function recipientCommitmentFromOutput(
   recipient: PreparedRecipientOutput | undefined,

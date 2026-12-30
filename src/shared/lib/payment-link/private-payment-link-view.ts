@@ -4,25 +4,12 @@ import {
   type PrivatePaymentLinkRead,
 } from "@/shared/lib/payment-link/payment-link-api";
 import type { OutgoingRecord } from "@/shared/lib/payment-link/outgoing-record";
-import {
-  assessReceiptCommitment,
-  receiptViewForViewer,
-  type OpenedInvoicePaymentNote,
-  type ReceiptView,
-} from "@/shared/lib/invoice/receipt-view";
 
 export type PrivatePaymentLinkView = {
   heading: typeof PRIVATE_NOTE_KIND | typeof ESCROW_NOTE_KIND | "Unknown link";
   encryptedData?: string;
   nonce?: string;
   transactionId?: string;
-};
-
-export type InvoiceReceiptPage = Extract<
-  ReceiptView,
-  { heading: "Receipt" }
-> & {
-  spent: boolean;
 };
 
 export type OutgoingRecordPage = {
@@ -36,7 +23,6 @@ export type OutgoingRecordPage = {
 export type PaymentLinkPageModel =
   | PrivatePaymentLinkView
   | OutgoingRecordPage
-  | InvoiceReceiptPage
   | { heading: "Unknown link" };
 
 export function privatePaymentLinkView(
@@ -92,63 +78,11 @@ async function nullifierIsOnNetwork(input: {
   }
 }
 
-function invoiceReceiptPage(input: {
-  read: Extract<PrivatePaymentLinkRead, { known: true }>;
-  openedInvoicePayment: OpenedInvoicePaymentNote;
-  recomputeCommitment?: (note: OpenedInvoicePaymentNote) => string;
-  viewer?: "payee" | "payer" | "stranger";
-}): Extract<ReceiptView, { heading: "Receipt" }> | undefined {
-  if (
-    !input.read.invoiceId ||
-    (input.read.kind !== PRIVATE_NOTE_KIND &&
-      input.read.kind !== ESCROW_NOTE_KIND)
-  ) {
-    return undefined;
-  }
-  let commitmentCheck: "matched" | "mismatched" | "absent" = "matched";
-  if (input.read.kind === ESCROW_NOTE_KIND) {
-    commitmentCheck = "absent";
-  } else if (input.recomputeCommitment) {
-    commitmentCheck = assessReceiptCommitment({
-      opened: input.openedInvoicePayment,
-      recomputeCommitment: input.recomputeCommitment,
-    });
-  }
-  const view = receiptViewForViewer({
-    isOwner: true,
-    opened: input.openedInvoicePayment,
-    commitmentCheck,
-    viewer: input.viewer ?? "payee",
-  });
-  return view.heading === "Receipt" ? view : undefined;
-}
-
 export async function paymentLinkPageAfterRead(input: {
   read: PrivatePaymentLinkRead;
   outgoingRecord?: OutgoingRecord;
   lookupNullifier: (nullifier: string) => Promise<boolean>;
-  openedInvoicePayment?: OpenedInvoicePaymentNote;
-  recomputeCommitment?: (note: OpenedInvoicePaymentNote) => string;
-  viewer?: "payee" | "payer" | "stranger";
 }): Promise<PaymentLinkPageModel> {
-  if (input.read.known && input.openedInvoicePayment) {
-    const receipt = invoiceReceiptPage({
-      read: input.read,
-      openedInvoicePayment: input.openedInvoicePayment,
-      recomputeCommitment: input.recomputeCommitment,
-      viewer: input.viewer,
-    });
-    if (receipt) {
-      const nullifier = input.openedInvoicePayment.nullifier.trim();
-      const spent = nullifier
-        ? await nullifierIsOnNetwork({
-            nullifier,
-            lookupNullifier: input.lookupNullifier,
-          })
-        : false;
-      return { ...receipt, spent };
-    }
-  }
   if (input.read.known || !input.outgoingRecord) {
     return privatePaymentLinkView(input.read);
   }

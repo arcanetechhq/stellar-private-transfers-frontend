@@ -7,6 +7,7 @@
   "failed": "Protocol submission failed: {{reason}}",
   "admissionFailed": "Protocol relayer is unavailable ({{reason}}).",
   "settlementTimedOut": "Protocol submission did not settle in time.",
+  "outcomeUnknown": "Not confirmed yet. It was sent and may still go through. Check your balance and history before you try again.",
   "reason_kyt_rejected": "compliance check failed",
   "reason_invalid_proof": "the proof was invalid",
   "reason_infrastructure_failed": "infrastructure error",

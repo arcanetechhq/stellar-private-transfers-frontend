@@ -20,6 +20,7 @@ import {
   PollAllAssetDeliveries,
 } from "@/features/poll-coin-deliveries";
 import { PollPendingDeposits } from "@/features/poll-deposit";
+import { CreateNeededPaymentLinks } from "@/features/needed-payment-link";
 import {
   useSharedAccountLink,
   useSharedAccountsConnection,
@@ -111,6 +112,7 @@ function MainLayoutBody() {
           <PollAllAssetDeliveries />
           <PollPendingDeposits />
           <ResumePendingPrivateOperations />
+          <CreateNeededPaymentLinks />
         </div>
       ) : (
         <ConnectWalletScreen walletKitLoaded={isWalletKitLoaded} />

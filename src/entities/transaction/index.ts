@@ -9,7 +9,6 @@ export {
   selectTransactionById,
   selectChainDetailsForHash,
   type Transaction,
-  type InvoicePaymentLinks,
   type TransactionRootState,
   type TransactionState,
   type ChainDetailsEntry,

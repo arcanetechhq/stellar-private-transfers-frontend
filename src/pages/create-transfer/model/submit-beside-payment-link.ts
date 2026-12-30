@@ -3,6 +3,7 @@ import type { RecipientRegistryStatus } from "./recipient-registry-status";
 import {
   submitTransferBesidePaymentLink,
   type EscrowPaymentLinkNote,
+  type PaymentLinkTransferResult,
   type SealedPrivateNote,
 } from "./payment-link-transfer";
 
@@ -33,7 +34,9 @@ export async function submitConfidentialTransferBesideLink(input: {
   createEscrowPaymentLink?: (
     note: EscrowPaymentLinkNote,
   ) => Promise<{ linkId: string }>;
-}): Promise<SubmittedTransfer & { paymentLink?: string }> {
+}): Promise<
+  SubmittedTransfer & Omit<PaymentLinkTransferResult, "txId">
+> {
   let txId = "";
   let recipientCommitment = "";
   let escrowNonce = "";
@@ -71,11 +74,7 @@ export async function submitConfidentialTransferBesideLink(input: {
       }),
     createEscrowPaymentLink: input.createEscrowPaymentLink,
   });
-  return {
-    txId: beside.txId,
-    coinDeliveryWarning,
-    paymentLink: beside.paymentLink,
-  };
+  return { ...beside, coinDeliveryWarning };
 }
 
 async function readCapturedSealedNote(input: {

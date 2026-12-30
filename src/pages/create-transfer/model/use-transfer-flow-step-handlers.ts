@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router";
 import type { Dispatch, SetStateAction } from "react";
 
-export type TransferFlowStep = "form" | "review" | "success";
+export type TransferFlowStep = "form" | "review" | "success" | "unsettled";
 
 export function useTransferFlowStepHandlers(parameters: {
   navigate: ReturnType<typeof useNavigate>;

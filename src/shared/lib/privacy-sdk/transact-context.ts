@@ -103,7 +103,7 @@ export function attachPrivacyTransactRuntimeResolverProxies(
 }
 
 export async function captureEscrowNonceDuring<T>(
-  run: () => Promise<T>,
+  run: (readEscrowNonce: () => string | undefined) => Promise<T>,
 ): Promise<{ value: T; escrowNonce?: string }> {
   const previous = transactRuntimeResolvers.resolveTransferRecipientAtExecute;
   let escrowNonce: string | undefined;
@@ -121,7 +121,7 @@ export async function captureEscrowNonceDuring<T>(
     },
   });
   try {
-    const value = await run();
+    const value = await run(() => escrowNonce);
     return { value, ...(escrowNonce ? { escrowNonce } : {}) };
   } finally {
     registerPrivacyTransactRuntimeResolvers({
