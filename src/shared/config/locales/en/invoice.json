@@ -22,7 +22,7 @@
     "networkRejected": "The network rejected the payment. Try again.",
     "noAnswer": "There was no answer about this payment. If the invoice is still open, you can pay it again.",
     "notBuilt": "The payment was not built. Try again.",
-    "tooManyAttempts": "Too many attempts. Wait a few minutes and try again.",
+    "tooManyAttempts": "Too many attempts. Try again later.",
     "unavailable": "This invoice cannot be paid right now. Someone else may be paying it.",
     "walletRejected": "Your wallet rejected the payment. Try again."
   },
