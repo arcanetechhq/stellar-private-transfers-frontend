@@ -53,6 +53,10 @@ describe("the reason of a failure", () => {
       "declined",
     ],
     [
+      new Error("signedTxXdr returned from Freighter is undefined."),
+      "declined",
+    ],
+    [
       new Error("Waited 300 seconds for transaction to complete, but it did not."),
       "unconfirmed",
     ],

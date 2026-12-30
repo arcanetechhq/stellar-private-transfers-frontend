@@ -4,7 +4,7 @@ const RULES = [
   ["wrongAccount", /wallet account changed/iu],
   [
     "declined",
-    /(user|wallet) (rejected|declined|denied|cancell?ed|closed)|(rejected|declined|denied) by the user|\(code: -4\b/iu,
+    /(user|wallet) (rejected|declined|denied|cancell?ed|closed)|(rejected|declined|denied) by the user|\(code: -4\b|returned from freighter is undefined/iu,
   ],
   ["unconfirmed", /waited \d+ seconds for transaction|"status": ?"DUPLICATE"/iu],
   ["expired", /tx_?too_?late/iu],

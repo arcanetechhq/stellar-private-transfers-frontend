@@ -35,6 +35,9 @@ export class DirectFreighterModule extends FreighterModule {
 
   async signTransaction(xdr: string, options?: SignOptions) {
     const signed = await super.signTransaction(xdr, options);
+    if (!signed.signedTxXdr) {
+      throw new Error("signedTxXdr returned from Freighter is undefined.");
+    }
     assertSignedBy(options?.address, signed.signerAddress);
     return signed;
   }
