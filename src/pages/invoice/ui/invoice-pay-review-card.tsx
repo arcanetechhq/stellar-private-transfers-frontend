@@ -52,14 +52,22 @@ function PayAction(properties: {
     return <PayButton model={properties.model} />;
   }
   return (
-    <Link
-      to={"/deposit?assetId=" + encodeURIComponent(properties.ticker)}
-      state={{ invoiceReturn: { pathname, hash } }}
-      className="send-money-continue"
-      data-testid="invoice-pay-deposit"
-    >
-      {translate("depositToPay", { asset: properties.ticker })}
-    </Link>
+    <>
+      <p className="pl-needed" data-testid="invoice-pay-needed">
+        {translate("privateNeeded", {
+          amount: properties.model.neededDisplay,
+          asset: properties.ticker,
+        })}
+      </p>
+      <Link
+        to={"/deposit?assetId=" + encodeURIComponent(properties.ticker)}
+        state={{ invoiceReturn: { pathname, hash } }}
+        className="send-money-continue"
+        data-testid="invoice-pay-deposit"
+      >
+        {translate("depositToPay", { asset: properties.ticker })}
+      </Link>
+    </>
   );
 }
 

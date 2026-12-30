@@ -4,6 +4,7 @@ import { isOutcomeUnknown } from "@/shared/lib/protocol-relay/outcome-unknown";
 export type PayFailure =
   | "feeChanged"
   | "invalidInvoice"
+  | "lowPrivateBalance"
   | "networkRejected"
   | "noAnswer"
   | "notBuilt"
@@ -66,6 +67,10 @@ export function payFailure(error: unknown): PayFailure {
   ).toLowerCase();
   if (WALLET_MESSAGES.some((text) => message.includes(text))) {
     return "walletRejected";
+  }
+  // NOTE: The SDK spends at most two records at once, so enough money split into more of them is refused too.
+  if (message.includes("enough private records")) {
+    return "lowPrivateBalance";
   }
   return NETWORK_MESSAGES.some((text) => message.includes(text))
     ? "networkRejected"

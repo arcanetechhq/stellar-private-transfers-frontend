@@ -18,6 +18,18 @@ export type InvoicePayGate =
       offeredSources: InvoicePaySource[];
     };
 
+const RESERVE_SHARE = BigInt(100);
+
+// NOTE: The SDK spends from the private balance only with 1% on top of the amount, kept for a fee. What the payment does not take stays with the payer.
+export function privateBalanceNeeded(
+  amountStroops: bigint,
+  feeStroops: bigint,
+): bigint {
+  const reserve =
+    (amountStroops + RESERVE_SHARE - BigInt(1)) / RESERVE_SHARE;
+  return amountStroops + (feeStroops > reserve ? feeStroops : reserve);
+}
+
 export function offeredInvoicePaySources(
   hasPrivateAddress: boolean,
 ): InvoicePaySource[] {
@@ -78,7 +90,10 @@ export function invoicePayGate(input: {
       offeredSources,
     };
   }
-  const required = input.amountStroops + input.feeStroops;
+  const required =
+    source === "private"
+      ? privateBalanceNeeded(input.amountStroops, input.feeStroops)
+      : input.amountStroops + input.feeStroops;
   if (input.balanceStroops < required) {
     return {
       source,

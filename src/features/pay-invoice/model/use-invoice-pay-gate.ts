@@ -1,11 +1,15 @@
 import { useAppSelector } from "@/store";
 import { useCatalogAsset } from "@/entities/asset";
 import { selectWalletPublicKey } from "@/entities/wallet";
-import { amountInputToStroops } from "@/shared/lib/stellar/stroops.js";
+import {
+  amountInputToStroops,
+  stroopsToAmountInputString,
+} from "@/shared/lib/stellar/stroops.js";
 import { ZERO_STROOPS } from "@/shared/lib/privacy-sdk/constants.js";
 import type { ProtocolFeeKind } from "@/shared/lib/protocol-fee/quote-request.js";
 import {
   invoicePayGate,
+  privateBalanceNeeded,
   type InvoicePayGate,
   type InvoicePaySource,
 } from "./invoice-pay-gate";
@@ -40,6 +44,7 @@ export function useInvoicePayGate(input: {
   feeStroops: bigint | undefined;
   feeDisplay: string;
   totalDisplay: string;
+  neededDisplay: string;
 } {
   const walletPublicKey = useAppSelector(selectWalletPublicKey);
   const catalogAsset = useCatalogAsset(input.invoiceAsset);
@@ -57,6 +62,12 @@ export function useInvoicePayGate(input: {
     feeStroops,
     feeDisplay,
     totalDisplay,
+    neededDisplay:
+      feeStroops === undefined
+        ? ""
+        : stroopsToAmountInputString(
+            privateBalanceNeeded(amountStroops, feeStroops),
+          ),
     gate: invoicePayGate({
       walletConnected: Boolean(walletPublicKey?.trim()),
       hasPrivateAddress: input.hasPrivateAddress,

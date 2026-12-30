@@ -1,4 +1,4 @@
-import { invoicePayGate } from "./invoice-pay-gate";
+import { privateBalanceNeeded, invoicePayGate } from "./invoice-pay-gate";
 
 const ONE_STROOP = 1n;
 const AMOUNT_STROOPS = 400_000_000n;
@@ -233,4 +233,17 @@ describe("invoicePayGate", () => {
     "uses the public source when private is selected but the payer has no private address",
     expectSelectedPrivateFallsBackToPublicWhenPayerHasNoPrivateAddress,
   );
+});
+
+describe("privateBalanceNeeded", () => {
+  it("adds 1%, rounded up, to the amount", () => {
+    expect(privateBalanceNeeded(BigInt(100_000_000), BigInt(0))).toBe(
+      BigInt(101_000_000),
+    );
+    expect(privateBalanceNeeded(BigInt(150), BigInt(0))).toBe(BigInt(152));
+  });
+
+  it("takes the fee when it is above the reserve", () => {
+    expect(privateBalanceNeeded(BigInt(100), BigInt(5))).toBe(BigInt(105));
+  });
 });

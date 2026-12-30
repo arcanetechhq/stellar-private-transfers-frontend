@@ -1,6 +1,7 @@
 {
   "depositToPay": "Deposit {{asset}} to continue",
   "backToInvoice": "Return to payment",
+  "privateNeeded": "Paying from the private balance needs {{amount}} {{asset}}: the amount and a 1% reserve. What is not spent stays yours.",
   "ownInvoice": "This is your invoice. Send the link to the payer.",
   "title": "New payment link",
   "amount": "Amount",

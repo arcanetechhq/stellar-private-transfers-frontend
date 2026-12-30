@@ -35,6 +35,7 @@ export type PayInvoiceModel = {
   pay: () => Promise<void>;
   balanceDisplay: string;
   isBalanceReady: boolean;
+  neededDisplay: string;
 };
 
 type InvoiceInput = {
@@ -153,7 +154,13 @@ export function usePayInvoice(input: InvoiceInput): PayInvoiceModel {
     source: selectedSource,
     privateAddress: wallet.privateAddressStpl1,
   });
-  const { gate, feeStroops, feeDisplay, totalDisplay } = useInvoicePayGate({
+  const {
+    gate,
+    feeStroops,
+    feeDisplay,
+    totalDisplay,
+    neededDisplay,
+  } = useInvoicePayGate({
     amount: invoice.amount,
     invoiceAsset: invoice.asset,
     hasPrivateAddress,
@@ -203,5 +210,6 @@ export function usePayInvoice(input: InvoiceInput): PayInvoiceModel {
       ? stroopsToAmountInputString(asset.balanceStroops)
       : "",
     isBalanceReady: balancesReady && Boolean(asset),
+    neededDisplay,
   };
 }

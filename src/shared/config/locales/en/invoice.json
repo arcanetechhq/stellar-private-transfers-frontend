@@ -19,6 +19,7 @@
   "failures": {
     "feeChanged": "The network fee changed. Check the new fee and try again.",
     "invalidInvoice": "The seller's signature on this invoice is not valid. Do not pay it.",
+    "lowPrivateBalance": "Your private balance cannot cover this payment. Deposit more and try again.",
     "networkRejected": "The network rejected the payment. Try again.",
     "noAnswer": "There was no answer about this payment. If the invoice is still open, you can pay it again.",
     "notBuilt": "The payment was not built. Try again.",
