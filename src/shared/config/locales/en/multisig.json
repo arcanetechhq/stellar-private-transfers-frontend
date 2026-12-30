@@ -319,7 +319,7 @@
     "waitConfirm": "Waiting for all members of the new team to confirm. Approvals start after that.",
     "send": "Approvals are complete. Any member can execute this request. Only its author can still cancel it.",
     "sending": "{{name}} is sending this request now. It can’t be rejected or cancelled any more.",
-    "sendingMe": "You are sending this request. It can’t be rejected or cancelled any more.",
+    "sendingMe": "You started sending this request, so it can’t be rejected or cancelled now. If it doesn’t go through, you can execute it again here in a few minutes.",
     "notFunded": "Approvals are complete. Any member can execute this request once the balance allows it. Only its author can still cancel it.",
     "willApprove": "You approved it when you signed the proposal. Your approval is added by itself after every member of the new team confirms: keep Arcane open or come back later.",
     "former": "You are not in this account any more, so later answers to this request aren’t shown here.",
