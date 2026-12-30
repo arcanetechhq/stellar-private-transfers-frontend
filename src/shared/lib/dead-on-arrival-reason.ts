@@ -1,3 +1,1 @@
-export type DeadOnArrivalReason =
-  | "commitment_mismatch"
-  | "nullifier_consumed";
+export type DeadOnArrivalReason = "commitment_mismatch";

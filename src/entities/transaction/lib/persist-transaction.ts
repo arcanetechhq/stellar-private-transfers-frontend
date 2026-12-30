@@ -23,8 +23,22 @@ function hasOptionalSenderPrivateAddressField(record: Record<string, unknown>): 
   return value === undefined || typeof value === "string";
 }
 
+const LEGACY_SPENT_REASON = "nullifier_consumed";
+
 function isDeadOnArrivalReason(value: unknown): value is DeadOnArrivalReason {
-  return value === "commitment_mismatch" || value === "nullifier_consumed";
+  return value === "commitment_mismatch";
+}
+
+function restoreSpentPayment(value: unknown): unknown {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("invalidIncomingReason" in value) ||
+    value.invalidIncomingReason !== LEGACY_SPENT_REASON
+  ) {
+    return value;
+  }
+  return { ...value, status: "completed", invalidIncomingReason: undefined };
 }
 
 function hasOptionalInvalidIncomingReasonField(
@@ -77,7 +91,9 @@ export function loadTransactionState(
     if (!Array.isArray(parsed)) {
       return undefined;
     }
-    const items = parsed.filter((item: unknown) => isTransactionItem(item));
+    const items = parsed
+      .map((item: unknown) => restoreSpentPayment(item))
+      .filter((item: unknown) => isTransactionItem(item));
     return items as Transaction[];
   } catch {
     return undefined;

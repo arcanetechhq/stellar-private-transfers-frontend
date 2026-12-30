@@ -5,6 +5,7 @@ export type UserTransactionFlowType =
   | "received"
   | "sent"
   | "withdrawal"
+  | "merge"
   | "claim";
 
 export interface BuildUserTransactionInput {

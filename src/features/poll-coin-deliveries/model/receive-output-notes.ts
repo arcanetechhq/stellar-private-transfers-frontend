@@ -1,9 +1,6 @@
 import { createPrivateDataProvider } from "@arcanetech/privacy-sdk-data-layer";
 import type { AppDispatch } from "@/store";
-import {
-  replaceTransactionId,
-  type Transaction,
-} from "@/entities/transaction";
+import { replaceTransactionId } from "@/entities/transaction";
 import type { CoinData, CoinWithMetadata } from "@/entities/coin";
 import { decryptStellarOutputNote } from "@/shared/lib/private-data/decrypt-output-note";
 import {
@@ -15,7 +12,9 @@ import { stroopsToDisplayAmount } from "@/shared/lib/stellar/stroops";
 import {
   processIncomingDeliveryRows,
   type AssessIncomingDeliveryPort,
+  type LocalTransaction,
 } from "./process-incoming-delivery-rows.js";
+import type { ReadOwnTransactionPort } from "./resolve-delivery-origin.js";
 
 type DecryptedOutputNote = {
   value: string;
@@ -131,14 +130,12 @@ export async function receiveOutputNotes(input: {
   seenTags: string[];
   coinItems: Parameters<typeof processIncomingDeliveryRows>[0]["coinItems"];
   localTransactionIds: string[];
-  localTransactions?: readonly Pick<
-    Transaction,
-    "id" | "invoicePayment" | "type"
-  >[];
+  localTransactions?: readonly LocalTransaction[];
   dispatch: AppDispatch;
   loadRecords?: () => Promise<readonly StellarOutputNoteRecord[]>;
   decryptNote?: DecryptOutputNote;
   assessIncomingNote?: AssessIncomingDeliveryPort;
+  readOwnTransaction?: ReadOwnTransactionPort;
   persistSpendableCoinToSdk?: (
     coin: CoinWithMetadata,
     publicKey: string,
@@ -185,6 +182,9 @@ export async function receiveOutputNotes(input: {
       }),
     ...(input.assessIncomingNote
       ? { assessIncomingNote: input.assessIncomingNote }
+      : {}),
+    ...(input.readOwnTransaction
+      ? { readOwnTransaction: input.readOwnTransaction }
       : {}),
     markDeliveryProcessed: async () => {
       return;
