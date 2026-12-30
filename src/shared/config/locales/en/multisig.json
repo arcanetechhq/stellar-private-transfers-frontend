@@ -299,6 +299,7 @@
   "hint": {
     "confirm": "Confirm that you have access as a member of the new team. This doesn’t approve the change.",
     "wallet": "Confirm in your wallet. Check the action, the amount and the full address there.",
+    "walletTeam": "Confirm in your wallet. Check there that the change is the same as here.",
     "saving": "Signed. Checking the network and saving your answer. Keep this tab open.",
     "waitConfirm": "Waiting for all members of the new team to confirm. Approvals start after that.",
     "send": "Approvals are complete. Any member can execute this request. Only its author can still cancel it.",
@@ -309,6 +310,7 @@
     "former": "You are not in this account any more, so later answers to this request aren’t shown here.",
     "signed": "You approved. The other members can approve in their queue.",
     "approve": "Check the recipient and the total. The last approval sends the payment at once.",
+    "approveThreshold": "Check the new number of required approvals. The last approval applies the change at once.",
     "approveTeam": "Check who joins and who leaves. The last approval applies the change at once.",
     "stopLate": "{{name}} was already sending this request when it was stopped or expired. It may still go through. Wait for the result here."
   },

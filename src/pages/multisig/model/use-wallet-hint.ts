@@ -1,6 +1,9 @@
 import { useSharedAccounts } from "@/features/shared-accounts";
 
-export function useWalletHint(): "hint.saving" | "hint.wallet" {
+export function useWalletHint(isTeamChange = false): string {
   const { hasSigned } = useSharedAccounts();
-  return hasSigned ? "hint.saving" : "hint.wallet";
+  if (hasSigned) {
+    return "hint.saving";
+  }
+  return isTeamChange ? "hint.walletTeam" : "hint.wallet";
 }

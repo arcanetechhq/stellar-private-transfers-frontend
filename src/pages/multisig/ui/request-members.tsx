@@ -35,12 +35,9 @@ const VOTE_TEXT = {
 function Approvals({
   request,
 }: Pick<RequestProperties, "request">): React.JSX.Element | undefined {
-  const { approvalsNeeded, approvedBy, willApprove } = request;
+  const { approvalsNeeded, approvedBy } = request;
   return approvalsNeeded > 0 ? (
-    <Progress
-      approved={approvedBy.length + (willApprove ? 1 : 0)}
-      required={approvalsNeeded}
-    />
+    <Progress approved={approvedBy.length} required={approvalsNeeded} />
   ) : undefined;
 }
 

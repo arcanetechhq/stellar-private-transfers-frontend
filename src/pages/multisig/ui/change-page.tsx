@@ -140,7 +140,7 @@ function ChangeForm(properties: {
   const isRename = change.kind === "rename";
   const needsCheck = invites && issue === undefined;
   const shownIssue = touched ? issue : undefined;
-  const walletHint = useWalletHint();
+  const walletHint = useWalletHint(true);
   const hint = busy ? walletHint : "changeHint";
   return (
     <section className="tre-panel tre-stack ui-card">

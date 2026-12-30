@@ -8,6 +8,7 @@ import {
   useSharedAccounts,
 } from "@/features/shared-accounts";
 import { isFormer, requestStage } from "../lib/activity";
+import { changeOf } from "../lib/team-change";
 import {
   useDecision,
   type Decision,
@@ -84,7 +85,12 @@ function hintOf({ account, request }: RequestProperties): string {
   if (me && request.approvedBy.includes(me)) {
     return "hint.signed";
   }
-  return request.kind === "team-change" ? "hint.approveTeam" : "hint.approve";
+  if (request.kind !== "team-change") {
+    return "hint.approve";
+  }
+  return changeOf(request) === "threshold"
+    ? "hint.approveThreshold"
+    : "hint.approveTeam";
 }
 
 function allowedDecisions(
@@ -206,7 +212,7 @@ export function RequestControls({
   const { sending } = useSharedAccounts();
   const { active } = decision;
   const asksWallet = active !== undefined && active !== "decline";
-  const walletHint = useWalletHint();
+  const walletHint = useWalletHint(request.kind === "team-change");
   const hint = asksWallet ? walletHint : hintOf({ account, request });
   const progress = sending[request.id];
   if (progress) {
