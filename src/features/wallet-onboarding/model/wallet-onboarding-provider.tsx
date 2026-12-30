@@ -14,6 +14,7 @@ import {
   useWalletPrivateAddress,
 } from "@/features/register-private-address";
 import { useStellarWalletModal } from "@/features/stellar-wallet-connect";
+import { reportFailure } from "@/shared/lib/failure";
 import { usePrivacyPoolServiceConfigured } from "@/shared/hooks/use-privacy-pool-service-configured.js";
 import { mapPrivacySdkError } from "@/shared/lib/privacy-sdk/map-privacy-sdk-errors.js";
 import { usePrivacySdkBootstrapError } from "@/shared/hooks/use-privacy-sdk-bootstrap-error.js";
@@ -139,6 +140,7 @@ export function WalletOnboardingProvider({
           setErrorMessage(undefined);
           return;
         }
+        reportFailure("setup", error);
         const message = mapPrivacySdkError(error);
         blockOnboarding({
           publicKey: trimmedPublicKey,

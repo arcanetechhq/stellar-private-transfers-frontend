@@ -2,6 +2,7 @@ import type {
   SharedAccountsService,
   SharedAccountView,
 } from "@arcanetech/privacy-sdk-stellar";
+import { reportFailure } from "@/shared/lib/failure";
 import {
   connectSharedAccounts,
   type SharedAccountsMember,
@@ -78,6 +79,7 @@ async function loadFrom(
       });
     }
   } catch (error) {
+    reportFailure("multisig-sync", error);
     if (connection === current) {
       update({
         status: state.status === "ready" ? "ready" : "failed",

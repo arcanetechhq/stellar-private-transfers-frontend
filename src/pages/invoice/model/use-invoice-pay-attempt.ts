@@ -9,6 +9,7 @@ import { useAppDispatch, useAppSelector } from "@/store";
 import { selectWalletPublicKey } from "@/entities/wallet";
 import { useWalletPrivateAddress } from "@/features/register-private-address";
 import type { InvoiceRead } from "@/shared/lib/invoice/invoice-api";
+import { failureMessage, reportFailure } from "@/shared/lib/failure";
 import {
   initialAddressRevealChoice,
   setAddressRevealOn,
@@ -125,9 +126,8 @@ export function useInvoicePayAttempt(input: {
       });
     } catch (error: unknown) {
       setLock(initialInvoicePayLock());
-      setErrorMessage(
-        error instanceof Error ? error.message : "Invoice payment failed.",
-      );
+      reportFailure("invoice", error);
+      setErrorMessage(failureMessage(error, "Invoice payment failed."));
     }
   }, [lock, input, walletPublicKey, reveal, submitOrdinaryTransfer]);
   return { lock, errorMessage, reveal, onRevealChange, payerPayments, onPay };

@@ -1,4 +1,5 @@
 import { continuePrivateOperation } from "@/features/submit-private-operation";
+import { reportFailure } from "@/shared/lib/failure";
 import { readRelayAction, type RelayActionState } from "@/shared/lib/protocol-relay";
 import { getRequiredPrivacyPoolContractId } from "@/shared/stellar/stellar-network-environment";
 import {
@@ -34,6 +35,7 @@ export async function continuePrivateWithdrawal(input: {
       coinDeliveryWarning: result.coinDeliveryWarning,
     });
   } catch (error: unknown) {
+    reportFailure("withdraw", error);
     input.controls.setSubmitError(readWithdrawalSubmitError(error));
     input.controls.setRelayAction(readRelayAction(error) ?? input.relayAction);
   } finally {

@@ -38,7 +38,7 @@ export async function runPrivateWithdrawalMutation(
     },
   });
   if (operation.status === "rejected") {
-    throw new Error(mapPrivacySdkErrors(operation.errors));
+    throw new Error(mapPrivacySdkErrors(operation.errors), { cause: operation.errors });
   }
   try {
     return await routePreparedTransact({
@@ -66,6 +66,6 @@ export async function runPrivateWithdrawalMutation(
       },
     });
   } catch (error: unknown) {
-    throw error instanceof Error ? error : new Error(mapPrivacySdkError(error));
+    throw error instanceof Error ? error : new Error(mapPrivacySdkError(error), { cause: error });
   }
 }

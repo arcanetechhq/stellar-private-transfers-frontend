@@ -23,7 +23,7 @@ export async function prepareSdkDeposit(input: {
     disclosure: DEPOSIT_DISCLOSURE,
   });
   if (prepared.status === "rejected") {
-    throw new Error(mapPrivacySdkErrors(prepared.errors));
+    throw new Error(mapPrivacySdkErrors(prepared.errors), { cause: prepared.errors });
   }
   return prepared;
 }
@@ -42,7 +42,7 @@ export async function executeSdkDeposit(input: {
       prepared: prepared.prepared,
     };
   } catch (error) {
-    throw new Error(mapPrivacySdkError(error));
+    throw new Error(mapPrivacySdkError(error), { cause: error });
   }
 }
 

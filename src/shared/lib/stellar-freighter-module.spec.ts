@@ -3,12 +3,13 @@ import { describe, expect, it, jest } from "@jest/globals";
 const CONNECTED = "GCONNECTED";
 const OTHER = "GOTHER";
 let signerAddress: string | undefined;
+let signedTxXdr: string | undefined = "xdr";
 
 jest.mock("@stellar/freighter-api", () => ({}));
 jest.mock("@creit-tech/stellar-wallets-kit/modules/freighter", () => ({
   FreighterModule: class {
     async signTransaction() {
-      return { signedTxXdr: "xdr", signerAddress };
+      return { signedTxXdr, signerAddress };
     }
     async signAuthEntry() {
       return { signedAuthEntry: "entry", signerAddress };
@@ -47,4 +48,11 @@ describe.each(signers)("Freighter signs a %s", (_name, sign) => {
     signerAddress = undefined;
     await expect(sign()).resolves.toBeDefined();
   });
+});
+
+it("refuses an answer of Freighter without a signed transaction", async () => {
+  signedTxXdr = undefined;
+  await expect(wallet.signTransaction("x")).rejects.toThrow(
+    "returned from Freighter is undefined",
+  );
 });

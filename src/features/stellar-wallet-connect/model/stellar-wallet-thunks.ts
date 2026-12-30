@@ -7,6 +7,7 @@ import {
   setWalletKitLoaded,
   setWalletProviderName,
 } from "@/entities/wallet";
+import { reportFailure } from "@/shared/lib/failure";
 import { rememberKitActiveAddress } from "@/shared/lib/wallet/remember-kit-active-address";
 import { FREIGHTER_WALLET_ID } from "../lib/wallet-options";
 import { readWalletProviderNameFromKit } from "../lib/read-wallet-provider-name";
@@ -52,7 +53,8 @@ export const connectStellarWallet = createAsyncThunk(
         dispatch(setWalletProviderName(providerName));
       }
       return address;
-    } catch {
+    } catch (error: unknown) {
+      reportFailure("connect", error);
       return;
     }
   },
@@ -71,7 +73,8 @@ export const connectStellarWalletModule = createAsyncThunk(
         dispatch(setWalletProviderName(providerName));
       }
       return address;
-    } catch {
+    } catch (error: unknown) {
+      reportFailure("connect", error);
       return;
     }
   },

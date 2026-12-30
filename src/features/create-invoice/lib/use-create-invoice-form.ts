@@ -9,6 +9,7 @@ import {
 import { i18n } from "@/shared/config/i18n-instance";
 import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environment";
 import { invoiceCreatedPath } from "@/shared/lib/invoice/invoice-created-mode";
+import { failureMessage, reportFailure } from "@/shared/lib/failure";
 import { createInvoiceFlow, CreateInvoiceError } from "./create-invoice-flow";
 import { signInvoiceCreateWithWallet } from "./sign-invoice-create";
 
@@ -51,10 +52,8 @@ function errorMessage(error: unknown): string {
       }
     }
   }
-  if (error instanceof Error) {
-    return error.message;
-  }
-  return i18n.t("createFailed", { ns: "invoice" });
+  reportFailure("invoice", error);
+  return failureMessage(error, i18n.t("createFailed", { ns: "invoice" }));
 }
 
 export function useCreateInvoiceForm() {

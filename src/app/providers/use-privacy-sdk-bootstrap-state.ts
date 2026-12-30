@@ -4,6 +4,7 @@ import {
   clearPrivacyTransactContext,
   setPrivacySdkBootstrapError,
 } from "@/shared/lib/privacy-sdk/index.js";
+import { reportFailure } from "@/shared/lib/failure";
 import { privacySdkState } from "@/store/store.js";
 import { bootstrapPrivacySdkClient } from "./privacy-sdk-bootstrap.js";
 
@@ -39,6 +40,7 @@ async function runPrivacySdkBootstrap(
     if (cancelled.current) {
       return;
     }
+    reportFailure("start", bootstrapError);
     const nextError = toError(bootstrapError);
     clearPrivacyTransactContext();
     setPrivacySdkBootstrapError(nextError.message);

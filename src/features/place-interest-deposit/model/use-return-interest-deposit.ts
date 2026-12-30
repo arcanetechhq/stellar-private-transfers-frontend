@@ -9,6 +9,7 @@ import { selectWalletPublicKey } from "@/entities/wallet";
 import { useWalletPrivateAddress } from "@/features/register-private-address";
 import { listWalletScalarsForOwnerFromSdkState } from "@/shared/lib/privacy-sdk/wallet-scalar-sdk-state";
 import { useAppDispatch, useAppSelector, type AppDispatch } from "@/store";
+import { failureMessage, reportFailure } from "@/shared/lib/failure";
 import { runReturnInterestDeposit } from "../lib/run-return-interest-deposit";
 import { spendScalarOwningDeposit } from "../lib/spend-scalar-for-return";
 
@@ -104,11 +105,8 @@ async function sendDeposits(input: {
       });
     }
   } catch (error: unknown) {
-    input.setFailure(
-      error instanceof Error && error.message.trim().length > 0
-        ? error.message
-        : input.failedLabel,
-    );
+    reportFailure("interest", error);
+    input.setFailure(failureMessage(error, input.failedLabel));
   } finally {
     input.busy.current = false;
     input.setReturning(false);
