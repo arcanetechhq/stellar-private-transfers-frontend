@@ -1,4 +1,21 @@
 {
+  "depositToPay": "Deposit {{asset}} to pay",
+  "backToInvoice": "Back to invoice",
+  "ownInvoice": "This is your invoice. Send the link to the payer.",
+  "mine": {
+    "title": "Your links",
+    "notice": "Saved in this browser only.",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "open": "Open",
+    "status": {
+      "free": "Waiting for payment",
+      "reserved": "Being paid",
+      "submitting": "Confirming",
+      "paid": "Paid",
+      "cancelled": "Cancelled"
+    }
+  },
   "title": "New payment link",
   "amount": "Amount",
   "amountHint": "0.00",

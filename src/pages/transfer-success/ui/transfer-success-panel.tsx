@@ -1,7 +1,8 @@
 import React from "react";
 import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useLocation } from "react-router";
+import { readInvoiceReturn } from "@/shared/lib/invoice-return";
 import type {
   TransferSuccessFlow,
   TransferSuccessViewModel,
@@ -141,6 +142,8 @@ function TransferSuccessActions(properties: {
   const { t: translateDeposit } = useTranslation("deposit");
   const { t: translateTransfer } = useTranslation("transfer");
   const safeTransactionId = encodeURIComponent(properties.transactionId);
+  const { t: translateLinks } = useTranslation("paymentLinks");
+  const invoiceReturn = readInvoiceReturn(useLocation().state);
   const soloPrimary = !properties.isDepositFlow && !properties.showActions;
   return (
     <div className="private-deposit-success-card__actions">
@@ -159,6 +162,15 @@ function TransferSuccessActions(properties: {
           className="private-deposit-success-card__button private-deposit-success-card__button--secondary"
         >
           {translateTransfer("success.openDetails")}
+        </Link>
+      ) : undefined}
+      {invoiceReturn ? (
+        <Link
+          to={invoiceReturn}
+          className="private-deposit-success-card__button private-deposit-success-card__button--primary"
+          data-testid="deposit-back-to-invoice"
+        >
+          {translateLinks("backToInvoice")}
         </Link>
       ) : undefined}
       <button

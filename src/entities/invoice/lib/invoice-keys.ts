@@ -13,6 +13,10 @@ function storedKeys(): Record<string, unknown> {
   }
 }
 
+export function listInvoiceIds(): string[] {
+  return Object.keys(storedKeys());
+}
+
 // NOTE: The server never has the key, so a browser that forgets it needs the full link again.
 export function readInvoiceKey(invoiceId: string): string | undefined {
   const stored = memory.get(invoiceId) ?? storedKeys()[invoiceId];

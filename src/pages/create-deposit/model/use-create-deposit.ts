@@ -1,5 +1,9 @@
 import { type FormEvent, useCallback } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
+import {
+  type InvoiceReturn,
+  readInvoiceReturn,
+} from "@/shared/lib/invoice-return";
 import { useWalletPrivateAddress } from "@/features/register-private-address";
 import type { AssetWithTrustline } from "@/entities/asset";
 import { useDepositTransaction } from "@/features/deposit";
@@ -22,6 +26,7 @@ type SubmitDepositFunction = (parameters: {
 async function submitDepositSuccessFlow(input: {
   submitDeposit: SubmitDepositFunction;
   navigate: ReturnType<typeof useNavigate>;
+  invoiceReturn: InvoiceReturn | undefined;
   selectedAsset: AssetWithTrustline;
   numericAmount: number;
   destinationPrivateAddressPreview: string;
@@ -33,6 +38,7 @@ async function submitDepositSuccessFlow(input: {
   });
   input.navigate(`/transfer-success/${encodeURIComponent(result.txId)}`, {
     state: {
+      invoiceReturn: input.invoiceReturn,
       amount: result.amountDisplay,
       assetId: result.assetId,
       poolContract: result.poolContract,
@@ -44,6 +50,7 @@ async function submitDepositSuccessFlow(input: {
 
 export function useCreateDeposit() {
   const navigate = useNavigate();
+  const invoiceReturn = readInvoiceReturn(useLocation().state);
   const { privateAddressStpl1 } = useWalletPrivateAddress();
   const {
     mutateAsync: submitDeposit,
@@ -69,6 +76,7 @@ export function useCreateDeposit() {
         await submitDepositSuccessFlow({
           submitDeposit,
           navigate,
+        invoiceReturn,
           selectedAsset: form.selectedAsset,
           numericAmount: form.numericAmount,
           destinationPrivateAddressPreview: trimmedPrivateAddress,
@@ -82,6 +90,7 @@ export function useCreateDeposit() {
       form.numericAmount,
       form.selectedAsset,
       isSubmitting,
+      invoiceReturn,
       navigate,
       privateAddressStpl1,
       submitDeposit,

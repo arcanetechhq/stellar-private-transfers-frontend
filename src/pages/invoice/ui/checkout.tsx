@@ -5,7 +5,11 @@ import { Link, useLocation, useParams } from "react-router";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { selectWalletPublicKey } from "@/entities/wallet";
 import { useCatalogAssetIdentity } from "@/entities/asset";
-import { formatInvoiceExpiry, type InvoiceStatus } from "@/entities/invoice";
+import {
+  formatInvoiceExpiry,
+  type InvoiceStatus,
+  type KnownInvoice,
+} from "@/entities/invoice";
 import { CancelInvoice } from "@/features/cancel-invoice";
 import {
   connectFreighterWallet,
@@ -76,6 +80,22 @@ function PaymentInProgress(properties: {
   );
 }
 
+function CheckoutAction(properties: {
+  invoiceId: string;
+  invoice: KnownInvoice;
+}): React.JSX.Element {
+  const { t: translate } = useTranslation("paymentLinks");
+  const wallet = useAppSelector(selectWalletPublicKey)?.trim();
+  const { status, accountAddress } = properties.invoice;
+  if (status !== "free") {
+    return <PaymentInProgress status={status} />;
+  }
+  if (wallet === accountAddress) {
+    return <p className="pl-message">{translate("ownInvoice")}</p>;
+  }
+  return <ContinuePayment invoiceId={properties.invoiceId} />;
+}
+
 function CheckoutOrder(properties: { invoiceId: string }): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
   const { read, refresh } = useInvoiceRead(properties.invoiceId);
@@ -112,11 +132,7 @@ function CheckoutOrder(properties: { invoiceId: string }): React.JSX.Element {
         </div>
       </dl>
       <FrozenReveal addressReveal={invoice.addressReveal} />
-      {invoice.status === "free" ? (
-        <ContinuePayment invoiceId={properties.invoiceId} />
-      ) : (
-        <PaymentInProgress status={invoice.status} />
-      )}
+      <CheckoutAction invoiceId={properties.invoiceId} invoice={invoice} />
       {invoice.status === "submitting" ? undefined : (
         <CancelInvoice
           invoiceId={properties.invoiceId}

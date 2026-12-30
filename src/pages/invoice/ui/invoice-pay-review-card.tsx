@@ -1,6 +1,7 @@
 import { Loader2, LockKeyhole } from "lucide-react";
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { Link, useLocation } from "react-router";
 import { useCatalogAssetIdentity } from "@/entities/asset";
 import type { KnownInvoice } from "@/entities/invoice";
 import { type PayInvoiceModel, usePayInvoice } from "@/features/pay-invoice";
@@ -32,6 +33,33 @@ function PayButton(properties: { model: PayInvoiceModel }): React.JSX.Element {
       )}
       {model.buttonLabel}
     </button>
+  );
+}
+
+function PayAction(properties: {
+  ticker: string;
+  model: PayInvoiceModel;
+}): React.JSX.Element {
+  const { t: translate } = useTranslation("paymentLinks");
+  const { pathname, hash } = useLocation();
+  const { gate, selectedSource, isBusy } = properties.model;
+  const isShort =
+    !isBusy &&
+    selectedSource === "private" &&
+    !gate.canPay &&
+    gate.reason === "insufficient_balance";
+  if (!isShort) {
+    return <PayButton model={properties.model} />;
+  }
+  return (
+    <Link
+      to={"/deposit?assetId=" + encodeURIComponent(properties.ticker)}
+      state={{ invoiceReturn: { pathname, hash } }}
+      className="send-money-continue"
+      data-testid="invoice-pay-deposit"
+    >
+      {translate("depositToPay", { asset: properties.ticker })}
+    </Link>
   );
 }
 
@@ -82,7 +110,7 @@ function PayReviewCardBody(properties: {
         <FrozenReveal addressReveal={invoice.addressReveal} />
       </div>
       <PayReviewNotices status={invoice.status} model={model} />
-      <PayButton model={model} />
+      <PayAction ticker={ticker} model={model} />
     </div>
   );
 }

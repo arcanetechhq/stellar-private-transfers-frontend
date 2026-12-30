@@ -9,6 +9,7 @@ import { invoicePageView } from "../model/invoice-page-view";
 import { useInvoiceRead } from "../lib/use-invoice-read";
 import { Composer } from "./create";
 import { InvoiceDetails } from "./details";
+import { MyInvoices } from "./my-invoices";
 import "@/shared/styles/payment-links.css";
 
 function CreatedInvoiceDialog(properties: {
@@ -53,6 +54,7 @@ export function CreateInvoicePage(): React.JSX.Element {
   return (
     <div className="workspace__inner pl-workspace">
       <Composer />
+      <MyInvoices key={createdId ?? "list"} />
       {createdId ? (
         <CreatedInvoiceDialog key={createdId} invoiceId={createdId} />
       ) : undefined}
