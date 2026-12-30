@@ -166,6 +166,10 @@
   color: var(--text-muted);
 }
 
+.asset-balance-row__identity {
+  text-align: left;
+}
+
 .asset-balance-row__amount {
   justify-items: end;
   text-align: right;
