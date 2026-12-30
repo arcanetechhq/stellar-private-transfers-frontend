@@ -208,9 +208,6 @@
   .pl-home .pl-history-access.ui-card { grid-template-columns: minmax(0,1fr); }
   .pl-home .pl-history-access.ui-card div { grid-column: 1; }
 }
-.pl-mine.ui-card { grid-column: 1 / -1; padding: 24px; }
-.pl-mine h2 { font-size: 18px; font-weight: 550; }
-.pl-mine > p, .pl-mine-row p, .pl-mine-row small { color: var(--text-muted); font-size: 14px; }
-.pl-mine-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-top: 1px solid var(--border); }
-.pl-mine-row p { overflow-wrap: anywhere; }
-.pl-mine-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pl-history, .pl-history-access.ui-card { grid-column: 1 / -1; }
+.pl-history .pl-table tr > :last-child { width: 150px; }
+a.pl-icon { text-decoration: none; }

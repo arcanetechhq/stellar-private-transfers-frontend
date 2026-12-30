@@ -243,6 +243,29 @@ async function expectAServerRefusalSurfaces(): Promise<void> {
 }
 
 describe("createInvoiceFlow", () => {
+  it("sends the link key sealed for the payee", async () => {
+    const { sign } = fakeSign();
+    const { post, calls } = fakePostInvoice();
+    const sealed: string[] = [];
+
+    const created = await createInvoiceFlow({
+      accountAddress: ACCOUNT,
+      draft: DRAFT,
+      now: () => NOW,
+      apiBaseUrl: API_BASE_URL,
+      appOrigin: APP_ORIGIN,
+      sign,
+      sealKey: async ({ key }) => {
+        sealed.push(key);
+        return "sealed-key";
+      },
+      postInvoice: post,
+    });
+
+    expect(sealed).toEqual([created.key]);
+    expect(calls[0]).toMatchObject({ ownerKey: "sealed-key" });
+  });
+
   it(
     "sends only sealed terms and puts the key in the link",
     expectConnectedAccountCreatesAnInvoiceAndShareLink,

@@ -1,21 +1,7 @@
 {
-  "depositToPay": "Deposit {{asset}} to pay",
-  "backToInvoice": "Back to invoice",
+  "depositToPay": "Deposit {{asset}} to continue",
+  "backToInvoice": "Return to payment",
   "ownInvoice": "This is your invoice. Send the link to the payer.",
-  "mine": {
-    "title": "Your links",
-    "notice": "Saved in this browser only.",
-    "copy": "Copy link",
-    "copied": "Copied",
-    "open": "Open",
-    "status": {
-      "free": "Waiting for payment",
-      "reserved": "Being paid",
-      "submitting": "Confirming",
-      "paid": "Paid",
-      "cancelled": "Cancelled"
-    }
-  },
   "title": "New payment link",
   "amount": "Amount",
   "amountHint": "0.00",
@@ -142,7 +128,7 @@
   "yourWallet": "Your wallet",
   "connectToCreate": "Connect an account to create a link.",
   "connectToPay": "Connect an account to continue",
-  "invoiceSharing": "The amount and the description are encrypted, and only the link opens them. Arcane learns the amount when someone starts to pay, and never the description.",
+  "invoiceSharing": "The amount and the description are encrypted. Only the link and your wallet open them. Arcane learns the amount when someone starts to pay, and never the description.",
   "addressReveal": "Address reveal",
   "source": "Source",
   "fee": "Fee",
@@ -154,5 +140,29 @@
   "reviewTitle": "Review payment",
   "recipientGets": "Recipient gets",
   "recipient": "Pay to",
-  "unknownInvoice": "Payment link unavailable"
+  "unknownInvoice": "Payment link unavailable",
+  "history": {
+    "unlockHint": "Sign with your wallet to see the links you created. It moves no money.",
+    "unlock": "Show my links",
+    "failed": "Couldn't load your links. Try again.",
+    "search": "Search payments",
+    "searchLabel": "Search by description, amount or reference",
+    "clear": "Clear filters",
+    "statusLabel": "Status",
+    "created": "Created",
+    "open": "Open",
+    "lockedName": "Details are locked",
+    "empty": "You have no payment links yet.",
+    "noResults": "No links match your search.",
+    "showMore": "Show more",
+    "status": {
+      "all": "All statuses",
+      "free": "Unpaid",
+      "reserved": "Being paid",
+      "submitting": "Confirming",
+      "paid": "Paid",
+      "expired": "Expired",
+      "cancelled": "Cancelled"
+    }
+  }
 }

@@ -29,7 +29,14 @@ export type PostInvoice = (input: {
   expiresInDays: number;
   time: string;
   signature: string;
+  ownerKey?: string | undefined;
 }) => Promise<{ invoiceId: string }>;
+
+export type SealOwnerKey = (input: {
+  accountAddress: string;
+  key: string;
+  amountHash: string;
+}) => Promise<string>;
 
 export type CreateInvoiceResult = {
   invoiceId: string;
@@ -77,6 +84,7 @@ export async function createInvoiceFlow(input: {
   apiBaseUrl: string;
   appOrigin: string;
   sign: SignInvoiceCreate;
+  sealKey?: SealOwnerKey;
   postInvoice?: PostInvoice;
 }): Promise<CreateInvoiceResult> {
   const accountAddress = input.accountAddress?.trim();
@@ -94,6 +102,11 @@ export async function createInvoiceFlow(input: {
 
   const time = input.now().toISOString();
   const { key, sealed } = await sealTerms({ ...draft, accountAddress });
+  const ownerKey = await input.sealKey?.({
+    accountAddress,
+    key,
+    amountHash: sealed.amountHash,
+  });
   const message = invoiceSealedProofMessage({
     accountAddress,
     asset: draft.asset,
@@ -115,6 +128,7 @@ export async function createInvoiceFlow(input: {
       expiresInDays: draft.expiresInDays,
       time,
       signature,
+      ownerKey,
     });
     return {
       invoiceId,

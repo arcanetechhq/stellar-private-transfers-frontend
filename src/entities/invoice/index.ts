@@ -19,7 +19,19 @@ export {
   verifyInvoiceReceipt,
 } from "./api/invoice-receipts-api";
 export { InvoiceRequestError } from "./api/invoice-request";
+export {
+  type HistoryInvoice,
+  type HistoryStatus,
+  openHistory,
+  postInvoiceHistory,
+} from "./api/invoice-history-api";
 export { formatInvoiceExpiry } from "./lib/format-invoice-expiry";
+export {
+  freshHistoryProof,
+  historyKeyFor,
+  historyProofFor,
+} from "./lib/history-access";
+export { sealOwnerKey } from "./lib/history-key";
 export {
   invoiceCreatedId,
   invoiceCreatedPath,
@@ -27,7 +39,6 @@ export {
   invoiceShareUrl,
 } from "./lib/invoice-created-mode";
 export {
-  listInvoiceIds,
   readInvoiceKey,
   rememberInvoiceKey,
 } from "./lib/invoice-keys";

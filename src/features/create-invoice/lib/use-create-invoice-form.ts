@@ -8,7 +8,12 @@ import {
 } from "@/entities/asset";
 import { i18n } from "@/shared/config/i18n-instance";
 import { getRequiredApiBaseUrl } from "@/shared/stellar/stellar-network-environment";
-import { invoiceCreatedPath, rememberInvoiceKey } from "@/entities/invoice";
+import {
+  historyKeyFor,
+  invoiceCreatedPath,
+  rememberInvoiceKey,
+  sealOwnerKey,
+} from "@/entities/invoice";
 import { createInvoiceFlow, CreateInvoiceError } from "./create-invoice-flow";
 import { signInvoiceCreateWithWallet } from "./sign-invoice-create";
 
@@ -68,6 +73,12 @@ async function createFromForm(
     apiBaseUrl: getRequiredApiBaseUrl(),
     appOrigin: globalThis.location.origin,
     sign: signInvoiceCreateWithWallet,
+    sealKey: async ({ accountAddress: owner, key, amountHash }) =>
+      sealOwnerKey({
+        historyKey: await historyKeyFor(owner),
+        key,
+        amountHash,
+      }),
   });
   rememberInvoiceKey(invoiceId, key);
   return invoiceId;

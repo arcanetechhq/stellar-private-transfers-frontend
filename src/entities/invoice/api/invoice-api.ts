@@ -29,6 +29,7 @@ export async function postInvoice(input: {
   expiresInDays: number;
   time: string;
   signature: string;
+  ownerKey?: string | undefined;
   fetchInvoice?: InvoiceFetch;
 }): Promise<{ invoiceId: string }> {
   const response = await invoiceFetch(input.fetchInvoice)(
@@ -44,6 +45,7 @@ export async function postInvoice(input: {
         expiresInDays: input.expiresInDays,
         time: input.time,
         signature: input.signature,
+        ownerKey: input.ownerKey,
       }),
     },
   );
