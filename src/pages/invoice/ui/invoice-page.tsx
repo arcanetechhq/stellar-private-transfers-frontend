@@ -52,7 +52,11 @@ function ConfirmBody(properties: { invoiceId: string }): React.JSX.Element {
     view.heading !== "Expired invoice" &&
     view.heading !== "Cancelled invoice"
   ) {
-    return <InvoiceOutcome invoiceId={invoiceId} view={view} />;
+    return (
+      <div className="pl-payment ui-card">
+        <InvoiceOutcome invoiceId={invoiceId} view={view} />
+      </div>
+    );
   }
   return view.invoice ? (
     <PayReviewCard

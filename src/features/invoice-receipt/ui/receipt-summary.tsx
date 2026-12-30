@@ -1,9 +1,10 @@
-import { FileCheck2 } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useCatalogAssetIdentity } from "@/entities/asset";
 import {
   formatInvoiceExpiry,
+  invoiceReference,
   type InvoiceReceiptFile,
 } from "@/entities/invoice";
 import { shortenStellarAddress } from "@/shared/lib/shorten-stellar-address";
@@ -14,47 +15,51 @@ export function ReceiptSummary(properties: {
   const { t: translate } = useTranslation("paymentLinks");
   const { invoice, payment, terms } = properties.receipt;
   const identity = useCatalogAssetIdentity(invoice.asset);
-  const rows = [
-    {
-      label: "amountPaid",
-      value: `${terms.amount} ${identity.ticker || invoice.asset}`,
-      testId: "receipt-amount",
-    },
-    {
-      label: "sender",
-      value: payment.payerAddress
-        ? shortenStellarAddress(payment.payerAddress)
-        : translate("unknownSender"),
-      testId: "receipt-revealed-address",
-    },
-    {
-      label: "recipientLabel",
-      value: shortenStellarAddress(invoice.accountAddress),
-      testId: "receipt-recipient",
-    },
-    {
-      label: "paidAt",
-      value: formatInvoiceExpiry(payment.settledAt),
-      testId: "receipt-paid-at",
-    },
-  ];
   return (
-    <div data-testid="invoice-receipt">
-      <div className="pl-confirmed pl-success" role="status">
-        <span>
-          <FileCheck2 size={25} />
-        </span>
-        <h1>{translate("paymentFile.title")}</h1>
-        <p>{translate("paymentFile.notice")}</p>
+    <section
+      className="pl-receipt-result"
+      role="status"
+      data-testid="invoice-receipt"
+    >
+      <div className="pl-receipt-valid">
+        <ShieldCheck size={20} aria-hidden="true" />
+        {translate("paymentFile.title")}
+      </div>
+      <div className="pl-order">
+        <div>
+          <p>{translate("amountPaid")}</p>
+          <strong data-testid="receipt-amount">
+            {terms.amount} {identity.ticker || invoice.asset}
+          </strong>
+        </div>
       </div>
       <dl className="pl-info">
-        {rows.map((row) => (
-          <div key={row.label}>
-            <dt>{translate(row.label)}</dt>
-            <dd data-testid={row.testId}>{row.value}</dd>
-          </div>
-        ))}
+        <div>
+          <dt>{translate("history.reference")}</dt>
+          <dd>{invoiceReference(invoice.invoiceId)}</dd>
+        </div>
+        <div>
+          <dt>{translate("sender")}</dt>
+          <dd data-testid="receipt-revealed-address">
+            {payment.payerAddress
+              ? shortenStellarAddress(payment.payerAddress)
+              : translate("unknownSender")}
+          </dd>
+        </div>
+        <div>
+          <dt>{translate("paidAt")}</dt>
+          <dd data-testid="receipt-paid-at">
+            {formatInvoiceExpiry(payment.settledAt)}
+          </dd>
+        </div>
       </dl>
-    </div>
+      <div className="pl-receipt-signer">
+        <h3>{translate("recipientLabel")}</h3>
+        <p>{translate("paymentFile.compare")}</p>
+        <code dir="ltr" data-testid="receipt-recipient">
+          {invoice.accountAddress}
+        </code>
+      </div>
+    </section>
   );
 }

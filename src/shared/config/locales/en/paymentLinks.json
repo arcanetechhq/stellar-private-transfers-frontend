@@ -116,7 +116,7 @@
   "collectLinkFailed": "The payment was sent, but the link for the merchant was not created.",
   "paymentFile": {
     "title": "Receipt is genuine",
-    "notice": "This server signed the receipt for this invoice, and the invoice is paid."
+    "compare": "Check that this is the address you expected to be paid."
   },
   "missing": "Payment link unavailable",
   "missingHint": "Check the link with the merchant. If you already paid, don't send another payment.",

@@ -14,15 +14,16 @@ import {
   type ReceiptFileProblem,
   verifyReceiptFile,
 } from "../model/verify-receipt-file";
+import { ReceiptSummary } from "./receipt-summary";
 
-type VerifyStatus = "idle" | "checking" | ReceiptFileProblem;
+type VerifyStatus = "idle" | "checking" | "verified" | ReceiptFileProblem;
 
 export function ReceiptFilePicker(properties: {
   invoiceId: string;
-  onVerified: (receipt: InvoiceReceiptFile) => void;
 }): React.JSX.Element {
   const { t: translate } = useTranslation("paymentLinks");
   const [status, setStatus] = useState<VerifyStatus>("idle");
+  const [receipt, setReceipt] = useState<InvoiceReceiptFile | undefined>();
   const checking = status === "checking";
   const pickerText = status === "idle" ? "chooseReceipt" : "anotherReceipt";
 
@@ -36,6 +37,7 @@ export function ReceiptFilePicker(properties: {
     }
     input.value = "";
     setStatus("checking");
+    setReceipt(undefined);
     const checked = await verifyReceiptFile({
       file,
       invoiceId: properties.invoiceId,
@@ -43,7 +45,8 @@ export function ReceiptFilePicker(properties: {
         verifyInvoiceReceipt({ apiBaseUrl: getRequiredApiBaseUrl(), receipt }),
     });
     if ("receipt" in checked) {
-      properties.onVerified(checked.receipt);
+      setReceipt(checked.receipt);
+      setStatus("verified");
       return;
     }
     setStatus(checked.problem);
@@ -76,6 +79,7 @@ export function ReceiptFilePicker(properties: {
             void select(event);
           }}
         />
+        {receipt ? <ReceiptSummary receipt={receipt} /> : undefined}
         <ReceiptVerifyError status={status} />
       </DialogContent>
     </Dialog>
@@ -117,7 +121,11 @@ function ReceiptVerifyError(properties: {
   status: VerifyStatus;
 }): React.JSX.Element | undefined {
   const { t: translate } = useTranslation("paymentLinks");
-  if (properties.status === "idle" || properties.status === "checking") {
+  if (
+    properties.status === "idle" ||
+    properties.status === "checking" ||
+    properties.status === "verified"
+  ) {
     return undefined;
   }
   return (

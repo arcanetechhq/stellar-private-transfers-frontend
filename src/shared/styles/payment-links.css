@@ -210,3 +210,11 @@
 }
 .pl-history, .pl-history-access.ui-card { grid-column: 1 / -1; }
 .pl-needed { font-size: 14px; line-height: 1.5; color: var(--text-muted); text-align: center; }
+.pl-receipt-result,
+.pl-receipt-signer { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; }
+.pl-receipt-result .pl-order { flex-wrap: wrap; }
+.pl-receipt-valid { display: flex; gap: 9px; align-items: center; font-size: 14px; line-height: 20px; color: var(--positive); font-weight: 550; }
+.pl-receipt-signer { border-top: 1px solid var(--border); padding-top: 14px; gap: 6px; }
+.pl-receipt-signer h3 { font-size: 14px; font-weight: 550; }
+.pl-receipt-signer p { color: var(--text-muted); font-size: 13px; line-height: 19px; }
+.pl-receipt-signer code { margin-top: 3px; padding: 10px 12px; color: var(--text-soft); background: var(--surface-high); border-radius: var(--radius-4); font: 13px/20px ui-monospace, monospace; overflow-wrap: anywhere; user-select: all; }
