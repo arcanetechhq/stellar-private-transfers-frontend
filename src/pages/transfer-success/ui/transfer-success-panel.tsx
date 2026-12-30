@@ -147,7 +147,7 @@ function TransferSuccessActions(properties: {
   const soloPrimary = !properties.isDepositFlow && !properties.showActions;
   return (
     <div className="private-deposit-success-card__actions">
-      {properties.isDepositFlow ? (
+      {properties.isDepositFlow && !invoiceReturn ? (
         <button
           type="button"
           className="private-deposit-success-card__button private-deposit-success-card__button--secondary"
@@ -164,6 +164,15 @@ function TransferSuccessActions(properties: {
           {translateTransfer("success.openDetails")}
         </Link>
       ) : undefined}
+      <button
+        type="button"
+        className={`private-deposit-success-card__button private-deposit-success-card__button--${
+          invoiceReturn ? "secondary" : "primary"
+        }${soloPrimary ? " private-deposit-success-card__button--solo" : ""}`}
+        onClick={() => navigate("/")}
+      >
+        {translateTransfer("success.done")}
+      </button>
       {invoiceReturn ? (
         <Link
           to={invoiceReturn}
@@ -173,15 +182,6 @@ function TransferSuccessActions(properties: {
           {translateLinks("backToInvoice")}
         </Link>
       ) : undefined}
-      <button
-        type="button"
-        className={`private-deposit-success-card__button private-deposit-success-card__button--primary${
-          soloPrimary ? " private-deposit-success-card__button--solo" : ""
-        }`}
-        onClick={() => navigate("/")}
-      >
-        {translateTransfer("success.done")}
-      </button>
     </div>
   );
 }
