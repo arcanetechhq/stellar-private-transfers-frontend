@@ -10,6 +10,9 @@ export function resolveTransactionPublicAddress(
   if (counterparty && isValidStellarPublicAddress(counterparty)) {
     return counterparty;
   }
+  if (transaction.type === "sent") {
+    return "";
+  }
   return walletPublicKey?.trim() ?? "";
 }
 

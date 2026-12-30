@@ -6,8 +6,20 @@ import {
   type CoinData,
   type CoinWithMetadata,
 } from "@/entities/coin";
+import type { DeadOnArrivalReason } from "@/shared/lib/dead-on-arrival-reason.js";
 import { addSeenTag } from "@/entities/coin-deliveries";
-import { addTransaction, type Transaction } from "@/entities/transaction";
+import {
+  addTransaction,
+  buildUserTransaction,
+  type Transaction,
+} from "@/entities/transaction";
+import {
+  readOwnTransactionWithPrivacyClient,
+  resolveDeliveryOrigin,
+  type DeliveryOrigin,
+  type OwnOperation,
+  type ReadOwnTransactionPort,
+} from "./resolve-delivery-origin.js";
 import { resolveIncomingInvoicePayment } from "./resolve-incoming-invoice-payment.js";
 
 export type IncomingNoteDeadReason =
@@ -52,6 +64,12 @@ export type AssessIncomingDeliveryPort = (input: {
   walletPublicKey: string;
   poolContractId: string;
 }) => Promise<IncomingNoteAssessment>;
+
+export type LocalTransaction = Pick<
+  Transaction,
+  "id" | "invoicePayment" | "type"
+> &
+  Partial<Pick<Transaction, "date">>;
 
 const INCOMING_TX_ID_FALLBACK = "incoming";
 
@@ -133,9 +151,10 @@ async function defaultPersistSpendableCoinToSdk(
   await upsertCoinWithMetadataToSdk(coin, publicKey);
 }
 
-async function persistSpendableCoin(
+async function persistReceivedCoin(
   decrypted: DecryptedDeliveryCoin,
   parameters: {
+    isSpent: boolean;
     privateAddress: string;
     assetId: string;
     poolContract: string;
@@ -156,7 +175,7 @@ async function persistSpendableCoin(
     assetId: parameters.assetId,
     poolContract: parameters.poolContract,
     amountDisplay: decrypted.amountDisplay,
-    status: "pending",
+    status: parameters.isSpent ? "spent" : "pending",
   };
   parameters.dispatch(addCoin(coinFields));
   await parameters.persistSpendableCoinToSdk(coinFields, parameters.publicKey);
@@ -165,7 +184,7 @@ async function persistSpendableCoin(
 
 async function persistDeadOnArrivalCoin(
   decrypted: DecryptedDeliveryCoin,
-  reason: IncomingNoteDeadReason,
+  reason: DeadOnArrivalReason,
   parameters: {
     privateAddress: string;
     assetId: string;
@@ -189,20 +208,36 @@ async function persistDeadOnArrivalCoin(
   );
 }
 
+function transactionFromOwnOperation(input: {
+  operation: OwnOperation;
+  txId: string;
+  assetId: string;
+  privateAddress: string;
+  date: string;
+}): Transaction {
+  return {
+    ...buildUserTransaction({
+      ...input.operation,
+      txId: input.txId,
+      assetId: input.assetId,
+      senderPrivateAddress: input.privateAddress,
+    }),
+    date: input.date,
+  };
+}
+
 async function recordIncomingTransferTransaction(parameters: {
   decrypted: DecryptedDeliveryCoin;
   row: IncomingDeliveryRow;
   assetId: string;
   localTransactionIds: string[];
-  localTransactions?: readonly Pick<
-    Transaction,
-    "id" | "invoicePayment" | "type"
-  >[];
+  localTransactions?: readonly LocalTransaction[];
   publicKey: string;
   privateAddress: string;
   dispatch: AppDispatch;
   status: "completed" | "failed" | "pending";
-  invalidIncomingReason?: IncomingNoteDeadReason;
+  invalidIncomingReason?: DeadOnArrivalReason;
+  origin?: DeliveryOrigin;
 }): Promise<boolean> {
   const { decrypted, row } = parameters;
   const recordedId = resolveIncomingTransferId(decrypted.txId, row.id);
@@ -218,9 +253,24 @@ async function recordIncomingTransferTransaction(parameters: {
   ) {
     return true;
   }
+  const date = parameters.origin?.date ?? existing?.date ?? row.created_at;
+  if (parameters.origin?.ownOperation) {
+    parameters.dispatch(
+      addTransaction(
+        transactionFromOwnOperation({
+          operation: parameters.origin.ownOperation,
+          txId: recordedId,
+          assetId: parameters.assetId,
+          privateAddress: parameters.privateAddress,
+          date,
+        }),
+      ),
+    );
+    return true;
+  }
   const recorded = {
     id: recordedId,
-    date: row.created_at,
+    date,
     type: "received" as const,
     assetId: parameters.assetId,
     amount: decrypted.amountDisplay,
@@ -276,6 +326,36 @@ async function markDeliverySeen(parameters: {
   );
 }
 
+async function decryptNewDeliveries(parameters: {
+  rows: IncomingDeliveryRow[];
+  seenTags: string[];
+  recipientScalarHex: string;
+  decryptDeliveryRow: (
+    row: IncomingDeliveryRow,
+    recipientScalarHex: string,
+  ) => Promise<DecryptedDeliveryCoin | undefined>;
+}) {
+  const deliveries: {
+    row: IncomingDeliveryRow;
+    tagB64: string;
+    decrypted: DecryptedDeliveryCoin;
+  }[] = [];
+  for (const row of parameters.rows) {
+    const tagB64 = row.tag_base64.trim();
+    if (parameters.seenTags.includes(tagB64)) {
+      continue;
+    }
+    const decrypted = await parameters.decryptDeliveryRow(
+      row,
+      parameters.recipientScalarHex,
+    );
+    if (decrypted) {
+      deliveries.push({ row, tagB64, decrypted });
+    }
+  }
+  return deliveries;
+}
+
 export async function processIncomingDeliveryRows(parameters: {
   rows: IncomingDeliveryRow[];
   seenTags: string[];
@@ -286,16 +366,14 @@ export async function processIncomingDeliveryRows(parameters: {
   poolContract: string;
   publicKey: string;
   localTransactionIds: string[];
-  localTransactions?: readonly Pick<
-    Transaction,
-    "id" | "invoicePayment" | "type"
-  >[];
+  localTransactions?: readonly LocalTransaction[];
   dispatch: AppDispatch;
   decryptDeliveryRow: (
     row: IncomingDeliveryRow,
     recipientScalarHex: string,
   ) => Promise<DecryptedDeliveryCoin | undefined>;
   assessIncomingNote?: AssessIncomingDeliveryPort;
+  readOwnTransaction?: ReadOwnTransactionPort;
   markDeliveryProcessed?: (deliveryId: number) => Promise<void>;
   persistSpendableCoinToSdk?: (
     coin: CoinWithMetadata,
@@ -306,19 +384,18 @@ export async function processIncomingDeliveryRows(parameters: {
   const persistSpendableCoinToSdk =
     parameters.persistSpendableCoinToSdk ?? defaultPersistSpendableCoinToSdk;
 
-  for (const row of parameters.rows) {
-    const tagB64 = row.tag_base64.trim();
-    if (parameters.seenTags.includes(tagB64)) {
-      continue;
-    }
-    const decrypted = await parameters.decryptDeliveryRow(
-      row,
-      parameters.recipientScalarHex,
-    );
-    if (!decrypted) {
-      continue;
-    }
+  const readOwnTransaction =
+    parameters.readOwnTransaction ?? readOwnTransactionWithPrivacyClient;
+  const deliveries = await decryptNewDeliveries(parameters);
+  const ownNotes = [
+    ...parameters.coinItems,
+    ...deliveries.map((delivery) => delivery.decrypted),
+  ];
+  const processedCommitments = new Set<string>();
+
+  for (const { row, tagB64, decrypted } of deliveries) {
     if (
+      processedCommitments.has(decrypted.commitmentHex) ||
       findCoinItemByLedgerReference(
         parameters.coinItems,
         decrypted.commitmentHex,
@@ -381,7 +458,11 @@ export async function processIncomingDeliveryRows(parameters: {
       continue;
     }
 
-    if (assessment.kind === "dead") {
+    processedCommitments.add(decrypted.commitmentHex);
+    if (
+      assessment.kind === "dead" &&
+      assessment.reason === "commitment_mismatch"
+    ) {
       await persistDeadOnArrivalCoin(decrypted, assessment.reason, {
         privateAddress: parameters.privateAddress,
         assetId: parameters.assetId,
@@ -412,7 +493,25 @@ export async function processIncomingDeliveryRows(parameters: {
       continue;
     }
 
-    await persistSpendableCoin(decrypted, {
+    const isOwnLocalTransaction = isSelfInitiatedIncoming({
+      txId: decrypted.txId,
+      localTransactionIds: parameters.localTransactionIds,
+      existingType: parameters.localTransactions?.find(
+        (transaction) => transaction.id === decrypted.txId,
+      )?.type,
+    });
+    const origin = isOwnLocalTransaction
+      ? {}
+      : await resolveDeliveryOrigin({
+          txId: decrypted.txId,
+          notes: ownNotes,
+          poolContract: parameters.poolContract,
+          publicKey: parameters.publicKey,
+          recipientScalarHex: parameters.recipientScalarHex,
+          readOwnTransaction,
+        });
+    await persistReceivedCoin(decrypted, {
+      isSpent: assessment.kind === "dead",
       privateAddress: parameters.privateAddress,
       assetId: parameters.assetId,
       poolContract: parameters.poolContract,
@@ -430,6 +529,7 @@ export async function processIncomingDeliveryRows(parameters: {
       privateAddress: parameters.privateAddress,
       dispatch: parameters.dispatch,
       status: "completed",
+      origin,
     });
     if (settled) {
       await markDeliverySeen({

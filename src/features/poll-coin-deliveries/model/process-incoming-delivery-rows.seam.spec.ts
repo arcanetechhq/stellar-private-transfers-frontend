@@ -263,7 +263,7 @@ describe("incoming delivery assessment", () => {
     );
   });
 
-  it("stores a dead-on-arrival delivery with its reason and marks the tag seen", async () => {
+  it("shows a payment that was already spent as received", async () => {
     const store = createTestStore();
     const { row, decrypted } = decryptedFor(COMMIT_DEAD, TAG_DEAD, 3);
     const marked: number[] = [];
@@ -292,15 +292,15 @@ describe("incoming delivery assessment", () => {
 
     const coins = selectCoinItems(store.getState());
     expect(coins).toHaveLength(1);
-    expect(coins[0]?.status).toBe("dead");
-    expect(coins[0]?.deadReason).toBe("nullifier_consumed");
+    expect(coins[0]?.status).toBe("spent");
+    expect(coins[0]?.deadReason).toBeUndefined();
     expect(selectSeenTagsForAsset(ASSET_ID)(store.getState())).toEqual([
       TAG_DEAD,
     ]);
     expect(marked).toEqual([3]);
     const transaction = selectSeamTransactions(store.getState())[0];
-    expect(transaction?.status).toBe("failed");
-    expect(transaction?.invalidIncomingReason).toBe("nullifier_consumed");
+    expect(transaction?.status).toBe("completed");
+    expect(transaction?.invalidIncomingReason).toBeUndefined();
   });
 });
 
@@ -361,7 +361,7 @@ describe("spent-nullifier poll skips dead-on-arrival notes", () => {
       poolContract: POOL,
       amountDisplay: 1,
       status: "dead",
-      deadReason: "nullifier_consumed",
+      deadReason: "commitment_mismatch",
     };
     const store = createTestStore([deadCoin]);
     const checked: string[] = [];
