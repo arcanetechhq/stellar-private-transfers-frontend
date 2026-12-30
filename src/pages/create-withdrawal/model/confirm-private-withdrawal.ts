@@ -3,6 +3,7 @@ import type { NavigateFunction } from "react-router";
 import type { AppDispatch } from "@/store";
 import type { AssetWithTrustline } from "@/entities/asset";
 import { mapPrivacySdkError } from "@/shared/lib/privacy-sdk/map-privacy-sdk-errors.js";
+import { reportFailure } from "@/shared/lib/failure";
 import {
   formatProtocolRelayError,
   ProtocolRelayClientError,
@@ -126,6 +127,9 @@ export async function confirmPrivateWithdrawal(input: {
       result,
     });
   } catch (error: unknown) {
+    if (typeof error !== "string") {
+      reportFailure("withdraw", error);
+    }
     input.controls.setSubmitError(logWithdrawalFailure(error));
     input.controls.setRelayAction(readRelayAction(error));
   } finally {

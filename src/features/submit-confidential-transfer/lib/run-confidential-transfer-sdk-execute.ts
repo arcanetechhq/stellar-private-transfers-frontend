@@ -29,7 +29,7 @@ export async function prepareSdkTransfer(parameters: {
     disclosure: PRIVATE_TRANSFER_DISCLOSURE,
   });
   if (prepared.status === "rejected") {
-    throw new Error(mapPrivacySdkErrors(prepared.errors));
+    throw new Error(mapPrivacySdkErrors(prepared.errors), { cause: prepared.errors });
   }
   return {
     prepared: prepared.prepared,

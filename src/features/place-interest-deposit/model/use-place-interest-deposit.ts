@@ -15,6 +15,7 @@ import { useWalletPrivateAddress } from "@/features/register-private-address";
 import { useAppDispatch, useAppSelector, type AppDispatch } from "@/store";
 import { blendPairsForAsset } from "@/shared/config/blend-placement";
 import { useRequiredFeeDisplay } from "@/shared/lib/protocol-fee/use-required-fee-display";
+import { failureMessage, reportFailure } from "@/shared/lib/failure";
 import { listAfterPlacement } from "../lib/list-after-placement";
 import { runPlaceInterestDeposit } from "../lib/run-place-interest-deposit";
 import { selectedPlacementPool } from "./selected-placement-pool";
@@ -160,11 +161,8 @@ async function submitPlacement(input: {
     return true;
   } catch (error: unknown) {
     input.releaseBalance();
-    input.setFailure(
-      error instanceof Error && error.message.trim().length > 0
-        ? error.message
-        : input.failedLabel,
-    );
+    reportFailure("interest", error);
+    input.setFailure(failureMessage(error, input.failedLabel));
     return false;
   } finally {
     input.setPlacing(false);

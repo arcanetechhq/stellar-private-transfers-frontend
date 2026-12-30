@@ -153,7 +153,7 @@ async function prepareWithdrawal(input: {
     },
   });
   if (operation.status === "rejected") {
-    throw new Error(mapPrivacySdkErrors(operation.errors));
+    throw new Error(mapPrivacySdkErrors(operation.errors), { cause: operation.errors });
   }
   return operation.prepared;
 }

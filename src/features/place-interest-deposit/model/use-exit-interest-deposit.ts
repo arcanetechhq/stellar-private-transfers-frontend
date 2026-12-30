@@ -6,6 +6,7 @@ import { selectWalletPublicKey } from "@/entities/wallet";
 import { useWalletPrivateAddress } from "@/features/register-private-address";
 import { listWalletScalarsForOwnerFromSdkState } from "@/shared/lib/privacy-sdk/wallet-scalar-sdk-state";
 import { useAppDispatch, useAppSelector, type AppDispatch } from "@/store";
+import { failureMessage, reportFailure } from "@/shared/lib/failure";
 import { runExitXccyInterestDeposit } from "../lib/run-exit-xccy-interest-deposit";
 import { runExitXccyTokenGroup } from "../lib/run-exit-xccy-token-group";
 import { spendScalarOwningXccy } from "../lib/spend-scalar-for-xccy";
@@ -102,7 +103,8 @@ async function exitOne(input: {
       deposit: input.deposit,
     });
   } catch (error: unknown) {
-    input.setFailure(messageOf(error, input.failedLabel));
+    reportFailure("interest", error);
+    input.setFailure(failureMessage(error, input.failedLabel));
   } finally {
     input.busy.current = false;
     input.setExiting(false);
@@ -148,7 +150,8 @@ async function exitGroup(input: {
       deposits: input.deposits.filter((item) => item.protocolId === "xccy"),
     });
   } catch (error: unknown) {
-    input.setFailure(messageOf(error, input.failedLabel));
+    reportFailure("interest", error);
+    input.setFailure(failureMessage(error, input.failedLabel));
   } finally {
     input.busy.current = false;
     input.setExiting(false);
@@ -161,11 +164,4 @@ function decimalsFor(
 ): number {
   const decimals = assets.find((asset) => asset.assetId === assetId)?.decimals;
   return typeof decimals === "number" ? decimals : DEFAULT_DECIMALS;
-}
-
-function messageOf(error: unknown, fallback: string): string {
-  if (error instanceof Error && error.message.trim().length > 0) {
-    return error.message;
-  }
-  return fallback;
 }

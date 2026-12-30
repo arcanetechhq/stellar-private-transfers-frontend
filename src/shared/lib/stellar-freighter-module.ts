@@ -1,5 +1,8 @@
 import { FreighterModule } from "@creit-tech/stellar-wallets-kit/modules/freighter";
 import { getAddress, requestAccess } from "@stellar/freighter-api";
+import { assertSignedBy } from "./wallet/assert-signed-by";
+
+type SignOptions = Parameters<FreighterModule["signTransaction"]>[1];
 
 export class DirectFreighterModule extends FreighterModule {
   async runChecks(): Promise<void> {
@@ -28,5 +31,23 @@ export class DirectFreighterModule extends FreighterModule {
       };
     }
     return { address };
+  }
+
+  async signTransaction(xdr: string, options?: SignOptions) {
+    const signed = await super.signTransaction(xdr, options);
+    assertSignedBy(options?.address, signed.signerAddress);
+    return signed;
+  }
+
+  async signAuthEntry(authEntry: string, options?: SignOptions) {
+    const signed = await super.signAuthEntry(authEntry, options);
+    assertSignedBy(options?.address, signed.signerAddress);
+    return signed;
+  }
+
+  async signMessage(message: string, options?: SignOptions) {
+    const signed = await super.signMessage(message, options);
+    assertSignedBy(options?.address, signed.signerAddress);
+    return signed;
   }
 }

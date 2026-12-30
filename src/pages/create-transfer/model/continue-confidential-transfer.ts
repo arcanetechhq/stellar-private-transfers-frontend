@@ -1,4 +1,5 @@
 import { continuePrivateOperation } from "@/features/submit-private-operation";
+import { reportFailure } from "@/shared/lib/failure";
 import {
   readRelayAction,
   type RelayActionState,
@@ -37,6 +38,7 @@ export async function continueConfidentialTransfer(input: {
       coinDeliveryWarning: result.coinDeliveryWarning,
     });
   } catch (error: unknown) {
+    reportFailure("transfer", error);
     input.controls.setSubmitError(readConfidentialTransferSubmitError(error));
     input.controls.setRelayAction(readRelayAction(error) ?? input.relayAction);
   } finally {
