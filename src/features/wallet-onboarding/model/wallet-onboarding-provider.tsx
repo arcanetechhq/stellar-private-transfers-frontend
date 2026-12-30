@@ -15,6 +15,7 @@ import {
 } from "@/features/register-private-address";
 import { useStellarWalletModal } from "@/features/stellar-wallet-connect";
 import { usePrivacyPoolServiceConfigured } from "@/shared/hooks/use-privacy-pool-service-configured.js";
+import { mapPrivacySdkError } from "@/shared/lib/privacy-sdk/map-privacy-sdk-errors.js";
 import { usePrivacySdkBootstrapError } from "@/shared/hooks/use-privacy-sdk-bootstrap-error.js";
 import { isWalletNetworkMismatchError } from "../lib/wallet-network-mismatch-error";
 import { runWalletOnboardingFlow } from "../lib/run-wallet-onboarding-flow";
@@ -54,7 +55,7 @@ export function WalletOnboardingProvider({
   const privacyPoolServiceReady = usePrivacyPoolServiceConfigured();
   const bootstrapError = usePrivacySdkBootstrapError();
   const { refreshRegistryStatus } = useWalletPrivateAddress();
-  const { register } = useRegisterWalletPrivateAddress();
+  const { registerOrThrow } = useRegisterWalletPrivateAddress();
   const {
     isWalletConnectInProgress,
     isOpen: isWalletModalOpen,
@@ -102,7 +103,7 @@ export function WalletOnboardingProvider({
           dispatch,
           getState: store.getState,
           publicKey: trimmedPublicKey,
-          registerPrivateAddress: register,
+          registerPrivateAddress: registerOrThrow,
           onStep: (step) => {
             if (runReference.current !== runId) {
               return;
@@ -138,8 +139,7 @@ export function WalletOnboardingProvider({
           setErrorMessage(undefined);
           return;
         }
-        const message =
-          error instanceof Error ? error.message : "Wallet setup failed";
+        const message = mapPrivacySdkError(error);
         blockOnboarding({
           publicKey: trimmedPublicKey,
           kind: "error",
@@ -154,7 +154,7 @@ export function WalletOnboardingProvider({
       clearOnboardingBlock,
       dispatch,
       refreshRegistryStatus,
-      register,
+      registerOrThrow,
       store,
     ],
   );

@@ -7,7 +7,7 @@ type EnsureWalletRegistryActiveParameters = {
   getState: Store<RootState>["getState"];
   publicKey: string;
   defaultNonce: string;
-  registerPrivateAddress: () => Promise<boolean>;
+  registerPrivateAddress: () => Promise<void>;
   onStep: (step: "registering") => void;
 };
 
@@ -26,10 +26,7 @@ export async function ensureWalletRegistryActive(
   }
 
   parameters.onStep("registering");
-  const registered = await parameters.registerPrivateAddress();
-  if (!registered) {
-    throw new Error("Private address registration failed");
-  }
+  await parameters.registerPrivateAddress();
   registryStatus = await fetchWalletRegistryStatus({
     dispatch: parameters.dispatch,
     getState: parameters.getState,

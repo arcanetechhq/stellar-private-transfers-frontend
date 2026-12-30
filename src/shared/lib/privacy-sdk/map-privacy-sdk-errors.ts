@@ -45,7 +45,8 @@ export function formatKytRejectionTitle(): string {
 function formatWalletAccountMismatchMessage(): string {
   return i18n.t("walletAccountMismatch", {
     ns: "common",
-    defaultValue: "Switch to the registered wallet address to continue.",
+    defaultValue:
+      "Freighter signed with a different account. Select the connected account in Freighter and try again.",
   });
 }
 
